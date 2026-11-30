@@ -148,7 +148,7 @@ button.icon { border: 0; background: none; color: var(--muted); font-size: 1.4re
 .plate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .clear-top { margin-left: auto; white-space: nowrap; font-size: 1rem; }
 #plate-title { font-size: 1.5rem; }
-.topbar #plate-title + .clear-top + .gear { margin-left: 4px; }
+.topbar .clear-top:not([hidden]) + .gear { margin-left: 4px; }
 .bar-coef { max-width: 560px; margin: 8px auto 0; text-align: center; font-size: .78rem; color: var(--muted); }
 .plate-head .count { font-family: var(--font-body); font-weight: 400; font-size: .9rem; color: var(--muted); margin-left: 6px; white-space: nowrap; }
 .plate-list { display: grid; gap: 12px; }
@@ -252,7 +252,66 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
 .filebtn { display: inline-block; font-size: 1rem; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); cursor: pointer; }
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .fine { font-size: .82rem; color: var(--muted); line-height: 1.5; display: grid; gap: 6px; }
-@media (prefers-reduced-motion: reduce) { .item.just-added, .item.leaving { animation: none; } .fab, .plus-btn { transition: none; } }
+.view-title { font-size: 1.5rem; }
+.tag.fav { color: var(--warn); background: var(--warn-soft); }
+
+/* Menu: a drawer from the right */
+dialog.drawer { margin: 0 0 0 auto; width: min(340px, 88vw); max-width: none; height: 100%; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+dialog.drawer[open] { animation: drawer-in .22s ease-out; }
+@keyframes drawer-in { from { transform: translateX(48px); opacity: .3; } }
+dialog.drawer::backdrop { background: rgba(10, 15, 25, .45); }
+.drawer-in { min-height: 100%; display: grid; gap: 4px; align-content: start; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px 10px; }
+.menu-item { display: grid; grid-template-columns: 42px 1fr; column-gap: 12px; align-items: center; text-align: left; border: 0; border-radius: 14px; padding: 10px; background: none; width: 100%; min-height: 62px; }
+.menu-item .ico { grid-row: span 2; width: 42px; height: 42px; border-radius: 12px; background: var(--bg); display: grid; place-items: center; color: var(--accent); }
+.menu-item b { font-weight: 600; font-size: 1rem; line-height: 1.25; }
+.menu-item small { color: var(--muted); font-size: .8rem; line-height: 1.3; }
+.menu-item[aria-current=page] { background: var(--accent-soft); }
+.menu-item[aria-current=page] .ico { background: var(--surface); }
+.menu-foot { margin-top: 14px; padding: 0 10px; color: var(--muted); font-size: .78rem; }
+
+/* Product actions & question dialogs */
+.confirm-in.fd { text-align: left; }
+.confirm-in.fd > button { width: 100%; min-height: 48px; font-weight: 500; }
+.confirm-in.fd > button.link { min-height: 40px; }
+.confirm-in.fd .saved:empty { display: none; }
+#ask-actions.col { grid-template-columns: 1fr; }
+
+/* Plate actions under the cards */
+.plate-actions { display: grid; justify-items: center; gap: 6px; }
+.plate-actions button { padding: 10px 16px; }
+.plate-actions .note:empty { display: none; }
+
+/* Journal & templates */
+.j-list { display: grid; gap: 10px; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 8px; padding: 0 4px; }
+.day-head h2 { font-size: 1rem; }
+.day-head span { color: var(--muted); font-size: .82rem; }
+.entry { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 8px; min-width: 0; }
+.entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.entry-time { font-weight: 600; }
+.entry-dose { text-align: right; flex: none; }
+.entry-dose b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; display: block; }
+.entry-dose span { font-size: .75rem; color: var(--muted); }
+.entry-items { font-size: .88rem; color: var(--muted); }
+.entry details summary { cursor: pointer; color: var(--accent); font-size: .88rem; }
+.entry details .steps { margin-top: 8px; font-size: .85rem; }
+.entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.entry-actions button { font-size: .88rem; padding: 7px 12px; }
+.entry-actions .del { margin-left: auto; color: var(--danger); border-color: transparent; background: none; }
+.j-save:disabled { opacity: .7; }
+
+/* Sections list */
+.sec-row .sec-name { min-width: 0; display: grid; }
+.sec-row small { color: var(--muted); font-size: .78rem; }
+.tools { display: flex; gap: 4px; flex: none; }
+.mini { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; font-size: 1rem; color: var(--muted); }
+.mini:disabled { opacity: .3; cursor: default; }
+.sec-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.start-recent { gap: 20px; }
+.start-group { display: grid; gap: 10px; justify-items: center; }
+.chip.tpl { border-color: var(--accent); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .item.just-added, .item.leaving, dialog.drawer[open] { animation: none; } .fab, .plus-btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -262,12 +321,12 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   <div class="topbar">
     <h1 id="plate-title" class="num"></h1>
     <button class="link clear-top" id="clear" type="button" hidden>Очистить</button>
-    <button type="button" class="gear" id="open-settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+    <button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
   <div class="alert info row between" id="setup-banner" hidden>
     <span>Чтобы считать дозу, впишите коэффициенты от врача.</span>
-    <button class="primary" type="button" data-go-settings>Настроить</button>
+    <button class="primary" type="button" data-go="coef">Настроить</button>
   </div>
 
   <!-- Пустая тарелка: стартовый экран -->
@@ -275,7 +334,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <h2 class="start-title" id="h-empty">Добавьте первый продукт на тарелку</h2>
     <button class="plus-btn" type="button" data-open-add aria-label="Добавить продукт"><span aria-hidden="true">+</span></button>
     <div class="start-recent" id="recent0"></div>
-    <button class="link" type="button" data-go-settings id="start-setup" hidden>Настроить углеводные коэффициенты</button>
+    <button class="link" type="button" data-go="coef" id="start-setup" hidden>Настроить углеводные коэффициенты</button>
   </section>
 
   <!-- Тарелка с продуктами -->
@@ -284,6 +343,10 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </section>
 
   <button class="panel gi-sum" id="gi-sum" type="button" hidden></button>
+  <div class="plate-actions" id="plate-actions" hidden>
+    <button type="button" id="tpl-from-plate"><span aria-hidden="true">☆</span> Сохранить тарелку как шаблон</button>
+    <p class="note" id="tpl-msg" aria-live="polite"></p>
+  </div>
 </main>
 
 <!-- ======================= Плавающее меню ======================= -->
@@ -296,13 +359,9 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   <p class="bar-coef num" id="units-sub"></p>
 </nav>
 
-<!-- ======================= Настройки ======================= -->
-<main class="wrap view" id="view-settings" hidden>
-  <div class="topbar">
-    <button class="link" type="button" id="back" style="font-size:1.05rem">‹ Тарелка</button>
-    <h1 style="font-size:1.3rem">Настройки</h1>
-    <span style="width:70px"></span>
-  </div>
+<!-- ======================= Коэффициенты ======================= -->
+<main class="wrap view" id="view-coef" hidden>
+  <div class="topbar"><h1 class="view-title">Коэффициенты</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 
   <section class="panel" aria-labelledby="h-units">
     <h2 id="h-units">Что считать</h2>
@@ -335,22 +394,45 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
         <label>Вечер<input id="s-gEvening" type="text" inputmode="decimal" placeholder="—"></label>
       </div>
     </div>
-    <p class="note">Если коэффициент один на весь день, впишите его во все три поля.</p>
+    <p class="note">Если коэффициент один на весь день, впишите его во все три поля. Утро — с 5 до 11 часов, день — с 11 до 17, вечер — с 17 до 5.</p>
     <div class="grid2">
       <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
       <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
     </div>
-    <div class="grid2">
-      <label>Шаг шприц-ручки
-        <select id="s-step"><option value="1">1 ед.</option><option value="0.5">0,5 ед.</option><option value="0.1">0,1 ед. (помпа)</option></select>
-      </label>
-      <label>Округление дозы
-        <select id="s-round"><option value="nearest">До ближайшего</option><option value="down">Всегда вниз</option></select>
-      </label>
-    </div>
-    <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
     <div class="row"><button class="primary" id="save" type="button">Сохранить</button><span class="saved" id="saved" hidden></span></div>
-    <p class="note" id="diag"></p>
+  </section>
+</main>
+
+<!-- ======================= Журнал и шаблоны ======================= -->
+<main class="wrap view" id="view-journal" hidden>
+  <div class="topbar"><h1 class="view-title">Журнал</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="seg" id="j-tabs" role="group" aria-label="Журнал или шаблоны">
+    <button type="button" data-t="journal">Записи</button>
+    <button type="button" data-t="templates">Шаблоны</button>
+  </div>
+  <div id="j-pane" class="j-list"></div>
+  <div id="t-pane" class="j-list" hidden></div>
+</main>
+
+<!-- ======================= Продукты и разделы ======================= -->
+<main class="wrap view" id="view-foods" hidden>
+  <div class="topbar"><h1 class="view-title">Продукты</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+
+  <section class="panel" aria-labelledby="h-secs">
+    <h2 id="h-secs">Разделы каталога</h2>
+    <p class="note">В этом порядке разделы идут в каталоге: стрелками меняйте их местами. Чтобы переложить продукт в другой раздел, нажмите ⋯ рядом с ним в каталоге.</p>
+    <div class="set-list" id="sec-list"></div>
+    <div class="sec-add">
+      <input id="sec-new" type="text" placeholder="Свой раздел, например «Завтраки»" enterkeyhint="done" aria-label="Название нового раздела">
+      <button class="primary" id="sec-add" type="button">Добавить</button>
+    </div>
+    <p class="note" id="sec-msg" aria-live="polite"></p>
+    <button class="link" type="button" id="sec-reset" style="justify-self:start">Вернуть исходный порядок разделов</button>
+  </section>
+
+  <section class="panel" aria-labelledby="h-fav">
+    <h2 id="h-fav"><span aria-hidden="true">★</span> Избранное</h2>
+    <div class="set-list" id="fav-list"></div>
   </section>
 
   <section class="panel" aria-labelledby="h-own">
@@ -381,24 +463,81 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     </div>
     <p class="note" id="c-msg" aria-live="polite"></p>
   </section>
+</main>
+
+<!-- ======================= Настройки ======================= -->
+<main class="wrap view" id="view-settings" hidden>
+  <div class="topbar"><h1 class="view-title">Настройки</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+
+  <section class="panel" aria-labelledby="h-dose">
+    <div class="row between"><h2 id="h-dose">Доза</h2><span class="saved" id="saved2" hidden></span></div>
+    <div class="grid2">
+      <label>Шаг шприц-ручки
+        <select id="s-step"><option value="1">1 ед.</option><option value="0.5">0,5 ед.</option><option value="0.1">0,1 ед. (помпа)</option></select>
+      </label>
+      <label>Округление дозы
+        <select id="s-round"><option value="nearest">До ближайшего</option><option value="down">Всегда вниз</option></select>
+      </label>
+    </div>
+    <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
+    <p class="note">Сохраняется сразу.</p>
+  </section>
 
   <section class="panel" aria-labelledby="h-backup">
     <h2 id="h-backup">Резервная копия</h2>
-    <p class="note">Коэффициенты, свои продукты и свои значения хранятся только в этом телефоне. Если удалить приложение с экрана «Домой» или очистить данные Safari, они пропадут. Сохраните копию файлом (например, в «Файлы» или iCloud Drive) или текстом в «Заметки».</p>
+    <p class="note">Коэффициенты, журнал, шаблоны, разделы, избранное и свои продукты хранятся только в этом телефоне. Если удалить приложение с экрана «Домой» или очистить данные Safari, они пропадут. Сохраните копию файлом (например, в «Файлы» или iCloud Drive) или текстом в «Заметки».</p>
     <div class="row"><button id="b-save" type="button">Сохранить копию файлом</button><button id="b-copy" type="button">Скопировать текстом</button></div>
     <div class="row"><label class="filebtn">Открыть файл копии<input id="b-file" type="file" accept=".json,application/json,text/plain"></label></div>
     <textarea id="b-text" aria-label="Текст резервной копии" placeholder="Здесь появится текст копии. Сюда же вставьте сохранённый текст для восстановления."></textarea>
     <div class="row"><button id="b-restore" type="button">Восстановить из текста</button></div>
     <p class="note" id="b-msg" aria-live="polite"></p>
+    <p class="note" id="diag"></p>
   </section>
 
   <section class="panel fine" aria-label="О приложении">
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p>Сборка 9 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p>Сборка 10 · 30.11.2026 · работает без интернета после первого открытия</p>
   </section>
 </main>
+
+<!-- ======================= Меню ======================= -->
+<dialog class="drawer" id="menu-dlg" aria-label="Меню">
+  <nav class="drawer-in">
+    <div class="drawer-head"><h2>Калькулятор ХЕ</h2><button class="icon" type="button" data-close aria-label="Закрыть меню">×</button></div>
+    <button type="button" class="menu-item" data-view="plate"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><b>Тарелка</b><small id="m-plate"></small></button>
+    <button type="button" class="menu-item" data-view="coef"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><b>Коэффициенты</b><small id="m-coef"></small></button>
+    <button type="button" class="menu-item" data-view="journal"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v17H7a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8h5M9 11.5h3.5"/></svg></span><b>Журнал и шаблоны</b><small id="m-journal"></small></button>
+    <button type="button" class="menu-item" data-view="foods"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17.5" r=".6"/></svg></span><b>Продукты и разделы</b><small>избранное, свои разделы и продукты</small></button>
+    <button type="button" class="menu-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span><b>Настройки</b><small>округление дозы, резервная копия</small></button>
+    <p class="menu-foot">Сборка 10 · данные хранятся только в этом телефоне</p>
+  </nav>
+</dialog>
+
+<!-- ======================= Вопрос (подтверждение или название) ======================= -->
+<dialog class="confirm" id="ask-dlg" aria-labelledby="ask-title">
+  <div class="confirm-in">
+    <h2 id="ask-title"></h2>
+    <p class="note" id="ask-text" style="font-size:.92rem"></p>
+    <input id="ask-input" type="text" enterkeyhint="done" aria-label="Название" hidden>
+    <div class="confirm-actions" id="ask-actions"></div>
+  </div>
+</dialog>
+
+<!-- ======================= Действия с продуктом ======================= -->
+<dialog class="confirm" id="food-dlg" aria-labelledby="fd-title">
+  <div class="confirm-in fd">
+    <h2 id="fd-title"></h2>
+    <p class="note num" id="fd-info"></p>
+    <button class="primary" type="button" id="fd-add">Положить в тарелку</button>
+    <button type="button" id="fd-fav"></button>
+    <label>Раздел в каталоге<select id="fd-cat"></select></label>
+    <p class="saved" id="fd-msg" aria-live="polite"></p>
+    <button type="button" id="fd-edit"></button>
+    <button type="button" class="link" data-close>Закрыть</button>
+  </div>
+</dialog>
 
 <!-- ======================= Подтверждение очистки ======================= -->
 <dialog class="confirm" id="clear-dlg" aria-labelledby="clear-title">
@@ -472,6 +611,10 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
         </label>
       </section>
       <section class="panel" aria-live="polite"><div id="dose" style="display:grid;gap:10px"></div></section>
+      <section class="panel" aria-label="Журнал">
+        <button type="button" class="primary j-save" id="j-save">Записать в журнал</button>
+        <p class="note" id="j-save-msg"></p>
+      </section>
       <section class="panel" aria-labelledby="h-gi">
         <h2 id="h-gi">Как быстро поднимет сахар</h2>
         <div id="gi" style="display:grid;gap:10px"></div>
@@ -480,7 +623,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </div>
 </dialog>
 
-<script src="data.js?v=9"></script>
+<script src="data.js?v=10"></script>
 <script>
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
@@ -500,6 +643,18 @@ function normCustom(list) {
 let settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, LS.get("xe.settings", {}));
 let custom = normCustom(LS.get("xe.custom", []));
 let overrides = LS.get("xe.overrides", {});
+// Избранное (названия продуктов), свои разделы, порядок разделов, перенос продуктов из базы в другой раздел,
+// шаблоны тарелок и журнал приёмов пищи.
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const normNames = v => (Array.isArray(v) ? v : []).filter(x => typeof x === "string" && x);
+const normTemplates = v => (Array.isArray(v) ? v : []).filter(t => t && t.name && Array.isArray(t.items));
+const normJournal = v => (Array.isArray(v) ? v : []).filter(e => e && e.at && Array.isArray(e.items));
+let favs = normNames(LS.get("xe.favs", []));
+let ownCats = normNames(LS.get("xe.ownCats", []));
+let catOrder = normNames(LS.get("xe.catOrder", []));
+let catMove = isObj(LS.get("xe.catMove", {})) ? LS.get("xe.catMove", {}) : {};
+let templates = normTemplates(LS.get("xe.templates", []));
+let journal = normJournal(LS.get("xe.journal", []));
 let recent = LS.get("xe.recent", []);
 let pots = LS.get("xe.pots", {});
 let hintSeen = LS.get("xe.hintK", false);
@@ -544,12 +699,27 @@ function idbOpen() {
 }
 function idbGet(key) { return new Promise(res => { try { const rq = IDB.db.transaction("kv", "readonly").objectStore("kv").get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); } catch (e) { res(undefined); } }); }
 function idbPut(key, val) { return new Promise(res => { try { const tx = IDB.db.transaction("kv", "readwrite"); tx.objectStore("kv").put(val, key); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } }); }
-function stateSnap() { return JSON.parse(JSON.stringify({ settings, custom, overrides, savedAt })); }
+const PKEYS = ["settings", "custom", "overrides", "favs", "ownCats", "catOrder", "catMove", "templates", "journal"];
+function stateSnap() { return JSON.parse(JSON.stringify({ settings, custom, overrides, favs, ownCats, catOrder, catMove, templates, journal, savedAt })); }
+function writeLS(s) { let ok = true; for (const k of PKEYS) ok = LS.set("xe." + k, s[k]) && ok; return LS.set("xe.savedAt", savedAt) && ok; }
+// Берёт из сохранённого состояния (IndexedDB или резервной копии) только то, что там есть.
+function applyState(st) {
+  if (isObj(st.settings)) settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, st.settings);
+  if (Array.isArray(st.custom)) custom = normCustom(st.custom);
+  if (isObj(st.overrides)) overrides = st.overrides;
+  if (Array.isArray(st.favs)) favs = normNames(st.favs);
+  if (Array.isArray(st.ownCats)) ownCats = normNames(st.ownCats);
+  if (Array.isArray(st.catOrder)) catOrder = normNames(st.catOrder);
+  if (isObj(st.catMove)) catMove = st.catMove;
+  if (Array.isArray(st.templates)) templates = normTemplates(st.templates);
+  if (Array.isArray(st.journal)) journal = normJournal(st.journal);
+}
 
 function persist() {
   savedAt = Date.now();
-  const ok = LS.set("xe.settings", settings) && LS.set("xe.custom", custom) && LS.set("xe.overrides", overrides) && LS.set("xe.savedAt", savedAt);
-  if (IDB.ok) idbPut("state", stateSnap()).then(renderDiag);
+  const s = stateSnap();
+  const ok = writeLS(s);
+  if (IDB.ok) idbPut("state", s).then(renderDiag);
   return ok || IDB.ok;
 }
 
@@ -576,11 +746,9 @@ const storageReady = (async () => {
     const st = await idbGet("state");
     const stAt = st ? Number(st.savedAt) || 0 : 0;
     if (st && stAt > savedAt) {
-      if (st.settings && typeof st.settings === "object") settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, st.settings);
-      if (Array.isArray(st.custom)) custom = normCustom(st.custom);
-      if (st.overrides && typeof st.overrides === "object") overrides = st.overrides;
+      applyState(st);
       savedAt = stAt;
-      LS.set("xe.settings", settings); LS.set("xe.custom", custom); LS.set("xe.overrides", overrides); LS.set("xe.savedAt", savedAt);
+      writeLS(stateSnap());
     } else if (savedAt > 0) await idbPut("state", stateSnap());
     const pl = await idbGet("plate");
     const plAt = pl ? Number(pl.at) || 0 : 0;
@@ -610,12 +778,28 @@ function hasCoefs() { return ["morning", "day", "evening"].some(p => coefFor(p) 
 const PERIOD_NAMES = { morning: "утро", day: "день", evening: "вечер" };
 
 // ================= Продукты =================
-function customToFood(c) { return { n: c.n, c: c.cat, k: c.k, gi: c.gi, por: c.pg ? [[c.pl || "порция", c.pg]] : [], mine: true, id: c.id }; }
+// ---- Разделы: базовые, «Мои продукты» и свои. Порядок задаёт пользователь. ----
+const MY = "Мои продукты";
+function allSectionNames() { return [MY, ...ownCats, ...CATS]; }
+function sectionExists(c) { return allSectionNames().includes(c); }
+function sectionOrder() {
+  const all = allSectionNames(), out = [];
+  for (const c of catOrder) if (all.includes(c) && !out.includes(c)) out.push(c);
+  for (const c of all) if (!out.includes(c)) out.push(c);
+  return out;
+}
+function baseCat(name) { const b = BASE.find(x => x.n === name); return b ? b.c : null; }
+
+function customToFood(c) { return { n: c.n, c: sectionExists(c.cat) ? c.cat : MY, k: c.k, gi: c.gi, por: c.pg ? [[c.pl || "порция", c.pg]] : [], mine: true, id: c.id }; }
 function applyOverride(f) {
   const o = overrides[f.n];
   return o ? { ...f, k: o.k, gi: o.gi === undefined ? f.gi : o.gi, giEst: o.gi === undefined ? f.giEst : false, kEst: false, kTable: f.k, ov: true } : f;
 }
-function allFoods() { return [...custom.map(customToFood), ...BASE.map(applyOverride)]; }
+function applyMove(f) { const s = catMove[f.n]; return s && s !== f.c && sectionExists(s) ? { ...f, c: s } : f; }
+function allFoods() {
+  const fav = new Set(favs);
+  return [...custom.map(customToFood), ...BASE.map(f => applyMove(applyOverride(f)))].map(f => fav.has(f.n) ? { ...f, fav: true } : f);
+}
 function giWord(gi) { return gi >= 70 ? "высокий" : gi > 55 ? "средний" : "низкий"; }
 
 function foodRow(f) {
@@ -625,6 +809,7 @@ function foodRow(f) {
   const left = document.createElement("span"); left.className = "fn";
   const nm = document.createElement("span"); nm.textContent = f.n; left.appendChild(nm);
   const tags = [];
+  if (f.fav) tags.push(["★ избранное", "fav"]);
   if (f.mine) tags.push(["свой", ""]);
   if (f.state === "dry") tags.push(["до варки", "dry"]);
   if (f.ov) tags.push(["ваше значение", ""]);
@@ -639,8 +824,9 @@ function foodRow(f) {
   b.append(left, kc, gc);
   b.addEventListener("click", () => addToPlate(f));
   row.appendChild(b);
-  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "✎"; e.setAttribute("aria-label", "Изменить " + f.n);
-  e.addEventListener("click", () => f.mine ? startEdit(f.id) : startOverride(f.n));
+  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "⋯"; e.setAttribute("aria-label", "Действия: " + f.n);
+  e.style.fontSize = "1.3rem";
+  e.addEventListener("click", () => openFoodDlg(f));
   row.appendChild(e);
   return row;
 }
@@ -648,7 +834,7 @@ function foodRow(f) {
 // Поиск: сначала продукты, у которых слово есть в названии (ближе к началу — выше), потом совпавшие только по разделу.
 function searchFoods(query, cat) {
   const words = norm(query.trim()).split(/\s+/).filter(Boolean);
-  const foods = allFoods().filter(f => cat === "all" || f.c === cat);
+  const foods = allFoods().filter(f => cat === "all" || (cat === "fav" ? f.fav : f.c === cat));
   if (!words.length) return { byName: [], rest: foods };
   const hay = f => norm(f.n + " " + (f.alias || ""));
   const byName = foods.filter(f => words.every(w => hay(f).includes(w)));
@@ -660,24 +846,34 @@ function searchFoods(query, cat) {
 }
 
 // Стартовый экран: недавние продукты кнопками.
+// Стартовый экран: шаблоны, избранное и недавние продукты кнопками.
 function renderRecent0() {
   const box = $("recent0"); box.innerHTML = "";
   const foods = allFoods();
-  const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean).slice(0, 6);
-  if (!rec.length) return;
-  const t = document.createElement("p"); t.className = "note"; t.textContent = "Недавние";
-  const row = document.createElement("div"); row.className = "chips";
-  for (const f of rec) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = f.n; b.addEventListener("click", () => addToPlate(f)); row.appendChild(b); }
-  box.append(t, row);
+  const group = (title, list, label, onClick, cls) => {
+    if (!list.length) return;
+    const g = document.createElement("div"); g.className = "start-group";
+    const t = document.createElement("p"); t.className = "note"; t.textContent = title;
+    const row = document.createElement("div"); row.className = "chips";
+    for (const x of list) { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label(x); b.addEventListener("click", () => onClick(x)); row.appendChild(b); }
+    g.append(t, row); box.appendChild(g);
+  };
+  group("Шаблоны", templates.slice(0, 4), t => t.name, t => loadToPlate(t.items), "tpl");
+  const fav = foods.filter(f => f.fav).slice(0, 8);
+  group("★ Избранное", fav, f => f.n, addToPlate);
+  const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav).slice(0, fav.length ? 4 : 6);
+  group("Недавние", rec, f => f.n, addToPlate);
 }
 
 // Полный поиск в окне «Добавить продукт».
 function renderChips() {
   const box = $("chips"); box.innerHTML = "";
-  const cats = ["all", ...(custom.some(c => c.cat === "Мои продукты") ? ["Мои продукты"] : []), ...CATS];
+  const foods = allFoods();
+  const cats = ["all", ...(foods.some(f => f.fav) ? ["fav"] : []), ...sectionOrder().filter(c => foods.some(f => f.c === c))];
+  if (!cats.includes(activeCat)) activeCat = "all";
   for (const c of cats) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
-    b.textContent = c === "all" ? "Все" : c; b.setAttribute("aria-pressed", String(c === activeCat));
+    b.textContent = c === "all" ? "Все" : c === "fav" ? "★ Избранное" : c; b.setAttribute("aria-pressed", String(c === activeCat));
     b.addEventListener("click", () => { activeCat = c; renderChips(); renderResults(); });
     box.appendChild(b);
   }
@@ -695,20 +891,24 @@ let catalogMode = false;
 function renderResults() {
   const q = $("q").value;
   const box = $("results"); box.innerHTML = "";
-  const order = ["Мои продукты", ...CATS];
+  const order = sectionOrder();
   const groups = [];
   const showCatalog = catalogMode && !q.trim();
   $("chips").hidden = !showCatalog;
   $("cat-btn").setAttribute("aria-pressed", String(catalogMode));
   const { byName, rest } = searchFoods(q, showCatalog ? activeCat : "all");
   if (!q.trim() && !catalogMode) {
-    const foods = allFoods(); const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
+    const foods = allFoods();
+    const fav = foods.filter(f => f.fav);
+    const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav);
+    if (fav.length) groups.push(["★ Избранное", fav]);
     if (rec.length) groups.push(["Недавние", rec]);
-    else { box.innerHTML = '<div class="empty">Начните вводить название или откройте каталог.</div>'; return; }
+    if (!groups.length) { box.innerHTML = '<div class="empty">Начните вводить название или откройте каталог.</div>'; return; }
   } else if (q.trim()) {
     if (byName.length) groups.push(["Найдено", byName]);
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([`Ещё в разделе «${c}»`, items]); }
   } else {
+    if (activeCat === "all") { const fav = rest.filter(f => f.fav); if (fav.length) groups.push(["★ Избранное", fav]); }
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([c, items]); }
   }
   if (!groups.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>'; return; }
@@ -754,7 +954,8 @@ function renderPlate() {
   const empty = plate.length === 0;
   $("empty-plate").hidden = !empty;
   $("plate-card").hidden = empty;
-  $("bar").hidden = empty;
+  $("bar").hidden = empty || curView() !== "plate";
+  $("plate-actions").hidden = empty;
   $("view-plate").classList.toggle("has-bar", !empty);
   renderUnitsSub();
   if (empty) { renderRecent0(); $("gi-sum").hidden = true; return; }
@@ -898,7 +1099,7 @@ function renderBar() {
   btn.innerHTML = d ? `<b>${fmt(d.r.total, 1)}</b><span>ед. инсулина ›</span>` : `<b>—</b><span>ед.</span>`;
 }
 $("bar-dose").addEventListener("click", () => {
-  if (!hasCoefs() || coefFor(period) == null) { goSettings(); return; }
+  if (!hasCoefs() || coefFor(period) == null) { goView("coef"); return; }
   openCalc();
 });
 
@@ -997,13 +1198,14 @@ function renderCalc() {
   $("calc-total").innerHTML = `На тарелке: <b>${carbsText(c)}</b>`;
   renderPeriodButtons();
   renderGI();
+  renderJSave();
   const box = $("dose");
   const parts = [];
   const bg = parseNum($("bg").value);
   if (bg != null && bg < 3.9) parts.push(`<div class="alert danger">Сахар ${fmt(bg)} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>`);
   const d = computeDose();
   if (!d) {
-    parts.push(`<div class="alert info">Не задан коэффициент на ${PERIOD_NAMES[period]}. <button class="link" type="button" data-go-settings>Открыть настройки</button></div>`);
+    parts.push(`<div class="alert info">Не задан коэффициент на ${PERIOD_NAMES[period]}. <button class="link" type="button" data-go="coef">Открыть коэффициенты</button></div>`);
     box.innerHTML = parts.join(""); return;
   }
   const { r, coef, step, round } = d;
@@ -1053,25 +1255,67 @@ function openCalc(toGI) {
   showDialog("calc-dlg");
   if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
 }
-function goSettings() { closeDialog("add-dlg"); closeDialog("calc-dlg"); if (location.hash !== "#settings") location.hash = "settings"; else showView(); }
+// Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
+const VIEWS = { plate: "view-plate", coef: "view-coef", journal: "view-journal", foods: "view-foods", settings: "view-settings" };
+function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "plate"; }
+function goView(v) {
+  for (const id of ["add-dlg", "calc-dlg", "menu-dlg", "food-dlg"]) closeDialog(id);
+  if (v === "plate") { goPlate(); return; }
+  if (location.hash !== "#" + v) location.hash = v; else showView();
+}
 function goPlate() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); showView(); }
 function showView() {
-  const s = location.hash === "#settings";
-  $("view-settings").hidden = !s; $("view-plate").hidden = s;
-  $("bar").hidden = s || plate.length === 0;
-  if (s) { loadSettingsForm(); renderOwn(); renderDiag(); window.scrollTo(0, 0); }
-  else renderAll();
+  const v = curView();
+  for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== v;
+  $("bar").hidden = v !== "plate" || plate.length === 0;
+  if (v === "plate") { renderAll(); return; }
+  window.scrollTo(0, 0);
+  if (v === "coef" || v === "settings") { loadSettingsForm(); renderDiag(); }
+  if (v === "foods") renderFoodsView();
+  if (v === "journal") renderJournalView();
 }
 window.addEventListener("hashchange", showView);
 document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("[data-open-add],[data-open-free],[data-go-settings]");
+  const t = e.target.closest && e.target.closest("[data-open-add],[data-open-free],[data-go],[data-menu],[data-view]");
   if (!t) return;
   if (t.hasAttribute("data-open-add")) openAdd("");
   else if (t.hasAttribute("data-open-free")) openFree();
-  else goSettings();
+  else if (t.hasAttribute("data-menu")) openMenu();
+  else goView(t.dataset.go || t.dataset.view);
 });
-$("open-settings").addEventListener("click", goSettings);
-$("back").addEventListener("click", () => { if (history.length > 1 && location.hash === "#settings") history.back(); else goPlate(); });
+// Тап по затемнению закрывает меню и маленькие окна.
+document.querySelectorAll("dialog.drawer, dialog.confirm").forEach(d => d.addEventListener("click", e => { if (e.target === d) closeDialog(d.id); }));
+
+function openMenu() {
+  const v = curView();
+  document.querySelectorAll("#menu-dlg [data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  const c = totalCarbs();
+  $("m-plate").textContent = plate.length ? `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")} · ${isXE() ? fmt(c / xeSize()) + " ХЕ" : fmt(c) + " г углеводов"}` : "пустая";
+  $("m-coef").textContent = coefSummary();
+  $("m-journal").textContent = `${journal.length} ${plural(journal.length, "запись", "записи", "записей")} · ${templates.length} ${plural(templates.length, "шаблон", "шаблона", "шаблонов")}`;
+  showDialog("menu-dlg");
+}
+
+// Небольшое окно с вопросом. buttons: [{ label, value, cls }]; value "input" возвращает введённый текст.
+function ask({ title, text = "", input = null, buttons }) {
+  return new Promise(res => {
+    $("ask-title").textContent = title;
+    $("ask-text").textContent = text; $("ask-text").hidden = !text;
+    const inp = $("ask-input"); inp.hidden = input == null; inp.value = input == null ? "" : input;
+    const box = $("ask-actions"); box.innerHTML = ""; box.classList.toggle("col", buttons.length > 2);
+    let done = false;
+    const finish = v => { if (done) return; done = true; closeDialog("ask-dlg"); res(v); };
+    for (const b of buttons) {
+      const el = document.createElement("button"); el.type = "button"; el.textContent = b.label; if (b.cls) el.className = b.cls;
+      el.addEventListener("click", () => finish(b.value === "input" ? inp.value.trim() : b.value));
+      box.appendChild(el);
+    }
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const p = buttons.find(b => b.value === "input"); if (p) finish(inp.value.trim()); } };
+    $("ask-dlg").onclose = () => finish(null);
+    showDialog("ask-dlg");
+    if (input != null) { inp.focus(); inp.select(); }
+  });
+}
 $("clear").addEventListener("click", () => {
   const n = plate.length;
   $("clear-text").textContent = `Уберём ${n} ${plural(n, "продукт", "продукта", "продуктов")} и введённый сахар. Это нельзя отменить.`;
@@ -1107,24 +1351,37 @@ function loadSettingsForm() {
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
   renderUnitSeg();
 }
+function flash(id, text) { const el = $(id); el.textContent = text; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3000); }
+// Коэффициенты: сохраняются кнопкой (важные числа — только осознанно).
 $("save").addEventListener("click", () => {
-  const s = { unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value), step: Number($("s-step").value), round: $("s-round").value };
-  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
+  const s = { ...settings, unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value) };
+  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf"]) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
   settings = s;
   const ok = persist();
   loadSettingsForm();
-  $("saved").textContent = ok ? "Сохранено в телефоне" : "Не удалось сохранить: числа действуют до закрытия приложения";
-  $("saved").hidden = false; setTimeout(() => { $("saved").hidden = true; }, 3000);
+  flash("saved", ok ? "Сохранено в телефоне" : "Не удалось сохранить: числа действуют до закрытия приложения");
   renderDiag();
 });
+// Настройки дозы: сохраняются сразу при изменении.
+function saveMisc() {
+  const v = parseNum($("s-max").value);
+  settings = { ...settings, step: Number($("s-step").value), round: $("s-round").value, max: v != null && v > 0 ? v : null };
+  const ok = persist();
+  flash("saved2", ok ? "Сохранено" : "Не удалось сохранить");
+  renderDiag();
+}
+for (const id of ["s-step", "s-round", "s-max"]) $(id).addEventListener("change", saveMisc);
 const PERIOD_ADJ = { morning: "утренний", day: "дневной", evening: "вечерний" };
-function renderUnitsSub() {
+function coefSummary() {
   const v = coefFor(period);
   const which = PERIOD_ADJ[period] + " коэф." + (periodManualAt ? " (вручную)" : "");
-  $("units-sub").textContent = !hasCoefs() ? "Коэффициенты не заданы"
+  return !hasCoefs() ? "Коэффициенты не заданы"
     : v == null ? `${PERIOD_ADJ[period][0].toUpperCase() + PERIOD_ADJ[period].slice(1)} коэффициент не задан`
     : isXE() ? `${fmt(v, 2)} ед. инсулина на 1 ХЕ · ${which}`
     : `1 ед. инсулина на ${fmt(v, 1)} г углеводов · ${which}`;
+}
+function renderUnitsSub() {
+  $("units-sub").textContent = coefSummary();
   const empty = plate.length === 0;
   $("setup-banner").hidden = hasCoefs() || empty;
   $("start-setup").hidden = hasCoefs() || !empty;
@@ -1156,8 +1413,9 @@ function renderOwn() {
   }
 }
 function fillCatSelect() {
-  const sel = $("c-cat"); sel.innerHTML = "";
-  for (const c of ["Мои продукты", ...CATS]) { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); }
+  const sel = $("c-cat"); const cur = sel.value; sel.innerHTML = "";
+  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); }
+  sel.value = sectionExists(cur) ? cur : MY;
 }
 function setOverrideMode(on) {
   $("c-name").disabled = on;
@@ -1174,7 +1432,7 @@ function resetForm() {
   $("c-del").hidden = true; $("c-del").dataset.armed = ""; $("c-del").textContent = "Удалить";
 }
 function openForm() {
-  goSettings();
+  goView("foods");
   $("custom-panel").hidden = false;
   setTimeout(() => { $("custom-panel").scrollIntoView({ behavior: "smooth", block: "start" }); if (!$("c-name").disabled) $("c-name").focus(); else $("c-k").focus(); }, 120);
 }
@@ -1207,7 +1465,7 @@ function prefillFromPlate(it) {
   $("c-name").value = it.free ? it.n : it.n.replace(/ — (сух|варён)\S*$/, "") + " (мой)";
   $("c-k").value = String(itemK(it)).replace(".", ",");
   $("c-gi").value = it.gi == null ? "" : String(it.gi);
-  $("c-cat").value = CATS.includes(it.cat) ? it.cat : "Мои продукты";
+  $("c-cat").value = sectionExists(it.cat) ? it.cat : MY;
   if (it.por[0]) { $("c-pl").value = it.por[0][0]; $("c-pg").value = String(it.por[0][1]); }
   $("c-msg").textContent = "Проверьте название и нажмите «Сохранить продукт».";
   openForm();
@@ -1223,7 +1481,7 @@ $("c-add").addEventListener("click", () => {
   if (editingOverride) {
     const name = editingOverride;
     overrides[name] = { k, gi: giRaw === "" ? null : Math.round(gi) };
-    const ok = persist(); resetForm(); renderOwn();
+    const ok = persist(); resetForm(); renderFoodsView();
     $("c-msg").textContent = `«${name}»: теперь ${fmt(k)} г на 100 г. Уже лежащее в тарелке не меняется, добавьте продукт заново.` + (ok ? "" : " Внимание: сохранить не удалось.");
     return;
   }
@@ -1234,22 +1492,23 @@ $("c-add").addEventListener("click", () => {
   if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { $("c-msg").textContent = "Продукт с таким названием уже есть. Добавьте уточнение, например марку."; return; }
   const rec = { id: editingId || ("c" + Date.now().toString(36)), n, k, gi: gi == null ? null : Math.round(gi), cat: $("c-cat").value, pl: $("c-pl").value.trim(), pg: pg || null };
   const wasEdit = !!editingId;
+  if (wasEdit) { const old = custom.find(c => c.id === editingId); if (old && old.n !== n) favs = favs.map(x => x === old.n ? n : x); }
   custom = wasEdit ? custom.map(c => c.id === editingId ? rec : c) : [rec, ...custom];
-  const ok = persist(); resetForm(); renderOwn();
+  const ok = persist(); resetForm(); renderFoodsView();
   $("c-msg").textContent = (wasEdit ? `«${n}» изменён.` : `«${n}» добавлен в раздел «${rec.cat}».`) + (ok ? "" : " Внимание: сохранить не удалось.");
 });
 $("c-del").addEventListener("click", () => {
   const b = $("c-del");
-  if (editingOverride) { const name = editingOverride; delete overrides[name]; persist(); resetForm(); renderOwn(); $("c-msg").textContent = `«${name}»: снова табличное значение.`; return; }
+  if (editingOverride) { const name = editingOverride; delete overrides[name]; persist(); resetForm(); renderFoodsView(); $("c-msg").textContent = `«${name}»: снова табличное значение.`; return; }
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить? Нажмите ещё раз"; return; }
   const c = custom.find(x => x.id === editingId);
   custom = custom.filter(x => x.id !== editingId);
-  persist(); resetForm(); renderOwn();
+  favs = favs.filter(n => !c || n !== c.n); persist(); resetForm(); renderFoodsView();
   $("c-msg").textContent = c ? `«${c.n}» удалён.` : "";
 });
 
 // ---- Резервная копия ----
-function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 3, settings, custom, overrides }, null, 1); }
+function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 4, settings, custom, overrides, favs, ownCats, catOrder, catMove, templates, journal }, null, 1); }
 $("b-copy").addEventListener("click", () => {
   const text = backupJson();
   $("b-text").value = text;
@@ -1282,12 +1541,340 @@ $("b-restore").addEventListener("click", () => {
   if (!data || data.app !== "kalkulyator-xe" || !Array.isArray(data.custom) || typeof data.settings !== "object") { $("b-msg").textContent = "Это не похоже на копию из этого калькулятора."; return; }
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Заменить текущие данные? Нажмите ещё раз"; return; }
   b.dataset.armed = ""; b.textContent = "Восстановить из текста";
-  custom = normCustom(data.custom);
-  settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, data.settings);
-  if (data.overrides && typeof data.overrides === "object") overrides = data.overrides;
-  persist(); loadSettingsForm(); renderOwn(); renderDiag();
-  $("b-msg").textContent = `Восстановлено: ${custom.length} своих продуктов, ${Object.keys(overrides).length} своих значений и коэффициенты.`;
+  applyState(data);
+  persist(); loadSettingsForm(); renderDiag();
+  $("b-msg").textContent = `Восстановлено: коэффициенты, ${custom.length} своих продуктов, ${Object.keys(overrides).length} своих значений` + (Array.isArray(data.journal) ? `, ${journal.length} записей журнала и ${templates.length} шаблонов.` : ". Журнала в этой копии не было, текущий журнал оставлен.");
 });
+
+// ================= Действия с продуктом (⋯ в каталоге) =================
+let fdFood = null;
+function openFoodDlg(f) {
+  fdFood = { ...f };
+  $("fd-title").textContent = f.n;
+  $("fd-info").textContent = `${f.kEst ? "≈" : ""}${fmt(f.k)} г углеводов на 100 г · ` + (f.gi != null ? `ГИ ${f.giEst ? "≈" : ""}${f.gi}` : "ГИ неизвестен") + (f.mine ? " · свой продукт" : f.ov ? " · ваше значение" : "");
+  const sel = $("fd-cat"); sel.innerHTML = "";
+  const orig = f.mine ? null : baseCat(f.n);
+  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = c + (c === orig ? " (исходный)" : ""); sel.appendChild(o); }
+  sel.value = f.c;
+  $("fd-edit").textContent = f.mine ? "✎ Изменить продукт" : f.ov ? "✎ Изменить своё значение" : "✎ Своё значение с упаковки";
+  $("fd-msg").textContent = "";
+  renderFdFav();
+  showDialog("food-dlg");
+}
+function renderFdFav() { $("fd-fav").textContent = fdFood.fav ? "★ Убрать из избранного" : "☆ Добавить в избранное"; }
+function refreshCatalog() {
+  if ($("add-dlg").open) { renderChips(); renderResults(); }
+  if (curView() === "plate" && !plate.length) renderRecent0();
+  if (curView() === "foods") renderFoodsView();
+}
+function toggleFav(name) {
+  favs = favs.includes(name) ? favs.filter(n => n !== name) : [name, ...favs];
+  persist();
+  return favs.includes(name);
+}
+$("fd-fav").addEventListener("click", () => { fdFood.fav = toggleFav(fdFood.n); renderFdFav(); $("fd-msg").textContent = fdFood.fav ? "Добавлено в избранное." : "Убрано из избранного."; refreshCatalog(); });
+$("fd-cat").addEventListener("change", () => {
+  const v = $("fd-cat").value, f = fdFood;
+  if (f.mine) custom = custom.map(c => c.id === f.id ? { ...c, cat: v } : c);
+  else if (v === baseCat(f.n)) delete catMove[f.n];
+  else catMove[f.n] = v;
+  f.c = v; persist();
+  $("fd-msg").textContent = `Теперь в разделе «${v}».`;
+  refreshCatalog();
+});
+$("fd-add").addEventListener("click", () => { const f = fdFood; closeDialog("food-dlg"); addToPlate(f); });
+$("fd-edit").addEventListener("click", () => { const f = fdFood; closeDialog("food-dlg"); if (f.mine) startEdit(f.id); else startOverride(f.n); });
+
+// ================= Продукты и разделы =================
+function renderFoodsView() { fillCatSelect(); renderSections(); renderFavs(); renderOwn(); }
+function renderSections() {
+  const box = $("sec-list"); box.innerHTML = "";
+  const order = sectionOrder(), foods = allFoods();
+  order.forEach((c, i) => {
+    const r = document.createElement("div"); r.className = "set-item sec-row";
+    const own = ownCats.includes(c);
+    const n = foods.filter(f => f.c === c).length;
+    const t = document.createElement("span"); t.className = "sec-name";
+    const b = document.createElement("span"); b.textContent = c;
+    const sm = document.createElement("small"); sm.textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")}` + (own ? " · свой раздел" : "");
+    t.append(b, sm);
+    const tools = document.createElement("span"); tools.className = "tools";
+    const mk = (txt, label, fn, dis) => { const x = document.createElement("button"); x.type = "button"; x.className = "mini"; x.textContent = txt; x.setAttribute("aria-label", label); x.disabled = !!dis; x.addEventListener("click", fn); tools.appendChild(x); };
+    mk("↑", `Поднять «${c}»`, () => moveSection(i, -1), i === 0);
+    mk("↓", `Опустить «${c}»`, () => moveSection(i, 1), i === order.length - 1);
+    if (own) { mk("✎", `Переименовать «${c}»`, () => renameSection(c)); mk("×", `Удалить «${c}»`, () => deleteSection(c)); }
+    r.append(t, tools); box.appendChild(r);
+  });
+}
+function moveSection(i, d) {
+  const o = sectionOrder(), j = i + d;
+  if (j < 0 || j >= o.length) return;
+  [o[i], o[j]] = [o[j], o[i]];
+  catOrder = o; persist(); renderSections();
+  const btn = $("sec-list").children[j] && $("sec-list").children[j].querySelectorAll(".mini")[d < 0 ? 0 : 1];
+  if (btn && !btn.disabled) btn.focus();
+}
+function sectionNameError(name, except) {
+  if (!name) return "Впишите название раздела.";
+  if (name.length > 40) return "Слишком длинное название: до 40 букв.";
+  const low = name.toLowerCase();
+  if (["все", "избранное", "★ избранное"].includes(low)) return "Это название занято.";
+  if (allSectionNames().some(c => c !== except && c.toLowerCase() === low)) return "Такой раздел уже есть.";
+  return null;
+}
+$("sec-add").addEventListener("click", () => {
+  const name = $("sec-new").value.trim().replace(/\s+/g, " ");
+  const err = sectionNameError(name);
+  if (err) { $("sec-msg").textContent = err; return; }
+  ownCats = [...ownCats, name];
+  catOrder = [name, ...sectionOrder().filter(c => c !== name)];
+  persist(); $("sec-new").value = "";
+  $("sec-msg").textContent = `Раздел «${name}» добавлен наверх. Чтобы положить в него продукт, нажмите ⋯ рядом с продуктом в каталоге и выберите раздел.`;
+  renderFoodsView();
+});
+$("sec-new").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("sec-add").click(); } });
+$("sec-reset").addEventListener("click", () => { catOrder = []; persist(); renderSections(); $("sec-msg").textContent = "Порядок разделов исходный."; });
+async function renameSection(old) {
+  const name = await ask({ title: "Переименовать раздел", input: old, buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+  if (name == null) return;
+  const nu = name.replace(/\s+/g, " ");
+  if (nu === old) return;
+  const err = sectionNameError(nu, old);
+  if (err) { $("sec-msg").textContent = err; return; }
+  const ren = c => c === old ? nu : c;
+  ownCats = ownCats.map(ren); catOrder = catOrder.map(ren);
+  custom = custom.map(c => ({ ...c, cat: ren(c.cat) }));
+  for (const k of Object.keys(catMove)) catMove[k] = ren(catMove[k]);
+  persist(); renderFoodsView();
+  $("sec-msg").textContent = `Раздел переименован в «${nu}».`;
+}
+async function deleteSection(name) {
+  const n = allFoods().filter(f => f.c === name).length;
+  const ok = await ask({ title: `Удалить раздел «${name}»?`, text: n ? `Продукты из него (${n}) не удалятся: свои вернутся в «${MY}», из базы — в свои исходные разделы.` : "Раздел пустой.", buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+  if (!ok) return;
+  ownCats = ownCats.filter(c => c !== name); catOrder = catOrder.filter(c => c !== name);
+  custom = custom.map(c => c.cat === name ? { ...c, cat: MY } : c);
+  for (const k of Object.keys(catMove)) if (catMove[k] === name) delete catMove[k];
+  persist(); renderFoodsView();
+  $("sec-msg").textContent = `Раздел «${name}» удалён.`;
+}
+function renderFavs() {
+  const box = $("fav-list"); box.innerHTML = "";
+  if (!favs.length) { box.innerHTML = '<p class="note">Пока пусто. В каталоге нажмите ⋯ рядом с продуктом и выберите «Добавить в избранное». Избранное показывается первым при добавлении продукта и на стартовом экране.</p>'; return; }
+  const foods = allFoods();
+  for (const name of favs) {
+    const f = foods.find(x => x.n === name);
+    const r = document.createElement("div"); r.className = "set-item";
+    const t = document.createElement("span"); t.textContent = f ? `${name} · ${fmt(f.k)} г на 100 г` : `${name} (продукта больше нет)`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Убрать";
+    b.addEventListener("click", () => { toggleFav(name); renderFavs(); });
+    r.append(t, b); box.appendChild(r);
+  }
+}
+
+// ================= Журнал и шаблоны =================
+const r2 = x => Math.round(x * 100) / 100;
+function itemsCarbs(items) { return items.reduce((s, it) => s + itemCarbs(it), 0); }
+function itemsList(items) { return items.map(it => `${it.n} — ${fmt(parseNum(it.g) || 0, 0)} г`).join(" · "); }
+function hm(t) { return new Date(t).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+function dayStart(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+function dayLabel(t) {
+  const diff = Math.round((dayStart(Date.now()) - dayStart(t)) / 86400000);
+  if (diff === 0) return "Сегодня";
+  if (diff === 1) return "Вчера";
+  const d = new Date(t);
+  const s = d.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+  return s[0].toUpperCase() + s.slice(1);
+}
+function carbsLine(c, unit, xs) { return unit === "g" ? `${fmt(c)} г углеводов` : `${fmt(c / xs)} ХЕ · ${fmt(c)} г углеводов`; }
+
+// Запись: всё, что было на экране расчёта в момент нажатия.
+function makeEntry() {
+  const d = computeDose(), c = totalCarbs(), m = mealGI(plate);
+  return {
+    id: "j" + Date.now().toString(36), at: Date.now(), items: plateSnap(), carbs: r2(c),
+    unit: isXE() ? "xe" : "g", xeSize: xeSize(), period, periodManual: !!periodManualAt,
+    bg: parseNum($("bg").value), recentInj: $("recent").checked,
+    dose: d ? { total: d.r.total, raw: r2(d.r.raw), food: r2(d.r.food), corr: d.r.corrUsed ? r2(d.r.corr) : null, corrNote: d.r.corrNote,
+      coef: d.coef, step: d.step, round: d.round, target: parseNum(settings.target), isf: parseNum(settings.isf) } : null,
+    gi: m.gi != null ? Math.round(m.gi) : null, gl: m.gi != null ? Math.round(m.gl) : null
+  };
+}
+let lastJSig = null, lastJAt = 0;
+function journalSig() { return JSON.stringify([plateSnap(), $("bg").value.trim(), $("recent").checked, period, settings]); }
+function renderJSave() {
+  const b = $("j-save"), m = $("j-save-msg");
+  if (lastJSig && lastJSig === journalSig()) {
+    b.disabled = true; b.textContent = "Записано в журнал ✓";
+    m.innerHTML = `Запись от ${hm(lastJAt)}. <button class="link" type="button" data-go="journal">Открыть журнал</button>`;
+  } else {
+    b.disabled = !plate.length; b.textContent = "Записать в журнал";
+    m.textContent = "Сохранятся дата и время, продукты с весом, сахар и рекомендованная доза. Из записи потом можно сделать шаблон тарелки.";
+  }
+}
+$("j-save").addEventListener("click", () => {
+  if (!plate.length) return;
+  const e = makeEntry();
+  journal = [e, ...journal];
+  const ok = persist();
+  lastJSig = journalSig(); lastJAt = e.at;
+  renderJSave();
+  if (!ok) $("j-save-msg").textContent = "Не удалось сохранить запись в телефоне.";
+});
+
+let jTab = "journal", jShown = 40;
+document.querySelectorAll("#j-tabs button").forEach(b => b.addEventListener("click", () => { jTab = b.dataset.t; renderJournalView(); }));
+function renderJournalView() {
+  document.querySelectorAll("#j-tabs button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.t === jTab));
+    b.textContent = b.dataset.t === "journal" ? `Записи · ${journal.length}` : `Шаблоны · ${templates.length}`;
+  });
+  $("j-pane").hidden = jTab !== "journal"; $("t-pane").hidden = jTab !== "templates";
+  if (jTab === "journal") renderJournal(); else renderTemplates();
+}
+function renderJournal() {
+  const box = $("j-pane"); box.innerHTML = "";
+  if (!journal.length) {
+    box.innerHTML = '<div class="panel"><p>Записей пока нет.</p><p class="note">Соберите тарелку, нажмите на дозу внизу и в окне расчёта — «Записать в журнал». Запишутся дата и время, продукты, сахар и рекомендованная доза.</p></div>';
+    return;
+  }
+  const totals = {};
+  for (const e of journal) {
+    const k = dayStart(e.at), t = totals[k] || (totals[k] = { xe: 0, g: 0, dose: 0 });
+    t.g += e.carbs; t.xe += e.carbs / (e.xeSize || 12); if (e.dose) t.dose += e.dose.total;
+  }
+  let day = null;
+  for (const e of journal.slice(0, jShown)) {
+    const k = dayStart(e.at);
+    if (k !== day) {
+      day = k;
+      const h = document.createElement("div"); h.className = "day-head";
+      const t = totals[k];
+      h.innerHTML = `<h2>${esc(dayLabel(e.at))}</h2><span class="num">${isXE() ? fmt(t.xe) + " ХЕ" : fmt(t.g) + " г"} · ${fmt(t.dose, 1)} ед. рекомендовано</span>`;
+      box.appendChild(h);
+    }
+    box.appendChild(entryCard(e));
+  }
+  if (journal.length > jShown) {
+    const more = document.createElement("button"); more.type = "button"; more.textContent = `Показать ещё (${journal.length - jShown})`;
+    more.addEventListener("click", () => { jShown += 40; renderJournal(); });
+    box.appendChild(more);
+  }
+}
+function entryCard(e) {
+  const card = document.createElement("article"); card.className = "entry";
+  const xs = e.xeSize || 12;
+  const top = document.createElement("div"); top.className = "entry-top";
+  const left = document.createElement("div");
+  left.innerHTML = `<div class="entry-time num">${hm(e.at)} · ${PERIOD_NAMES[e.period] || ""}</div>
+    <div class="note num">${carbsLine(e.carbs, e.unit, xs)}${e.bg != null ? ` · сахар ${fmt(e.bg)}` : ""}</div>`;
+  const right = document.createElement("div"); right.className = "entry-dose num";
+  right.innerHTML = e.dose ? `<b>${fmt(e.dose.total, 1)}</b><span>ед. рекомендовано</span>` : `<span>доза не считалась:<br>не было коэффициента</span>`;
+  top.append(left, right);
+  const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(e.items);
+  card.append(top, items);
+  // Подробности расчёта
+  const det = document.createElement("details");
+  const sum = document.createElement("summary"); sum.textContent = "Как посчитано";
+  let rows = "";
+  if (e.dose) {
+    const d = e.dose;
+    rows += e.unit === "g"
+      ? `<li><span>На еду: ${fmt(e.carbs)} г ÷ ${fmt(d.coef, 1)} г на 1 ед. (${PERIOD_NAMES[e.period]}${e.periodManual ? ", выбрано вручную" : ""})</span><span>${fmt(d.food, 2)} ед.</span></li>`
+      : `<li><span>На еду: ${fmt(e.carbs / xs)} ХЕ × ${fmt(d.coef, 2)} ед. (${PERIOD_NAMES[e.period]}${e.periodManual ? ", выбрано вручную" : ""})</span><span>${fmt(d.food, 2)} ед.</span></li>`;
+    if (d.corr != null) rows += `<li><span>Подколка: (${fmt(e.bg)} − ${fmt(d.target)}) ÷ ${fmt(d.isf, 2)}</span><span>${d.corr >= 0 ? "+" : "−"}${fmt(Math.abs(d.corr), 2)} ед.</span></li>`;
+    else if (d.corrNote) rows += `<li><span class="wrap" style="white-space:normal;text-align:left">${esc(d.corrNote)}</span></li>`;
+    rows += `<li><span>Точная доза</span><span>${fmt(d.raw, 2)} ед.</span></li>`;
+    rows += `<li><span>${d.round === "down" ? "Округлено вниз" : "Округлено до ближайшего"}, шаг ${fmt(d.step)} ед.</span><span><b>${fmt(d.total, 1)} ед.</b></span></li>`;
+  }
+  if (e.recentInj) rows += `<li><span>Отмечено: короткий инсулин меньше 3–4 ч назад</span><span></span></li>`;
+  if (e.gi != null) rows += `<li><span>ГИ блюда · нагрузка</span><span>≈ ${e.gi} · ${e.gl}</span></li>`;
+  for (const it of e.items) rows += `<li><span>${esc(it.n)}, ${fmt(parseNum(it.g) || 0, 0)} г × ${fmt(parseNum(it.k) || 0)} г/100 г</span><span>${fmt(itemCarbs(it))} г</span></li>`;
+  const ul = document.createElement("ul"); ul.className = "steps"; ul.innerHTML = rows;
+  det.append(sum, ul); card.appendChild(det);
+  const act = document.createElement("div"); act.className = "entry-actions";
+  const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "В тарелку"; b1.addEventListener("click", () => loadToPlate(e.items));
+  const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "☆ Сделать шаблоном"; b2.addEventListener("click", () => makeTemplate(e.items));
+  const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = "Удалить";
+  b3.addEventListener("click", async () => {
+    const ok = await ask({ title: "Удалить запись?", text: `${dayLabel(e.at)}, ${hm(e.at)}. Это нельзя отменить.`, buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+    if (!ok) return;
+    journal = journal.filter(x => x !== e); persist(); renderJournalView();
+  });
+  act.append(b1, b2, b3); card.appendChild(act);
+  return card;
+}
+
+function renderTemplates() {
+  const box = $("t-pane"); box.innerHTML = "";
+  if (!templates.length) {
+    box.innerHTML = '<div class="panel"><p>Шаблонов пока нет.</p><p class="note">Шаблон — готовая тарелка с весами, которую можно положить одним нажатием. Сохраните тарелку как шаблон (кнопка под продуктами) или сделайте шаблон из записи журнала.</p></div>';
+    return;
+  }
+  for (const t of templates) {
+    const card = document.createElement("article"); card.className = "entry";
+    const c = itemsCarbs(t.items);
+    const top = document.createElement("div"); top.className = "entry-top";
+    const left = document.createElement("div");
+    left.innerHTML = `<div class="entry-time">${esc(t.name)}</div><div class="note num">${carbsLine(c, isXE() ? "xe" : "g", xeSize())}</div>`;
+    top.appendChild(left);
+    const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(t.items);
+    const act = document.createElement("div"); act.className = "entry-actions";
+    const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = "В тарелку"; b1.addEventListener("click", () => loadToPlate(t.items));
+    const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "✎ Название";
+    b2.addEventListener("click", async () => {
+      const name = await ask({ title: "Название шаблона", input: t.name, buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+      if (!name) return;
+      t.name = name.slice(0, 60); persist(); renderTemplates();
+    });
+    const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = "Удалить";
+    b3.addEventListener("click", async () => {
+      const ok = await ask({ title: `Удалить шаблон «${t.name}»?`, text: "Записи журнала останутся.", buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+      if (!ok) return;
+      templates = templates.filter(x => x !== t); persist(); renderJournalView();
+    });
+    act.append(b1, b2, b3);
+    card.append(top, items, act); box.appendChild(card);
+  }
+  const p = document.createElement("p"); p.className = "note";
+  p.textContent = "В шаблоне сохранены продукты, веса и углеводы на 100 г такими, какими они были в тарелке. Шаблоны есть и на стартовом экране пустой тарелки.";
+  box.appendChild(p);
+}
+function defaultTplName(items) {
+  const names = items.slice(0, 3).map(it => it.n.replace(/ — .*$/, "").replace(/\s*\(.*?\)/g, "").replace(/,.*$/, ""));
+  return names.join(", ") + (items.length > 3 ? ` и ещё ${items.length - 3}` : "");
+}
+async function makeTemplate(items) {
+  if (!items.length) return null;
+  const suggested = defaultTplName(items);
+  const name = await ask({ title: "Новый шаблон", text: "Шаблон — тарелка с весами, которую можно положить одним нажатием. Дайте ей понятное название.", input: suggested,
+    buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+  if (name == null) return null;
+  const t = { id: "t" + Date.now().toString(36), name: (name || suggested).slice(0, 60), items: JSON.parse(JSON.stringify(items)), at: Date.now() };
+  templates = [t, ...templates];
+  persist();
+  if (curView() === "journal") { jTab = "templates"; renderJournalView(); }
+  return t;
+}
+$("tpl-from-plate").addEventListener("click", async () => {
+  const t = await makeTemplate(plateSnap());
+  if (t) { $("tpl-msg").textContent = `Шаблон «${t.name}» сохранён. Он в меню → «Журнал и шаблоны» и на стартовом экране.`; setTimeout(() => { $("tpl-msg").textContent = ""; }, 6000); }
+});
+// Положить продукты из записи или шаблона в тарелку.
+async function loadToPlate(items) {
+  let mode = "replace";
+  if (plate.length) {
+    mode = await ask({ title: "В тарелке уже есть продукты", text: `Сейчас там ${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")}. Что сделать?`,
+      buttons: [{ label: "Заменить ими", value: "replace", cls: "primary" }, { label: "Добавить к ним", value: "add" }, { label: "Отмена", value: null }] });
+    if (!mode) return;
+  }
+  const add = items.filter(it => it && it.n).map(it => ({ ...JSON.parse(JSON.stringify(it)), id: uid++, por: Array.isArray(it.por) ? it.por : [], potOpen: false }));
+  if (mode === "replace") { plate = add; $("bg").value = ""; $("recent").checked = false; }
+  else plate = [...plate, ...add];
+  savePlate();
+  goView("plate");
+  window.scrollTo(0, 0);
+}
 
 // ---- Продукт без базы ----
 let freeCount = 0;
@@ -1309,7 +1896,7 @@ function renderAll() { renderUnitsSub(); renderPlate(); }
 fillCatSelect();
 resetForm();
 showView();
-storageReady.then(() => { if (location.hash === "#settings") { loadSettingsForm(); renderOwn(); } });
+storageReady.then(() => { if (curView() !== "plate") showView(); });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 </script>
 </body>
