@@ -1,13 +1,13 @@
 {
-  "name": "Калькулятор ХЕ",
-  "short_name": "ХЕ",
+  "name": "Считалка углеводов",
+  "short_name": "Считалка",
   "description": "Подсчёт углеводов и ХЕ и расчёт дозы короткого инсулина",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#1d5fa8",
+  "background_color": "#eef4fb",
+  "theme_color": "#0a84ff",
   "icons": [
     {
       "src": "icon-192.png",

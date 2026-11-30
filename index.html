@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ХЕ">
+<meta name="apple-mobile-web-app-title" content="Считалка">
 <meta name="description" content="Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам">
-<title>Калькулятор ХЕ</title>
+<title>Считалка углеводов</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -51,6 +51,7 @@
   --font-display: "Onest", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r: 24px;
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E");
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.3, 1.3, .5, 1);
 }
@@ -70,7 +71,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { -webkit-text-size-adjust: 100%; background: linear-gradient(var(--hero-1) 0 50%, var(--bg) 50% 100%); background-color: var(--hero-1); }
+/* Status bar area: a solid strip in the header colour. iOS then tints the status bar with it instead of blurring the page under it. */
+.status-tint { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--hero-1); z-index: 40; pointer-events: none; }
 body {
   margin: 0; color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45; min-height: 100vh;
   background-color: var(--bg);
@@ -196,8 +199,8 @@ button:disabled { cursor: default; }
 .cat-toggle { width: 100%; border: 0; border-radius: 0; text-align: left; cursor: pointer; font: inherit; font-size: .72rem; }
 .cat-toggle .fn, .fav-toggle .fn { display: inline-flex; align-items: center; gap: 8px; }
 .cnt { background: var(--warn-soft); color: var(--warn); border-radius: 999px; padding: 0 7px; font-size: .7rem; letter-spacing: 0; }
-.chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s var(--ease); }
-[aria-expanded=false] .chev { transform: rotate(-45deg); }
+.chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(2px) rotate(225deg); transition: transform .3s var(--ease); }
+[aria-expanded=false] .chev { transform: translateY(-2px) rotate(45deg); }
 .cat-toggle[aria-expanded=false] .per { visibility: hidden; }
 .cat-toggle[aria-expanded=false] { padding-bottom: 14px; }
 .collapsible { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .35s var(--ease), opacity .3s; }
@@ -214,7 +217,7 @@ button:disabled { cursor: default; }
 @media (prefers-color-scheme: dark) { .alt[aria-pressed=true] { color: var(--accent-2); } }
 
 /* Start screen (empty plate): glass orb + two-tone title */
-.start { min-height: calc(100dvh - 150px); display: grid; align-content: start; justify-items: center; gap: 26px; text-align: center; padding-top: 5vh; }
+.start { min-height: calc(100dvh - 150px); display: grid; align-content: start; justify-items: center; gap: 22px; text-align: center; padding-top: 4vh; }
 .start-title { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.25; max-width: 13em; color: var(--muted); }
 .start-title b { color: var(--fg); font-weight: 700; }
 .plus-btn {
@@ -232,38 +235,81 @@ button:disabled { cursor: default; }
 .plus-btn:active { transform: scale(.95); }
 @keyframes orb-float { 50% { transform: translateY(-8px); } }
 @keyframes orb-ring { from { opacity: .9; transform: scale(.92); } to { opacity: 0; transform: scale(1.18); } }
-.start-recent { display: grid; gap: 22px; justify-items: center; max-width: 430px; }
-.start-recent .note { font-size: .92rem; color: var(--fg); font-weight: 500; }
-.start-recent .chips { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 8px; }
-.start-recent .chip { font-size: .95rem; padding: 9px 16px; }
-.start-group { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.start-recent { display: grid; gap: 12px; width: 100%; max-width: 440px; margin-top: 22px; text-align: left; }
+.start-recent:empty { display: none; }
+.deck-label { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; padding-left: 6px; }
+.deck { display: grid; }
+.deck-card { position: relative; border-radius: 26px; background: var(--surface); padding-bottom: 26px;
+  box-shadow: 0 -10px 26px rgba(16, 52, 102, .10), 0 1px 0 rgba(255, 255, 255, .6) inset; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  transition: transform .35s var(--ease); }
+.deck-card + .deck-card { margin-top: -26px; }
+.deck-card:last-child { padding-bottom: 8px; box-shadow: 0 -10px 26px rgba(16, 52, 102, .10), 0 18px 40px rgba(16, 82, 160, .12); }
+.deck-card.k-tpl { background: linear-gradient(150deg, var(--accent-2), var(--accent-deep)); color: #fff; border-color: transparent; }
+.deck-card.k-fav { background: linear-gradient(180deg, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)), var(--surface) 70px); }
+.deck-head { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left; border: 0; background: none; color: inherit; padding: 14px 18px 12px 14px; border-radius: 26px; box-shadow: none; }
+.deck-head .chev { margin-right: 6px; width: 9px; height: 9px; }
+.deck-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.k-tpl .deck-ico { background: rgba(255, 255, 255, .2); color: #fff; }
+.k-fav .deck-ico { background: var(--warn-soft); color: #e3a008; }
+.k-rec .deck-ico { background: var(--surface-2); color: var(--muted); }
+.deck-tt { display: grid; min-width: 0; }
+.deck-tt b { font-family: var(--font-display); font-size: 1.08rem; font-weight: 650; }
+.deck-tt small { font-size: .8rem; color: var(--muted); }
+.k-tpl .deck-tt small { color: rgba(255, 255, 255, .82); }
+.deck-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 16px 14px; }
+.deck-chips .chip { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); font-size: .93rem; padding: 9px 15px; }
+.deck-rows { display: grid; gap: 8px; padding: 2px 12px 14px; }
+.deck-row { display: grid; grid-template-columns: 1fr auto 36px; gap: 12px; align-items: center; text-align: left; padding: 10px 10px 10px 14px; border-radius: 18px;
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+.dr-name { display: grid; min-width: 0; }
+.dr-name b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-name small { font-size: .78rem; opacity: .8; }
+.dr-val { font-weight: 650; }
+.dr-plus { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--accent-deep); display: grid; place-items: center; font-size: 1.4rem; line-height: 1; }
+.deck-card.open .deck-chips > *, .deck-card.open .deck-rows > * { animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 60ms); }
+.view.enter .deck > * { animation: deck-in .6s var(--spring) both; }
+.view.enter .deck > :nth-child(2) { animation-delay: .1s; }
+.view.enter .deck > :nth-child(3) { animation-delay: .2s; }
+@keyframes deck-in { from { opacity: 0; transform: translateY(30px) scale(.97); } }
 
 /* Plate cards */
 .plate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .plate-list { display: grid; gap: 12px; }
 .item { padding: 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px 12px; align-items: start; }
 .item .badge { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: .95rem; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 6px 14px rgba(10, 132, 255, .3); }
-.item .name { min-width: 0; font-weight: 650; padding-top: 4px; }
-.item .meta { font-size: .82rem; color: var(--muted); font-weight: 400; margin-top: 3px; }
-.item .fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 124px; gap: 12px; align-items: end; }
-.item .fields .k-field { text-align: right; justify-items: end; }
-.item .fields .k-field .editable { width: 100%; }
+.item .name { min-width: 0; font-weight: 650; padding-top: 1px; }
+.item .meta { font-size: .8rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.item-note { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); line-height: 1.45; }
+.item-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px -16px -16px; padding: 12px 16px 14px;
+  border-top: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 55%, transparent), var(--accent-soft)); border-radius: 0 0 var(--r) var(--r); }
+.item-total > span:first-child { font-size: .85rem; color: var(--muted); font-weight: 500; }
+.item-total .tv { display: flex; align-items: baseline; gap: 8px; }
+.item-total b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--fg); }
+.item-total small { font-size: .85rem; color: var(--accent-deep); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .item-total small { color: var(--accent-2); } }
+.item .fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
 .item .fields label { font-size: .78rem; }
 .item .x { border: 0; background: var(--surface-2); color: var(--muted); font-size: 1.2rem; width: 34px; height: 34px; border-radius: 50%; padding: 0; line-height: 1; }
 .item .extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.item .extra:empty { display: none; }
 .item.leaving { animation: leave .4s var(--ease) forwards; pointer-events: none; }
 @keyframes leave { to { opacity: 0; transform: translateX(80px) scale(.94); } }
 .item.just-added { animation: added .55s var(--spring), added-glow 1.6s ease-out; }
 @keyframes added { from { opacity: 0; transform: translateY(16px) scale(.96); } }
 @keyframes added-glow { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent), var(--card-shadow); } }
 .editable { position: relative; display: block; }
-.editable::before { content: "✎"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: .95rem; pointer-events: none; }
-.item .editable input { text-align: right; padding: 8px 12px 8px 32px; height: 50px; background: var(--surface-2); border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 14px; }
-.item .editable.pen-right::before { left: auto; right: 14px; }
-.item .editable.pen-right input { text-align: left; padding: 10px 36px 10px 14px; font-size: 19px; font-weight: 650; }
-.item .editable .unit { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: .95rem; }
+.editable::before, .editable::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.editable::before { right: 9px; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); }
+.editable::after { right: 16px; width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--pen) center / contain no-repeat; mask: var(--pen) center / contain no-repeat; }
+.item .editable input { text-align: left; height: 52px; padding: 10px 50px 10px 14px; font-size: 19px; font-weight: 650; background: var(--surface-2); border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 14px; }
+.ghost { position: absolute; left: 15.5px; right: 50px; top: 50%; transform: translateY(-50%); pointer-events: none; white-space: pre; overflow: hidden; font-size: 19px; font-weight: 650; line-height: 1.2; }
+.ghost .gv { visibility: hidden; }
+.ghost .gu { color: var(--fg); opacity: .38; font-weight: 500; }
 .item .editable input:focus { border-style: solid; }
 .item .editable input.changed { border-color: var(--warn); border-style: solid; background: var(--warn-soft); }
+.item .editable:has(input.changed)::before { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+.item .editable:has(input.changed)::after { background: var(--warn); }
+.i-pen { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; background: currentColor; -webkit-mask: var(--pen) center / contain no-repeat; mask: var(--pen) center / contain no-repeat; }
 .por { font-size: .82rem; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); border-color: transparent; font-weight: 500; }
 @media (prefers-color-scheme: dark) { .por { color: var(--accent-2); } }
 .reset { font-size: .8rem; padding: 0; }
@@ -294,6 +340,7 @@ button:disabled { cursor: default; }
 .bar-total { background: var(--surface-2); text-align: center; }
 .bar-total b, .bar-dose b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
 .bar-total span, .bar-dose span { font-size: .74rem; white-space: nowrap; }
+.bar-total span { white-space: normal; font-size: .7rem; line-height: 1.15; text-align: center; max-width: 100%; }
 .bar-total span { color: var(--muted); }
 .bar-dose { border-radius: 22px !important; }
 .bar-dose span { opacity: .92; }
@@ -430,7 +477,17 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .entry-actions button { font-size: .88rem; padding: 8px 14px; border-radius: 999px; }
 .entry-actions .del { margin-left: auto; color: var(--danger); border-color: transparent; background: none; }
-.j-save:disabled { opacity: .75; box-shadow: none; }
+.j-save:disabled { opacity: 1; box-shadow: none; background: var(--ok-soft); color: var(--ok); }
+/* Floating «Записать в журнал» over the dose sheet */
+#calc-dlg .sheet-in { position: relative; }
+#calc-dlg .sheet-body { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+.sheet-float { position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: min(528px, calc(100% - 24px));
+  display: grid; gap: 6px; padding: 10px; border-radius: 26px; background: var(--bar-bg); border: 1px solid color-mix(in srgb, var(--surface) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 16px 44px rgba(16, 70, 150, .22);
+  animation: bar-in .55s var(--spring) .15s both; }
+.sheet-float .j-save { min-height: 54px; border-radius: 18px; font-size: 1.02rem; }
+.sheet-float .note { text-align: center; padding: 2px 8px 0; font-size: .78rem; }
+.sheet-float .note:empty { display: none; }
 
 /* Screen entrance: children rise one after another */
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -450,12 +507,66 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .view.enter .start > :nth-child(n+3) { animation-delay: .16s; }
 .replay { animation: rise .4s var(--ease); }
 
+/* Hover (mouse and trackpad only) and pressed states */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background-color: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); }
+  button.primary:not(:disabled):hover, .bar-dose:not(:disabled):hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 85%, #fff), var(--accent-2)); box-shadow: 0 14px 30px rgba(10, 132, 255, .45); transform: translateY(-1px); }
+  button.danger:not(:disabled):hover { background: var(--danger-soft); border-color: var(--danger); }
+  button.danger-fill:not(:disabled):hover { filter: brightness(1.08); background-color: var(--danger); }
+  button.link:not(:disabled):hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+  button.icon:hover { background: none; color: var(--fg); }
+  .gear:hover, .glass:hover, .clear-top:hover, .alt:not([aria-pressed=true]):hover, .sheet-head .icon:hover { background: rgba(255, 255, 255, .32) !important; border-color: rgba(255, 255, 255, .7) !important; }
+  .alt[aria-pressed=true]:hover { background: var(--surface); }
+  .chip:not([aria-pressed=true]):hover { background: var(--accent-soft); color: var(--accent-deep); }
+  .chip[aria-pressed=true]:hover { background: var(--ink); filter: brightness(1.15); }
+  .deck-chips .chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .por:hover { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
+  .food:hover, .food:hover + .edit { background: var(--accent-soft); }
+  .food-row:hover .edit { background: var(--accent-soft); }
+  .edit:hover { color: var(--accent); background: var(--accent-soft); }
+  .cat-toggle:hover { background: var(--surface-2); color: var(--fg); }
+  .fav-toggle:hover { background: var(--surface-2); border-radius: 10px; }
+  .menu-item:not([aria-current=page]):hover { background: var(--surface-2); }
+  .menu-item:not([aria-current=page]):hover .ico { background: color-mix(in srgb, var(--accent) 16%, var(--accent-soft)); }
+  .menu-item[aria-current=page]:hover { background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); filter: brightness(1.06); }
+  .deck-head:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+  .deck-row:hover { background: rgba(255, 255, 255, .26); border-color: rgba(255, 255, 255, .5); }
+  .deck-row:hover .dr-plus { transform: scale(1.08); }
+  .dr-plus { transition: transform .2s var(--spring); }
+  .item .x:hover, .mini:not(:disabled):hover { background: var(--accent-soft); color: var(--accent); }
+  .item .x:hover { background: var(--danger-soft); color: var(--danger); }
+  .seg button:not([aria-pressed=true]):hover { background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--fg); }
+  .view > .seg button:not([aria-pressed=true]):hover { background: rgba(255, 255, 255, .18); color: #fff; }
+  .entry-actions .del:hover { background: var(--danger-soft); }
+  .gi-sum:hover, .bar-total:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .gi-sum:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(16, 82, 160, .12); }
+  .fab:hover { transform: scale(1.06); box-shadow: 0 0 0 5px var(--ring), 0 18px 36px rgba(10, 110, 240, .55); }
+  .plus-btn:hover { box-shadow: 0 36px 70px rgba(10, 100, 220, .45), inset 0 -14px 30px rgba(0, 40, 130, .35), inset 0 8px 20px rgba(255, 255, 255, .6); filter: brightness(1.05); }
+  .filebtn:hover { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .entry details summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  input[type=text]:hover:not(:focus), input[type=search]:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .item .editable:hover input:not(:focus) { border-color: var(--accent); }
+  .item .editable:hover::before { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
+}
+/* Pressed: a slight press-in on everything tappable */
+button:not(:disabled):active { filter: brightness(.95); }
+button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transform: scale(.97); box-shadow: 0 4px 12px rgba(10, 132, 255, .35); }
+.chip:not(:disabled):active, .por:active, .mini:not(:disabled):active, .item .x:active { transform: scale(.92); }
+.food:active, .food-row:active .edit, .deck-head:active, .cat-toggle:active, .menu-item:active { filter: none; background-color: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)); }
+.menu-item[aria-current=page]:active { filter: brightness(.95); }
+.deck-row:active { transform: scale(.98); background: rgba(255, 255, 255, .3); }
+.fab:active { transform: scale(.92); filter: brightness(.95); }
+.plus-btn:active { animation-play-state: paused; filter: brightness(.95); }
+.gear:active, .glass:active, .clear-top:active, .alt:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
+.gi-sum:active { transform: scale(.985); }
+summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
+<div class="status-tint" aria-hidden="true"></div>
 
 <!-- ======================= Главная: тарелка ======================= -->
 <main class="wrap view" id="view-plate">
@@ -606,6 +717,15 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 <main class="wrap view" id="view-settings" hidden>
   <div class="topbar"><h1 class="view-title">Настройки</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 
+  <section class="panel" aria-labelledby="h-lang">
+    <h2 id="h-lang">Язык · Language · Idioma</h2>
+    <div class="seg" id="s-lang" role="group" aria-label="Язык · Language · Idioma">
+      <button type="button" data-lang="ru">Русский</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="es">Español</button>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="h-dose">
     <div class="row between"><h2 id="h-dose">Доза</h2><span class="saved" id="saved2" hidden></span></div>
     <div class="grid2">
@@ -642,20 +762,20 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p>Сборка 11 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p id="about-build"></p>
   </section>
 </main>
 
 <!-- ======================= Меню ======================= -->
 <dialog class="drawer" id="menu-dlg" aria-label="Меню">
   <nav class="drawer-in">
-    <div class="drawer-head"><h2>Калькулятор ХЕ</h2><button class="icon" type="button" data-close aria-label="Закрыть меню">×</button></div>
+    <div class="drawer-head"><h2>Считалка углеводов</h2><button class="icon" type="button" data-close aria-label="Закрыть меню">×</button></div>
     <button type="button" class="menu-item" data-view="plate"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><b>Тарелка</b><small id="m-plate"></small></button>
     <button type="button" class="menu-item" data-view="coef"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><b>Коэффициенты</b><small id="m-coef"></small></button>
     <button type="button" class="menu-item" data-view="journal"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v17H7a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8h5M9 11.5h3.5"/></svg></span><b>Журнал и шаблоны</b><small id="m-journal"></small></button>
     <button type="button" class="menu-item" data-view="foods"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17.5" r=".6"/></svg></span><b>Продукты и разделы</b><small>избранное, свои разделы и продукты</small></button>
-    <button type="button" class="menu-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span><b>Настройки</b><small>округление дозы, резервная копия</small></button>
-    <p class="menu-foot">Сборка 11 · данные хранятся только в этом телефоне</p>
+    <button type="button" class="menu-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Настройки</b><small>округление дозы, резервная копия</small></button>
+    <p class="menu-foot" id="menu-build"></p>
   </nav>
 </dialog>
 
@@ -707,7 +827,7 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
       <input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
       <div class="alt-row">
         <button type="button" class="alt" id="cat-btn" aria-pressed="false"><span aria-hidden="true">☰</span> Каталог</button>
-        <button type="button" class="alt" id="free-toggle" aria-pressed="false"><span aria-hidden="true">✎</span> Произвольный продукт</button>
+        <button type="button" class="alt" id="free-toggle" aria-pressed="false"><span class="i-pen" aria-hidden="true"></span> Произвольный продукт</button>
       </div>
       <div id="free-form" class="pot" hidden>
         <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
@@ -755,24 +875,38 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
         </label>
       </section>
       <section class="panel" aria-live="polite"><div id="dose" style="display:grid;gap:10px"></div></section>
-      <section class="panel" aria-label="Журнал">
-        <button type="button" class="primary j-save" id="j-save">Записать в журнал</button>
-        <p class="note" id="j-save-msg"></p>
-      </section>
       <section class="panel" aria-labelledby="h-gi">
         <h2 id="h-gi">Как быстро поднимет сахар</h2>
         <div id="gi" style="display:grid;gap:10px"></div>
       </section>
     </div>
+    <div class="sheet-float" aria-label="Журнал">
+      <p class="note" id="j-save-msg" aria-live="polite"></p>
+      <button type="button" class="primary j-save" id="j-save">Записать в журнал</button>
+    </div>
   </div>
 </dialog>
 
-<script src="data.js?v=11"></script>
+<script src="data.js?v=17"></script>
+<script src="i18n.js?v=17"></script>
 <script>
+// ================= Язык и сборка =================
+const BUILD = "17", BUILT = "30.11.2026";
+document.documentElement.lang = LANG;
+document.title = T("Считалка углеводов");
+document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
+translateDOM(document.body);
+document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
+document.getElementById("menu-build").textContent = T("Сборка {0} · данные хранятся только в этом телефоне", BUILD);
+document.querySelectorAll("#s-lang button").forEach(b => {
+  b.setAttribute("aria-pressed", String(b.dataset.lang === LANG));
+  b.addEventListener("click", () => { if (b.dataset.lang === LANG) return; try { localStorage.setItem("xe.lang", JSON.stringify(b.dataset.lang)); } catch (e) {} location.reload(); });
+});
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
 const parseNum = s => { if (s == null) return null; const t = String(s).trim().replace(",", "."); if (t === "") return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
-const fmt = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString().replace(".", ",");
+const fmt = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString().replace(".", DEC);
+const numIn = v => String(v).replace(".", DEC);
 const norm = s => s.toLowerCase().replace(/ё/g, "е");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LS = {
@@ -911,18 +1045,18 @@ async function renderDiag() {
   let ls = false;
   try { localStorage.setItem("xe.test", "1"); ls = localStorage.getItem("xe.test") === "1"; localStorage.removeItem("xe.test"); } catch (e) {}
   const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  const when = savedAt ? new Date(savedAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "ещё не было";
-  el.textContent = `Хранятся только в этом телефоне. Проверка: быстрая память — ${ls ? "работает" : "НЕ работает"}; надёжная память — ${IDB.ok ? "работает" : "НЕ работает"}; открыто ${standalone ? "как приложение с иконки" : "в Safari"}; последнее сохранение: ${when}.`;
+  const when = savedAt ? new Date(savedAt).toLocaleString(LOCALE, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : T("ещё не было");
+  el.textContent = T("Хранятся только в этом телефоне. Проверка: быстрая память — {0}; надёжная память — {1}; открыто {2}; последнее сохранение: {3}.", ls ? T("работает") : T("НЕ работает"), IDB.ok ? T("работает") : T("НЕ работает"), standalone ? T("как приложение с иконки") : T("в Safari"), when);
 }
 
 // ================= Единицы и коэффициенты =================
 function isXE() { return settings.unit !== "g"; }
 function xeSize() { return Number(settings.xe) || 12; }
-function carbsText(c) { return isXE() ? `${fmt(c)} г углеводов · ${fmt(c / xeSize())} ХЕ` : `${fmt(c)} г углеводов`; }
+function carbsText(c) { return isXE() ? T("{0} г углеводов · {1} ХЕ", fmt(c), fmt(c / xeSize())) : T("{0} г углеводов", fmt(c)); }
 function coefKey(p, unit = settings.unit) { return unit === "g" ? "g" + p[0].toUpperCase() + p.slice(1) : p; }
 function coefFor(p) { const v = parseNum(settings[coefKey(p)]); return v != null && v > 0 ? v : null; }
 function hasCoefs() { return ["morning", "day", "evening"].some(p => coefFor(p) != null); }
-const PERIOD_NAMES = { morning: "утро", day: "день", evening: "вечер" };
+const PERIOD_NAMES = { morning: T("утро"), day: T("день"), evening: T("вечер") };
 
 // ================= Продукты =================
 // ---- Разделы: базовые, «Мои продукты» и свои. Порядок задаёт пользователь. ----
@@ -937,7 +1071,7 @@ function sectionOrder() {
 }
 function baseCat(name) { const b = BASE.find(x => x.n === name); return b ? b.c : null; }
 
-function customToFood(c) { return { n: c.n, c: sectionExists(c.cat) ? c.cat : MY, k: c.k, gi: c.gi, por: c.pg ? [[c.pl || "порция", c.pg]] : [], mine: true, id: c.id }; }
+function customToFood(c) { return { n: c.n, c: sectionExists(c.cat) ? c.cat : MY, k: c.k, gi: c.gi, por: c.pg ? [[c.pl || T("порция"), c.pg]] : [], mine: true, id: c.id }; }
 // Табличная база только для чтения. Старые «свои значения» для табличных продуктов (из прошлых сборок)
 // превращаются в свои продукты с пометкой «(мой)», а табличный продукт остаётся как в таблице.
 function migrateOverrides() {
@@ -946,8 +1080,8 @@ function migrateOverrides() {
   for (const n of names) {
     const o = overrides[n], b = BASE.find(x => x.n === n);
     if (!b || !o || !Number.isFinite(Number(o.k))) continue;
-    let name = n + " (мой)", i = 2;
-    while (custom.some(c => c.n.toLowerCase() === name.toLowerCase())) name = `${n} (мой ${i++})`;
+    let name = n + T(" (мой)"), i = 2;
+    while (custom.some(c => c.n.toLowerCase() === name.toLowerCase())) name = T("{0} (мой {1})", n, i++);
     custom.push({ id: "c" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5), n: name, k: Number(o.k), gi: o.gi === undefined ? b.gi : o.gi,
       cat: b.c, pl: b.por[0] ? b.por[0][0] : "", pg: b.por[0] ? b.por[0][1] : null });
   }
@@ -959,19 +1093,19 @@ function allFoods() {
   const fav = new Set(favs);
   return [...custom.map(customToFood), ...BASE.map(applyMove)].map(f => fav.has(f.n) ? { ...f, fav: true } : f);
 }
-function giWord(gi) { return gi >= 70 ? "высокий" : gi > 55 ? "средний" : "низкий"; }
+function giWord(gi) { return gi >= 70 ? T("высокий") : gi > 55 ? T("средний") : T("низкий"); }
 
 function foodRow(f) {
   const row = document.createElement("div"); row.className = "food-row"; row.setAttribute("role", "listitem");
   const b = document.createElement("button"); b.type = "button"; b.className = "food";
   // Три колонки: название | углеводы на 100 г | ГИ
   const left = document.createElement("span"); left.className = "fn";
-  const nm = document.createElement("span"); nm.textContent = f.n; left.appendChild(nm);
+  const nm = document.createElement("span"); nm.textContent = tn(f.n); left.appendChild(nm);
   const tags = [];
-  if (f.fav) tags.push(["★ избранное", "fav"]);
-  if (f.mine) tags.push(["свой", ""]);
-  if (f.state === "dry") tags.push(["до варки", "dry"]);
-  if (f.ov) tags.push(["ваше значение", ""]);
+  if (f.fav) tags.push([T("★ избранное"), "fav"]);
+  if (f.mine) tags.push([T("свой"), ""]);
+  if (f.state === "dry") tags.push([T("до варки"), "dry"]);
+  if (f.ov) tags.push([T("ваше значение"), ""]);
   if (tags.length) {
     const tw = document.createElement("span"); tw.className = "tags";
     for (const [t, cls] of tags) { const sp = document.createElement("span"); sp.className = "tag" + (cls ? " " + cls : ""); sp.textContent = t; tw.appendChild(sp); }
@@ -979,11 +1113,11 @@ function foodRow(f) {
   }
   const kc = document.createElement("span"); kc.className = "fk num"; kc.textContent = (f.kEst ? "≈" : "") + fmt(f.k);
   const gc = document.createElement("span"); gc.className = "fg num"; gc.textContent = f.gi == null ? "—" : (f.giEst ? "≈" : "") + f.gi;
-  b.setAttribute("aria-label", `${f.n}: ${fmt(f.k)} г углеводов на 100 г` + (f.gi != null ? `, ГИ ${f.gi}` : ""));
+  b.setAttribute("aria-label", T("{0}: {1} г углеводов на 100 г", tn(f.n), fmt(f.k)) + (f.gi != null ? T(", ГИ {0}", f.gi) : ""));
   b.append(left, kc, gc);
   b.addEventListener("click", () => addToPlate(f));
   row.appendChild(b);
-  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "⋯"; e.setAttribute("aria-label", "Действия: " + f.n);
+  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "⋯"; e.setAttribute("aria-label", T("Действия: ") + tn(f.n));
   e.style.fontSize = "1.3rem";
   e.addEventListener("click", () => openFoodDlg(f));
   row.appendChild(e);
@@ -995,41 +1129,75 @@ function searchFoods(query, cat) {
   const words = norm(query.trim()).split(/\s+/).filter(Boolean);
   const foods = allFoods().filter(f => cat === "all" || (cat === "fav" ? f.fav : f.c === cat));
   if (!words.length) return { byName: [], rest: foods };
-  const hay = f => norm(f.n + " " + (f.alias || ""));
+  const hay = f => norm(tn(f.n) + " " + f.n + " " + (f.alias || ""));
   const byName = foods.filter(f => words.every(w => hay(f).includes(w)));
   const w0 = words[0];
-  const score = f => { const n = norm(f.n); return n.startsWith(w0) ? 0 : n.split(/[\s(),—-]+/).some(t => t.startsWith(w0)) ? 1 : 2; };
+  const score = f => { const n = norm(tn(f.n)); return n.startsWith(w0) ? 0 : n.split(/[\s(),—-]+/).some(t => t.startsWith(w0)) ? 1 : 2; };
   const ranked = byName.map((f, i) => [score(f), i, f]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-  const rest = foods.filter(f => !byName.includes(f) && words.every(w => norm(f.n + " " + f.c + " " + (f.alias || "")).includes(w)));
+  const rest = foods.filter(f => !byName.includes(f) && words.every(w => norm(tn(f.n) + " " + f.n + " " + tc(f.c) + " " + f.c + " " + (f.alias || "")).includes(w)));
   return { byName: ranked, rest };
 }
 
 // Стартовый экран: недавние продукты кнопками.
 // Стартовый экран: шаблоны, избранное и недавние продукты кнопками.
+const DECK_ICONS = {
+  tpl: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>',
+  fav: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.13l-5.62 2.97 1.07-6.27L2.9 9.4l6.3-.9z"/></svg>',
+  rec: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+};
+let deckOpen = LS.get("xe.deckOpen", null);
+// Стартовый экран: стопка карточек «Шаблоны / Избранное / Недавние». Открыта одна, остальные лежат стопкой.
 function renderRecent0() {
   const box = $("recent0"); box.innerHTML = "";
   const foods = allFoods();
-  const group = (title, list, label, onClick, cls, collapsible) => {
-    if (!list.length) return;
-    const g = document.createElement("div"); g.className = "start-group";
-    const row = document.createElement("div"); row.className = "chips";
-    for (const x of list) { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label(x); b.addEventListener("click", () => onClick(x)); row.appendChild(b); }
-    if (collapsible) {
-      const t = favToggle(title, list.length);
-      t.classList.add("start-toggle");
-      const wrap = collapseWrap(row);
-      g.append(t, wrap);
+  const fav = foods.filter(f => f.fav);
+  const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav).slice(0, 8);
+  const cards = [];
+  if (templates.length) cards.push({ key: "tpl", title: T("Шаблоны"), sub: T("{0} {1} · вся тарелка одним нажатием", templates.length, plural(templates.length, T("шаблон"), T("шаблона"), T("шаблонов"))), n: templates.length });
+  if (fav.length) cards.push({ key: "fav", title: T("Избранное"), sub: `${fav.length} ${plural(fav.length, "продукт", "продукта", "продуктов")}`, n: fav.length });
+  if (rec.length) cards.push({ key: "rec", title: T("Недавние"), sub: T("что вы добавляли последним"), n: rec.length });
+  if (!cards.length) return;
+  if (!cards.some(c => c.key === deckOpen) && deckOpen !== "") deckOpen = cards[0].key;
+  const label = document.createElement("p"); label.className = "deck-label"; label.textContent = T("Быстро положить");
+  const deck = document.createElement("div"); deck.className = "deck";
+  cards.forEach((c, i) => {
+    const open = c.key === deckOpen;
+    const card = document.createElement("section"); card.className = `deck-card k-${c.key}` + (open ? " open" : ""); card.style.zIndex = String(i + 1);
+    const head = document.createElement("button"); head.type = "button"; head.className = "deck-head"; head.setAttribute("aria-expanded", String(open));
+    head.innerHTML = `<span class="deck-ico" aria-hidden="true">${DECK_ICONS[c.key]}</span><span class="deck-tt"><b>${c.title}</b><small>${esc(c.sub)}</small></span><span class="chev" aria-hidden="true"></span>`;
+    const body = document.createElement("div"); body.className = "collapsible" + (open ? "" : " collapsed");
+    const inner = document.createElement("div"); inner.className = "collapsible-in";
+    const list = document.createElement("div"); list.className = c.key === "tpl" ? "deck-rows" : "deck-chips";
+    let idx = 0;
+    const add = el => { el.style.setProperty("--i", idx++); list.appendChild(el); };
+    if (c.key === "tpl") {
+      for (const t of templates.slice(0, 5)) {
+        const carbs = itemsCarbs(t.items);
+        const b = document.createElement("button"); b.type = "button"; b.className = "deck-row";
+        b.innerHTML = `<span class="dr-name"><b>${esc(t.name)}</b><small>${t.items.length} ${plural(t.items.length, "продукт", "продукта", "продуктов")}</small></span><span class="dr-val num">${isXE() ? fmt(carbs / xeSize()) + " ХЕ" : fmt(carbs) + " г"}</span><span class="dr-plus" aria-hidden="true">+</span>`;
+        b.setAttribute("aria-label", T("Положить шаблон «{0}» в тарелку", t.name));
+        b.addEventListener("click", () => loadToPlate(t.items));
+        add(b);
+      }
     } else {
-      const t = document.createElement("p"); t.className = "note"; t.textContent = title;
-      g.append(t, row);
+      for (const f of (c.key === "fav" ? fav : rec)) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = tn(f.n);
+        b.addEventListener("click", () => addToPlate(f)); add(b);
+      }
     }
-    box.appendChild(g);
-  };
-  group("Шаблоны", templates.slice(0, 4), t => t.name, t => loadToPlate(t.items), "tpl");
-  const fav = foods.filter(f => f.fav).slice(0, 8);
-  group("★ Избранное", fav, f => f.n, addToPlate, "", true);
-  const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav).slice(0, fav.length ? 4 : 6);
-  group("Недавние", rec, f => f.n, addToPlate);
+    inner.appendChild(list); body.appendChild(inner);
+    head.addEventListener("click", () => {
+      deckOpen = deckOpen === c.key ? "" : c.key; LS.set("xe.deckOpen", deckOpen);
+      deck.querySelectorAll(".deck-card").forEach(el => {
+        const on = el.classList.contains("k-" + deckOpen);
+        el.classList.toggle("open", on);
+        el.querySelector(".deck-head").setAttribute("aria-expanded", String(on));
+        el.querySelector(".collapsible").classList.toggle("collapsed", !on);
+      });
+    });
+    card.append(head, body); deck.appendChild(card);
+  });
+  box.append(label, deck);
 }
 
 // Полный поиск в окне «Добавить продукт».
@@ -1040,7 +1208,7 @@ function renderChips() {
   if (!cats.includes(activeCat)) activeCat = "all";
   for (const c of cats) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
-    b.textContent = c === "all" ? "Все" : c === "fav" ? "★ Избранное" : c; b.setAttribute("aria-pressed", String(c === activeCat));
+    b.textContent = c === "all" ? T("Все") : c === "fav" ? T("★ Избранное") : tc(c); b.setAttribute("aria-pressed", String(c === activeCat));
     b.addEventListener("click", () => { activeCat = c; renderChips(); renderResults(); replay($("results")); });
     box.appendChild(b);
   }
@@ -1048,8 +1216,8 @@ function renderChips() {
 function catHead(title) {
   const h = document.createElement("div"); h.className = "cat";
   const t = document.createElement("span"); t.textContent = title;
-  const u = document.createElement("span"); u.className = "fk per"; u.textContent = "г/100 г";
-  const g = document.createElement("span"); g.className = "fg per"; g.textContent = "ГИ";
+  const u = document.createElement("span"); u.className = "fk per"; u.textContent = T("г/100 г");
+  const g = document.createElement("span"); g.className = "fg per"; g.textContent = T("ГИ");
   t.className = "fn";
   h.append(t, u, g); return h;
 }
@@ -1062,8 +1230,8 @@ function favToggle(title, n, after, asCatHead) {
   t.innerHTML = `${esc(title)} <span class="cnt">${n}</span><span class="chev" aria-hidden="true"></span>`;
   b.appendChild(t);
   if (asCatHead) {
-    const u = document.createElement("span"); u.className = "fk per"; u.textContent = "г/100 г";
-    const g = document.createElement("span"); g.className = "fg per"; g.textContent = "ГИ";
+    const u = document.createElement("span"); u.className = "fk per"; u.textContent = T("г/100 г");
+    const g = document.createElement("span"); g.className = "fg per"; g.textContent = T("ГИ");
     b.append(u, g);
   }
   b.addEventListener("click", () => {
@@ -1093,19 +1261,19 @@ function renderResults() {
     const foods = allFoods();
     const fav = foods.filter(f => f.fav);
     const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav);
-    if (fav.length) groups.push(["★ Избранное", fav]);
-    if (rec.length) groups.push(["Недавние", rec]);
-    if (!groups.length) { box.innerHTML = '<div class="empty">Начните вводить название или откройте каталог.</div>'; return; }
+    if (fav.length) groups.push([T("★ Избранное"), fav]);
+    if (rec.length) groups.push([T("Недавние"), rec]);
+    if (!groups.length) { box.innerHTML = T("<div class=\"empty\">Начните вводить название или откройте каталог.</div>"); return; }
   } else if (q.trim()) {
-    if (byName.length) groups.push(["Найдено", byName]);
-    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([`Ещё в разделе «${c}»`, items]); }
+    if (byName.length) groups.push([T("Найдено"), byName]);
+    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([T("Ещё в разделе «{0}»", tc(c)), items]); }
   } else {
-    if (activeCat === "all") { const fav = rest.filter(f => f.fav); if (fav.length) groups.push(["★ Избранное", fav]); }
-    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([c, items]); }
+    if (activeCat === "all") { const fav = rest.filter(f => f.fav); if (fav.length) groups.push([T("★ Избранное"), fav]); }
+    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([tc(c), items]); }
   }
-  if (!groups.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>'; return; }
+  if (!groups.length) { box.innerHTML = T("<div class=\"empty\">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>"); return; }
   for (const [title, items] of groups) {
-    if (title === "★ Избранное") {
+    if (title === T("★ Избранное")) {
       const head = favToggle(title, items.length, null, true);
       const inner = document.createElement("div");
       for (const f of items) inner.appendChild(foodRow(f));
@@ -1142,11 +1310,25 @@ function addToPlate(f) {
 function itemK(it) { const k = parseNum(it.k); return k != null && k >= 0 && k <= 100 ? k : null; }
 function itemCarbs(it) { const g = parseNum(it.g), k = itemK(it); return g && g > 0 && k != null ? g * k / 100 : 0; }
 function totalCarbs() { return plate.reduce((s, it) => s + itemCarbs(it), 0); }
-function setK(it, val) { it.k = val; const kin = document.querySelector(`[data-k="${it.id}"]`); if (kin) kin.value = String(val).replace(".", ","); }
-function wrapEdit(input, cls, unit) {
-  const w = document.createElement("span"); w.className = "editable" + (cls ? " " + cls : ""); w.appendChild(input);
-  if (unit) { const u = document.createElement("span"); u.className = "unit"; u.textContent = unit; w.appendChild(u); }
+function setK(it, val) { it.k = val; const kin = document.querySelector(`[data-k="${it.id}"]`); if (kin) { kin.value = numIn(val); syncGhost(kin); } }
+// Поле с карандашом справа. Единица («г») стоит сразу после числа, полупрозрачная.
+function wrapEdit(input, unit) {
+  const w = document.createElement("span"); w.className = "editable"; w.appendChild(input);
+  if (unit) {
+    const g = document.createElement("span"); g.className = "ghost"; g.setAttribute("aria-hidden", "true");
+    const v = document.createElement("span"); v.className = "gv";
+    const u = document.createElement("span"); u.className = "gu"; u.textContent = "\u2009" + unit;
+    g.append(v, u); w.appendChild(g);
+    input.addEventListener("input", () => syncGhost(input));
+    syncGhost(input);
+  }
   return w;
+}
+function syncGhost(input) {
+  const g = input.parentElement && input.parentElement.querySelector(".ghost");
+  if (!g) return;
+  g.querySelector(".gv").textContent = input.value;
+  g.hidden = input.value.trim() === "";
 }
 
 function renderPlate() {
@@ -1163,59 +1345,64 @@ function renderPlate() {
   if (!hintSeen) {
     const h = document.createElement("div"); h.className = "alert info hint";
     const t = document.createElement("span");
-    t.innerHTML = "Поля с карандашом ✎ можно менять: <b>вес</b> и <b>углеводы на 100 г</b>, например по своей упаковке. Это меняет только тарелку, база остаётся прежней.";
-    const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Понятно";
+    t.innerHTML = T("Поля с карандашом <span class=\"i-pen\" aria-hidden=\"true\"></span> можно менять: <b>вес</b> и <b>углеводы на 100 г</b>, например по своей упаковке. Это меняет только тарелку, база остаётся прежней.");
+    const ok = document.createElement("button"); ok.type = "button"; ok.textContent = T("Понятно");
     ok.addEventListener("click", () => { hintSeen = true; LS.set("xe.hintK", true); h.remove(); });
     h.append(t, ok); box.appendChild(h);
   }
   plate.forEach((it, idx) => {
     const row = document.createElement("div"); row.className = "item"; row.dataset.id = it.id;
-    const badge = document.createElement("div"); badge.className = "badge"; badge.textContent = idx + 1; badge.setAttribute("aria-label", "Продукт " + (idx + 1));
+    const badge = document.createElement("div"); badge.className = "badge"; badge.textContent = idx + 1; badge.setAttribute("aria-label", T("Продукт ") + (idx + 1));
     const nm = document.createElement("div"); nm.className = "name";
-    const t = document.createElement("div"); t.textContent = it.n;
-    const m = document.createElement("div"); m.className = "meta num"; m.dataset.m = it.id;
+    const t = document.createElement("div"); t.textContent = tn(it.n);
+    const m = document.createElement("div"); m.className = "meta num"; m.dataset.sub = it.id;
     nm.append(t, m);
-    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Убрать " + it.n);
+    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", T("Убрать ") + tn(it.n));
     x.addEventListener("click", () => { leave([row], () => { plate = plate.filter(p => p !== it); savePlate(); renderPlate(); }); });
 
     const fields = document.createElement("div"); fields.className = "fields";
-    const lg = document.createElement("label"); lg.textContent = it.state === "dry" ? "Вес сухой крупы, г" : "Вес, г";
-    const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.value = String(it.g).replace(".", ",");
+    const lg = document.createElement("label"); lg.textContent = it.state === "dry" ? T("Вес сухой крупы, г") : T("Вес, г");
+    const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.value = numIn(it.g);
     inp.dataset.g = it.id; inp.id = "g-" + it.id;
     inp.addEventListener("input", () => { it.g = inp.value; savePlateSoon(); updateNumbers(); });
-    lg.appendChild(wrapEdit(inp, "pen-right", "г"));
-    const lk = document.createElement("label"); lk.className = "k-field"; lk.textContent = "Углеводы / 100 г";
-    const kin = document.createElement("input"); kin.type = "text"; kin.inputMode = "decimal"; kin.value = String(it.k).replace(".", ",");
+    lg.appendChild(wrapEdit(inp, T("г")));
+    const lk = document.createElement("label"); lk.textContent = T("Углеводы на 100 г");
+    const kin = document.createElement("input"); kin.type = "text"; kin.inputMode = "decimal"; kin.value = numIn(it.k);
     kin.dataset.k = it.id; kin.id = "k-" + it.id;
     kin.addEventListener("input", () => { it.k = kin.value; savePlateSoon(); updateNumbers(); });
-    lk.appendChild(wrapEdit(kin));
+    lk.appendChild(wrapEdit(kin, T("г")));
     fields.append(lg, lk);
 
     const extra = document.createElement("div"); extra.className = "extra";
     for (const [pl, pg] of it.por) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "por num"; b.textContent = `+ ${pl} (${fmt(pg, 0)} г)`;
-      b.addEventListener("click", () => { const cur = parseNum(it.g) || 0; it.g = Math.round((cur + pg) * 10) / 10; inp.value = String(it.g).replace(".", ","); savePlate(); updateNumbers(); });
+      const b = document.createElement("button"); b.type = "button"; b.className = "por num"; b.textContent = T("+ {0} ({1} г)", tp(pl), fmt(pg, 0));
+      b.addEventListener("click", () => { const cur = parseNum(it.g) || 0; it.g = Math.round((cur + pg) * 10) / 10; inp.value = numIn(it.g); syncGhost(inp); savePlate(); updateNumbers(); });
       extra.appendChild(b);
     }
     if (it.state === "cooked" && it.dryK) {
       const pb = document.createElement("button"); pb.type = "button"; pb.className = "link"; pb.style.fontSize = ".85rem";
-      pb.textContent = it.potOpen ? "Скрыть расчёт по кастрюле" : "Посчитать по своей кастрюле";
+      pb.textContent = it.potOpen ? T("Скрыть расчёт по кастрюле") : T("Посчитать по своей кастрюле");
       pb.addEventListener("click", () => { it.potOpen = !it.potOpen; renderPlate(); });
       extra.appendChild(pb);
     }
     const sv = document.createElement("button"); sv.type = "button"; sv.className = "link"; sv.style.fontSize = ".85rem"; sv.hidden = true; sv.dataset.sv = it.id;
-    sv.textContent = "Сохранить как мой продукт";
+    sv.textContent = T("Сохранить как мой продукт");
     sv.addEventListener("click", () => prefillFromPlate(it));
     extra.appendChild(sv);
 
     row.append(badge, nm, x, fields, extra);
     if (it.state === "cooked" && it.dryK && it.potOpen) row.appendChild(potBox(it));
+    // Пояснения к числам и итог по продукту — внизу карточки.
+    const note = document.createElement("div"); note.className = "item-note"; note.dataset.note = it.id;
+    const tot = document.createElement("div"); tot.className = "item-total num";
+    tot.innerHTML = T("<span>Углеводов продукта в тарелке:</span><span class=\"tv\"><b data-tot=\"{0}\"></b><small data-xe=\"{1}\"></small></span>", it.id, it.id);
+    row.append(note, tot);
     box.appendChild(row);
   });
   updateNumbers();
 }
 
-function plural(n, one, few, many) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
+function plural(n, one, few, many) { if (LANG !== "ru") return T(Math.abs(n) === 1 ? one : many); const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
 // Анимация ухода карточек (по очереди), затем действие. Без анимации, если в iPhone включено «Уменьшение движения».
 function leave(rows, done) {
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1229,30 +1416,30 @@ function potBox(it) {
   const saved = pots[it.grain];
   const fresh = saved && Date.now() - saved.t < 3 * 24 * 3600 * 1000 ? saved : null;
   const box = document.createElement("div"); box.className = "pot";
-  box.innerHTML = `<p>Взвесьте сухую крупу до варки и готовую кашу целиком (без кастрюли). Тогда углеводы на 100 г будут точными для вашей каши.</p>`;
+  box.innerHTML = T("<p>Взвесьте сухую крупу до варки и готовую кашу целиком (без кастрюли). Тогда углеводы на 100 г будут точными для вашей каши.</p>");
   const f = document.createElement("div"); f.className = "fields";
-  const l1 = document.createElement("label"); l1.textContent = "Сухой крупы, г";
-  const d = document.createElement("input"); d.type = "text"; d.inputMode = "decimal"; d.value = fresh ? String(fresh.dry).replace(".", ",") : "";
+  const l1 = document.createElement("label"); l1.textContent = T("Сухой крупы, г");
+  const d = document.createElement("input"); d.type = "text"; d.inputMode = "decimal"; d.value = fresh ? numIn(fresh.dry) : "";
   l1.appendChild(d);
-  const l2 = document.createElement("label"); l2.textContent = "Готовой каши всего, г";
-  const c = document.createElement("input"); c.type = "text"; c.inputMode = "decimal"; c.value = fresh ? String(fresh.cooked).replace(".", ",") : "";
+  const l2 = document.createElement("label"); l2.textContent = T("Готовой каши всего, г");
+  const c = document.createElement("input"); c.type = "text"; c.inputMode = "decimal"; c.value = fresh ? numIn(fresh.cooked) : "";
   l2.appendChild(c);
   f.append(l1, l2);
   const res = document.createElement("p"); res.className = "num";
   const apply = () => {
     const dry = parseNum(d.value), cooked = parseNum(c.value);
-    if (!(dry > 0) || !(cooked > 0)) { res.textContent = "Впишите оба веса."; return; }
-    if (cooked < dry) { res.textContent = "Готовая каша не может весить меньше сухой крупы. Проверьте числа."; return; }
+    if (!(dry > 0) || !(cooked > 0)) { res.textContent = T("Впишите оба веса."); return; }
+    if (cooked < dry) { res.textContent = T("Готовая каша не может весить меньше сухой крупы. Проверьте числа."); return; }
     const k = Math.round(it.dryK * dry / cooked * 10) / 10;
     setK(it, k);
     pots[it.grain] = { dry, cooked, t: Date.now() }; LS.set("xe.pots", pots);
-    res.innerHTML = `${fmt(it.dryK)} г × ${fmt(dry, 0)} ÷ ${fmt(cooked, 0)} = <b>${fmt(k)} г углеводов на 100 г</b> вашей каши (по таблице было ${fmt(it.k0)}).`;
+    res.innerHTML = T("{0} г × {1} ÷ {2} = <b>{3} г углеводов на 100 г</b> вашей каши (по таблице было {4}).", fmt(it.dryK), fmt(dry, 0), fmt(cooked, 0), fmt(k), fmt(it.k0));
     savePlateSoon(); updateNumbers();
   };
   d.addEventListener("input", apply); c.addEventListener("input", apply);
   box.append(f, res);
-  if (fresh) setTimeout(apply, 0); else res.textContent = "Впишите оба веса.";
-  const hint = document.createElement("p"); hint.className = "note"; hint.textContent = "Если варили на молоке, добавьте молоко в тарелку отдельно. Числа кастрюли запоминаются на 3 дня.";
+  if (fresh) setTimeout(apply, 0); else res.textContent = T("Впишите оба веса.");
+  const hint = document.createElement("p"); hint.className = "note"; hint.textContent = T("Если варили на молоке, добавьте молоко в тарелку отдельно. Числа кастрюли запоминаются на 3 дня.");
   box.appendChild(hint);
   return box;
 }
@@ -1260,26 +1447,33 @@ function potBox(it) {
 function updateNumbers() {
   for (const it of plate) {
     const c = itemCarbs(it);
-    const m = document.querySelector(`[data-m="${it.id}"]`);
     const k = itemK(it);
     const changed = k != null && Math.abs(k - it.k0) > 1e-9;
     const kin = document.querySelector(`[data-k="${it.id}"]`);
     if (kin) kin.classList.toggle("changed", changed || k == null);
     const sv = document.querySelector(`[data-sv="${it.id}"]`);
     if (sv) sv.hidden = !(changed || it.free);
-    if (!m) continue;
+    const sub = document.querySelector(`[data-sub="${it.id}"]`);
+    const m = document.querySelector(`[data-note="${it.id}"]`);
+    const tb = document.querySelector(`[data-tot="${it.id}"]`), tx = document.querySelector(`[data-xe="${it.id}"]`);
+    if (!m || !sub || !tb) continue;
+    sub.textContent = [it.gi != null ? T("ГИ {0}{1}", it.giEst ? "≈" : "", it.gi) : T("ГИ неизвестен"), it.state === "dry" ? T("вес до варки") : "", it.free ? T("не из базы") : ""].filter(Boolean).join(" · ");
     m.textContent = "";
-    if (k == null) { m.textContent = "Углеводы на 100 г: введите число от 0 до 100"; continue; }
-    m.textContent = carbsText(c) + (it.gi != null ? ` · ГИ ${it.giEst ? "≈" : ""}${it.gi}` : "") + (it.state === "dry" ? " · вес до варки" : "") + (it.ov ? " · ваше значение" : "") + (it.free ? " · не из базы" : "");
-    if (it.state === "dry" && it.range && !it.ov && !changed) m.append(` · на упаковках бывает ${it.range} г: сверьте со своей`);
-    if (it.state === "cooked" && it.cookRange && !changed) m.append(` · у готовой бывает ${it.cookRange} г на 100 г: точнее взвесить сухую или посчитать по кастрюле`);
-    if (it.kEst && !changed) m.append(" · углеводы примерные: состав бывает разным");
+    if (k == null) { m.textContent = T("Углеводы на 100 г: введите число от 0 до 100."); tb.textContent = "—"; tx.textContent = ""; m.hidden = false; continue; }
+    tb.textContent = T("{0} г", fmt(c));
+    tx.textContent = isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : "";
+    const notes = [];
+    if (it.state === "dry" && it.range && !changed) notes.push(T("На упаковках бывает {0} г на 100 г: сверьте со своей.", it.range));
+    if (it.state === "cooked" && it.cookRange && !changed) notes.push(T("У готовой бывает {0} г на 100 г: точнее взвесить сухую или посчитать по кастрюле.", it.cookRange));
+    if (it.kEst && !changed) notes.push(T("Углеводы примерные: состав бывает разным."));
+    m.textContent = notes.join(" ");
     if (changed) {
-      m.append(` · изменено только здесь, в базе ${fmt(it.k0)} г `);
-      const r = document.createElement("button"); r.type = "button"; r.className = "link reset"; r.textContent = "вернуть";
+      m.append((notes.length ? " " : "") + T("Углеводы изменены только в этой тарелке, в базе {0} г. ", fmt(it.k0)));
+      const r = document.createElement("button"); r.type = "button"; r.className = "link reset"; r.textContent = T("Вернуть");
       r.addEventListener("click", () => { setK(it, it.k0); savePlate(); updateNumbers(); });
       m.appendChild(r);
     }
+    m.hidden = !m.textContent;
   }
   renderBar();
   renderGISummary();
@@ -1296,12 +1490,12 @@ function renderBar() {
 function renderBarInner() {
   const c = totalCarbs();
   $("bar-total").innerHTML = isXE()
-    ? `<b>${fmt(c / xeSize())} ХЕ</b><span>${fmt(c)} г углев.</span>`
-    : `<b>${fmt(c)} г</b><span>углеводов</span>`;
+    ? T("<b>{0} ХЕ</b><span>{1} г углеводов в тарелке</span>", fmt(c / xeSize()), fmt(c))
+    : T("<b>{0} г</b><span>углеводов в тарелке</span>", fmt(c));
   const btn = $("bar-dose");
-  if (!hasCoefs() || coefFor(period) == null) { btn.innerHTML = `<b style="font-size:1rem">Настроить</b><span>коэффициенты</span>`; return; }
+  if (!hasCoefs() || coefFor(period) == null) { btn.innerHTML = T("<b style=\"font-size:1rem\">Настроить</b><span>коэффициенты</span>"); return; }
   const d = computeDose();
-  btn.innerHTML = d ? `<b>${fmt(d.r.total, 1)}</b><span>ед. инсулина ›</span>` : `<b>—</b><span>ед.</span>`;
+  btn.innerHTML = d ? T("<b>{0}</b><span>ед. инсулина ›</span>", fmt(d.r.total, 1)) : T("<b>—</b><span>ед.</span>");
 }
 $("bar-dose").addEventListener("click", () => {
   if (!hasCoefs() || coefFor(period) == null) { goView("coef"); return; }
@@ -1323,19 +1517,19 @@ function mealGI(items) {
   return { gi: cKnown > 0 ? giSum / cKnown : null, gl, cKnown, cUnknown, cEst, top };
 }
 // Границы стандартные: ГИ ≤55 низкий, 56–69 средний, ≥70 высокий; ГН <10 низкая, 10–19 средняя, ≥20 высокая.
-function glWord(gl) { return gl >= 40 ? "очень высокая" : gl >= 20 ? "высокая" : gl >= 10 ? "средняя" : "низкая"; }
+function glWord(gl) { return gl >= 40 ? T("очень высокая") : gl >= 20 ? T("высокая") : gl >= 10 ? T("средняя") : T("низкая"); }
 function giVerdict(gi, gl) {
   const fast = gi >= 70, mid = gi > 55 && gi < 70;
   if (gl >= 20) {
-    if (fast || mid) return { cls: "hi", t: "Быстро и сильно", d: "ГИ средний или высокий, а углеводов много: подъём будет заметным." };
-    return { cls: "mid", t: "Медленно, но сильно", d: "ГИ низкий, но углеводов много: подъём будет постепенным, но значительным." };
+    if (fast || mid) return { cls: "hi", t: T("Быстро и сильно"), d: T("ГИ средний или высокий, а углеводов много: подъём будет заметным.") };
+    return { cls: "mid", t: T("Медленно, но сильно"), d: T("ГИ низкий, но углеводов много: подъём будет постепенным, но значительным.") };
   }
   if (gl >= 10) {
-    if (fast) return { cls: "hi", t: "Быстро", d: "Высокий ГИ: углеводы усваиваются быстро." };
-    if (mid) return { cls: "mid", t: "Умеренно", d: "Средний ГИ: углеводы усваиваются со средней скоростью." };
-    return { cls: "lo", t: "Медленно", d: "Низкий ГИ: углеводы усваиваются медленно." };
+    if (fast) return { cls: "hi", t: T("Быстро"), d: T("Высокий ГИ: углеводы усваиваются быстро.") };
+    if (mid) return { cls: "mid", t: T("Умеренно"), d: T("Средний ГИ: углеводы усваиваются со средней скоростью.") };
+    return { cls: "lo", t: T("Медленно"), d: T("Низкий ГИ: углеводы усваиваются медленно.") };
   }
-  return { cls: "lo", t: fast ? "Быстро, но слабо" : "Слабо", d: "Нагрузка низкая: углеводов немного." + (fast ? " ГИ высокий, поэтому подъём будет быстрым, но небольшим." : "") };
+  return { cls: "lo", t: fast ? T("Быстро, но слабо") : T("Слабо"), d: T("Нагрузка низкая: углеводов немного.") + (fast ? T(" ГИ высокий, поэтому подъём будет быстрым, но небольшим.") : "") };
 }
 function renderGISummary() {
   const btn = $("gi-sum");
@@ -1343,30 +1537,23 @@ function renderGISummary() {
   if (!plate.length || r.gi == null) { btn.hidden = true; return; }
   const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
   btn.hidden = false;
-  btn.innerHTML = `<span><span class="gi-pill ${v.cls}">${v.t}</span><span class="note" style="display:block">Подъём сахара · ГИ ≈ ${gi} · нагрузка ${gl}</span></span><span class="note">Подробнее ›</span>`;
+  btn.innerHTML = T("<span><span class=\"gi-pill {0}\">{1}</span><span class=\"note\" style=\"display:block\">Подъём сахара · ГИ ≈ {2} · нагрузка {3}</span></span><span class=\"note\">Подробнее ›</span>", v.cls, v.t, gi, gl);
 }
 $("gi-sum").addEventListener("click", () => openCalc(true));
 
 function renderGI() {
   const box = $("gi");
   const r = mealGI(plate);
-  if (r.gi == null) { box.innerHTML = `<p class="note">${plate.length ? "В тарелке нет продуктов с известным ГИ и углеводами." : "Положите продукты в тарелку."}</p>`; return; }
+  if (r.gi == null) { box.innerHTML = `<p class="note">${plate.length ? T("В тарелке нет продуктов с известным ГИ и углеводами.") : T("Положите продукты в тарелку.")}</p>`; return; }
   const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
   const giPos = Math.min(100, Math.max(0, gi)), glPos = Math.min(100, gl / 40 * 100);
   const totalXE = totalCarbs() / xeSize();
-  let html = `<div><span class="gi-pill ${v.cls}">${v.t}</span></div>
-    <p style="font-size:.92rem">${v.d}</p>
-    <div class="gi-row">Скорость: ГИ блюда ≈ <b class="num">${gi}</b> (${giWord(gi)})</div>
-    <div class="gi-scale" role="img" aria-label="Скорость, ГИ ${gi}"><i style="left:${giPos}%"></i></div>
-    <div class="gi-ticks num"><span>0</span><span style="left:55%">55</span><span style="left:70%">70</span><span>100</span></div>
-    <div class="gi-row">Сила: гликемическая нагрузка <b class="num">${gl}</b> (${glWord(gl)})</div>
-    <div class="gi-scale gl" role="img" aria-label="Сила, нагрузка ${gl}"><i style="left:${glPos}%"></i></div>
-    <div class="gi-ticks num"><span>0</span><span style="left:25%">10</span><span style="left:50%">20</span><span>40+</span></div>`;
-  if (totalXE > 7) html += `<div class="alert danger">${isXE() ? fmt(totalXE) + " ХЕ" : fmt(totalCarbs()) + " г углеводов"} за один приём. Обычно советуют не больше 7 ХЕ за раз: сахар поднимется сильно и надолго, а ошибка в дозе обойдётся дороже. Проверьте вес.</div>`;
-  if (r.top && plate.filter(p => itemCarbs(p) > 0).length > 1) html += `<ul class="steps"><li><span>Больше всего влияет</span><span class="wrap">${esc(r.top.n)}</span></li></ul>`;
-  if (r.cEst > 0) html += `<p class="note">Для части продуктов (${fmt(r.cEst)} г углеводов) табличного ГИ нет, у них стоит оценка, помеченная «≈».</p>`;
-  if (r.cUnknown > 0) html += `<p class="note">У ${fmt(r.cUnknown)} г углеводов ГИ неизвестен, они в оценку не вошли.</p>`;
-  html += `<p class="note">Это ориентир. Жир, белок и клетчатка замедляют подъём; жирная еда может поднимать сахар позже, через 3–5 часов. Разваренная каша поднимает сахар быстрее, чем крупа «на зубок». Когда колоть при быстрых и медленных блюдах, обсудите с врачом.</p>`;
+  let html = T("<div><span class=\"gi-pill {0}\">{1}</span></div>\n    <p style=\"font-size:.92rem\">{2}</p>\n    <div class=\"gi-row\">Скорость: ГИ блюда ≈ <b class=\"num\">{3}</b> ({4})</div>\n    <div class=\"gi-scale\" role=\"img\" aria-label=\"Скорость, ГИ {5}\"><i style=\"left:{6}%\"></i></div>\n    <div class=\"gi-ticks num\"><span>0</span><span style=\"left:55%\">55</span><span style=\"left:70%\">70</span><span>100</span></div>\n    <div class=\"gi-row\">Сила: гликемическая нагрузка <b class=\"num\">{7}</b> ({8})</div>\n    <div class=\"gi-scale gl\" role=\"img\" aria-label=\"Сила, нагрузка {9}\"><i style=\"left:{10}%\"></i></div>\n    <div class=\"gi-ticks num\"><span>0</span><span style=\"left:25%\">10</span><span style=\"left:50%\">20</span><span>40+</span></div>", v.cls, v.t, v.d, gi, giWord(gi), gi, giPos, gl, glWord(gl), gl, glPos);
+  if (totalXE > 7) html += T("<div class=\"alert danger\">{0} за один приём. Обычно советуют не больше 7 ХЕ за раз: сахар поднимется сильно и надолго, а ошибка в дозе обойдётся дороже. Проверьте вес.</div>", isXE() ? fmt(totalXE) + T(" ХЕ") : fmt(totalCarbs()) + T(" г углеводов"));
+  if (r.top && plate.filter(p => itemCarbs(p) > 0).length > 1) html += T("<ul class=\"steps\"><li><span>Больше всего влияет</span><span class=\"wrap\">{0}</span></li></ul>", esc(tn(r.top.n)));
+  if (r.cEst > 0) html += T("<p class=\"note\">Для части продуктов ({0} г углеводов) табличного ГИ нет, у них стоит оценка, помеченная «≈».</p>", fmt(r.cEst));
+  if (r.cUnknown > 0) html += T("<p class=\"note\">У {0} г углеводов ГИ неизвестен, они в оценку не вошли.</p>", fmt(r.cUnknown));
+  html += T("<p class=\"note\">Это ориентир. Жир, белок и клетчатка замедляют подъём; жирная еда может поднимать сахар позже, через 3–5 часов. Разваренная каша поднимает сахар быстрее, чем крупа «на зубок». Когда колоть при быстрых и медленных блюдах, обсудите с врачом.</p>");
   box.innerHTML = html;
 }
 
@@ -1376,11 +1563,11 @@ function calcDose({ carbs, unit, xeSize, coef, bg, target, isf, recent, step, ro
   const xe = carbs / xeSize;
   const food = unit === "g" ? carbs / coef : xe * coef;
   let corr = 0, corrNote = null;
-  if (bg == null) corrNote = "Сахар не введён: доза посчитана только на еду.";
-  else if (target == null || !isf) corrNote = "Не заданы целевой сахар или чувствительность: подколка не посчитана.";
+  if (bg == null) corrNote = T("Сахар не введён: доза посчитана только на еду.");
+  else if (target == null || !isf) corrNote = T("Не заданы целевой сахар или чувствительность: подколка не посчитана.");
   else {
     corr = (bg - target) / isf;
-    if (recent && corr > 0) { corr = 0; corrNote = "Подколка не добавлена: прошлая доза ещё действует."; }
+    if (recent && corr > 0) { corr = 0; corrNote = T("Подколка не добавлена: прошлая доза ещё действует."); }
   }
   const raw = food + corr;
   const units = raw / step;
@@ -1400,37 +1587,36 @@ function computeDose() {
 }
 function renderCalc() {
   const c = totalCarbs();
-  $("calc-total").innerHTML = `На тарелке: <b>${carbsText(c)}</b>`;
+  $("calc-total").innerHTML = T("На тарелке: <b>{0}</b>", carbsText(c));
   renderPeriodButtons();
   renderGI();
   renderJSave();
   const box = $("dose");
   const parts = [];
   const bg = parseNum($("bg").value);
-  if (bg != null && bg < 3.9) parts.push(`<div class="alert danger">Сахар ${fmt(bg)} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>`);
+  if (bg != null && bg < 3.9) parts.push(T("<div class=\"alert danger\">Сахар {0} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>", fmt(bg)));
   const d = computeDose();
   if (!d) {
-    parts.push(`<div class="alert info">Не задан коэффициент на ${PERIOD_NAMES[period]}. <button class="link" type="button" data-go="coef">Открыть коэффициенты</button></div>`);
+    parts.push(T("<div class=\"alert info\">Не задан коэффициент на {0}. <button class=\"link\" type=\"button\" data-go=\"coef\">Открыть коэффициенты</button></div>", PERIOD_NAMES[period]));
     box.innerHTML = parts.join(""); return;
   }
   const { r, coef, step, round } = d;
   const sign = r.corr >= 0 ? "+" : "−";
   const roundedUp = r.total > r.raw + 1e-9;
-  parts.push(`<div class="big"><b>${fmt(r.total, 1)}</b><span>ед. набрать на ручке</span></div>`);
-  parts.push(`<p class="note">Точный расчёт: <b class="num">${fmt(r.raw, 2)} ед.</b>${r.lo !== r.hi ? ` Между ${fmt(r.lo, 1)} и ${fmt(r.hi, 1)} ед., ${round === "down" ? "округлено вниз" : "выбрано ближайшее"}.` : ""}</p>`);
+  parts.push(T("<div class=\"big\"><b>{0}</b><span>ед. набрать на ручке</span></div>", fmt(r.total, 1)));
+  parts.push(T("<p class=\"note\">Точный расчёт: <b class=\"num\">{0} ед.</b>{1}</p>", fmt(r.raw, 2), r.lo !== r.hi ? T(" Между {0} и {1} ед., {2}.", fmt(r.lo, 1), fmt(r.hi, 1), round === "down" ? T("округлено вниз") : T("выбрано ближайшее")) : ""));
   let rows = isXE()
-    ? `<li><span>На еду: ${fmt(r.xe)} ХЕ × ${fmt(coef, 2)} ед. (${PERIOD_NAMES[period]})</span><span>${fmt(r.food, 2)} ед.</span></li>`
-    : `<li><span>На еду: ${fmt(c)} г ÷ ${fmt(coef, 1)} г на 1 ед. (${PERIOD_NAMES[period]})</span><span>${fmt(r.food, 2)} ед.</span></li>`;
-  if (r.corrUsed) rows += `<li><span>Подколка: (${fmt(bg)} − ${fmt(parseNum(settings.target))}) ÷ ${fmt(parseNum(settings.isf), 2)}</span><span>${sign}${fmt(Math.abs(r.corr), 2)} ед.</span></li>`;
-  rows += `<li><span>Точная доза</span><span>${fmt(r.raw, 2)} ед.</span></li>
-    <li><span>${round === "down" ? "Округлено вниз" : "Округлено до ближайшего"}, шаг ${fmt(step)} ед.</span><span><b>${fmt(r.total, 1)} ед.</b></span></li>`;
+    ? T("<li><span>На еду: {0} ХЕ × {1} ед. ({2})</span><span>{3} ед.</span></li>", fmt(r.xe), fmt(coef, 2), PERIOD_NAMES[period], fmt(r.food, 2))
+    : T("<li><span>На еду: {0} г ÷ {1} г на 1 ед. ({2})</span><span>{3} ед.</span></li>", fmt(c), fmt(coef, 1), PERIOD_NAMES[period], fmt(r.food, 2));
+  if (r.corrUsed) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", fmt(bg), fmt(parseNum(settings.target)), fmt(parseNum(settings.isf), 2), sign, fmt(Math.abs(r.corr), 2));
+  rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>\n    <li><span>{1}, шаг {2} ед.</span><span><b>{3} ед.</b></span></li>", fmt(r.raw, 2), round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(step), fmt(r.total, 1));
   parts.push(`<ul class="steps">${rows}</ul>`);
   if (r.corrNote) parts.push(`<div class="alert info">${r.corrNote}</div>`);
-  if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) parts.push(`<div class="alert warn">Округление меняет дозу на ${fmt(Math.abs(r.total - r.raw), 2)} ед. (${roundedUp ? "больше" : "меньше"} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>`);
-  if (r.rawSigned < 0) parts.push(`<div class="alert warn">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>`);
-  if (bg != null && bg >= 13.9) parts.push(`<div class="alert warn">Сахар ${fmt(bg)} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>`);
+  if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) parts.push(T("<div class=\"alert warn\">Округление меняет дозу на {0} ед. ({1} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>", fmt(Math.abs(r.total - r.raw), 2), roundedUp ? T("больше") : T("меньше")));
+  if (r.rawSigned < 0) parts.push(T("<div class=\"alert warn\">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>"));
+  if (bg != null && bg >= 13.9) parts.push(T("<div class=\"alert warn\">Сахар {0} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>", fmt(bg)));
   const max = parseNum(settings.max);
-  if (max != null && r.total > max) parts.push(`<div class="alert danger">Доза больше ${fmt(max)} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>`);
+  if (max != null && r.total > max) parts.push(T("<div class=\"alert danger\">Доза больше {0} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>", fmt(max)));
   box.innerHTML = parts.join("");
 }
 function renderPeriodButtons() { document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === period))); }
@@ -1502,7 +1688,7 @@ function openMenu() {
   const v = curView();
   document.querySelectorAll("#menu-dlg [data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const c = totalCarbs();
-  $("m-plate").textContent = plate.length ? `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")} · ${isXE() ? fmt(c / xeSize()) + " ХЕ" : fmt(c) + " г углеводов"}` : "пустая";
+  $("m-plate").textContent = plate.length ? `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")} · ${isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : T("{0} г углеводов", fmt(c))}` : T("пустая");
   $("m-coef").textContent = coefSummary();
   $("m-journal").textContent = `${journal.length} ${plural(journal.length, "запись", "записи", "записей")} · ${templates.length} ${plural(templates.length, "шаблон", "шаблона", "шаблонов")}`;
   showDialog("menu-dlg");
@@ -1530,7 +1716,7 @@ function ask({ title, text = "", input = null, buttons }) {
 }
 $("clear").addEventListener("click", () => {
   const n = plate.length;
-  $("clear-text").textContent = `Уберём ${n} ${plural(n, "продукт", "продукта", "продуктов")} и введённый сахар. Это нельзя отменить.`;
+  $("clear-text").textContent = T("Уберём {0} {1} и введённый сахар. Это нельзя отменить.", n, plural(n, T("продукт"), T("продукта"), T("продуктов")));
   showDialog("clear-dlg");
 });
 $("clear-yes").addEventListener("click", () => {
@@ -1550,15 +1736,15 @@ function renderUnitSeg() {
   const g = (formUnit || settings.unit) === "g";
   $("coef-xe").hidden = g; $("coef-g").hidden = !g; $("s-xe-wrap").hidden = g;
   $("unit-note").textContent = g
-    ? "Везде показываются граммы углеводов. Коэффициент: сколько граммов углеводов покрывает 1 единица инсулина (например, 1 ед. на 10 г)."
-    : "Везде показываются хлебные единицы и граммы. Коэффициент: сколько единиц инсулина нужно на 1 ХЕ.";
+    ? T("Везде показываются граммы углеводов. Коэффициент: сколько граммов углеводов покрывает 1 единица инсулина (например, 1 ед. на 10 г).")
+    : T("Везде показываются хлебные единицы и граммы. Коэффициент: сколько единиц инсулина нужно на 1 ХЕ.");
 }
 let formUnit = null;
 document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => { formUnit = b.dataset.u; renderUnitSeg(); }));
 function loadSettingsForm() {
   formUnit = settings.unit === "g" ? "g" : "xe";
   $("s-xe").value = String(settings.xe || 12);
-  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : String(settings[k]).replace(".", ",");
+  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : numIn(settings[k]);
   $("s-step").value = String(settings.step || 1);
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
   renderUnitSeg();
@@ -1571,7 +1757,7 @@ $("save").addEventListener("click", () => {
   settings = s;
   const ok = persist();
   loadSettingsForm();
-  flash("saved", ok ? "Сохранено в телефоне" : "Не удалось сохранить: числа действуют до закрытия приложения");
+  flash("saved", ok ? T("Сохранено в телефоне") : T("Не удалось сохранить: числа действуют до закрытия приложения"));
   renderDiag();
 });
 // Настройки дозы: сохраняются сразу при изменении.
@@ -1579,18 +1765,18 @@ function saveMisc() {
   const v = parseNum($("s-max").value);
   settings = { ...settings, step: Number($("s-step").value), round: $("s-round").value, max: v != null && v > 0 ? v : null };
   const ok = persist();
-  flash("saved2", ok ? "Сохранено" : "Не удалось сохранить");
+  flash("saved2", ok ? T("Сохранено") : T("Не удалось сохранить"));
   renderDiag();
 }
 for (const id of ["s-step", "s-round", "s-max"]) $(id).addEventListener("change", saveMisc);
-const PERIOD_ADJ = { morning: "утренний", day: "дневной", evening: "вечерний" };
+const PERIOD_ADJ = { morning: T("утренний"), day: T("дневной"), evening: T("вечерний") };
 function coefSummary() {
   const v = coefFor(period);
-  const which = PERIOD_ADJ[period] + " коэф." + (periodManualAt ? " (вручную)" : "");
-  return !hasCoefs() ? "Коэффициенты не заданы"
-    : v == null ? `${PERIOD_ADJ[period][0].toUpperCase() + PERIOD_ADJ[period].slice(1)} коэффициент не задан`
-    : isXE() ? `${fmt(v, 2)} ед. инсулина на 1 ХЕ · ${which}`
-    : `1 ед. инсулина на ${fmt(v, 1)} г углеводов · ${which}`;
+  const which = PERIOD_ADJ[period] + T(" коэф.") + (periodManualAt ? T(" (вручную)") : "");
+  return !hasCoefs() ? T("Коэффициенты не заданы")
+    : v == null ? T("{0} коэффициент не задан", PERIOD_ADJ[period][0].toUpperCase() + PERIOD_ADJ[period].slice(1))
+    : isXE() ? T("{0} ед. инсулина на 1 ХЕ · {1}", fmt(v, 2), which)
+    : T("1 ед. инсулина на {0} г углеводов · {1}", fmt(v, 1), which);
 }
 function renderUnitsSub() {
   $("units-sub").textContent = coefSummary();
@@ -1604,26 +1790,26 @@ function renderUnitsSub() {
 // ---- Мои продукты и свои значения ----
 function renderOwn() {
   const box = $("own-list"); box.innerHTML = "";
-  if (!custom.length) box.innerHTML = '<p class="note">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>';
+  if (!custom.length) box.innerHTML = T("<p class=\"note\">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>");
   for (const c of custom) {
     const r = document.createElement("div"); r.className = "set-item";
-    const t = document.createElement("span"); t.textContent = `${c.n} · ${fmt(c.k)} г на 100 г`;
-    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Изменить";
+    const t = document.createElement("span"); t.textContent = T("{0} · {1} г на 100 г", c.n, fmt(c.k));
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = T("Изменить");
     b.addEventListener("click", () => startEdit(c.id));
     r.append(t, b); box.appendChild(r);
   }
 }
 function fillCatSelect() {
   const sel = $("c-cat"); const cur = sel.value; sel.innerHTML = "";
-  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); }
+  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = tc(c); sel.appendChild(o); }
   sel.value = sectionExists(cur) ? cur : MY;
 }
 function resetForm() {
   editingId = null;
   for (const id of ["c-name", "c-k", "c-gi", "c-pl", "c-pg"]) $(id).value = "";
   $("c-cat").value = "Мои продукты";
-  $("c-title").textContent = "Новый продукт"; $("c-add").textContent = "Сохранить продукт";
-  $("c-del").hidden = true; $("c-del").dataset.armed = ""; $("c-del").textContent = "Удалить";
+  $("c-title").textContent = T("Новый продукт"); $("c-add").textContent = T("Сохранить продукт");
+  $("c-del").hidden = true; $("c-del").dataset.armed = ""; $("c-del").textContent = T("Удалить");
 }
 function openForm() {
   goView("foods");
@@ -1634,32 +1820,32 @@ function startNew() { resetForm(); $("c-msg").textContent = ""; openForm(); }
 function startEdit(id) {
   const c = custom.find(x => x.id === id); if (!c) return;
   resetForm(); editingId = id;
-  $("c-name").value = c.n; $("c-k").value = String(c.k).replace(".", ",");
+  $("c-name").value = c.n; $("c-k").value = numIn(c.k);
   $("c-gi").value = c.gi == null ? "" : String(c.gi); $("c-cat").value = c.cat;
-  $("c-pl").value = c.pl || ""; $("c-pg").value = c.pg ? String(c.pg).replace(".", ",") : "";
-  $("c-title").textContent = "Изменить продукт"; $("c-add").textContent = "Сохранить изменения";
+  $("c-pl").value = c.pl || ""; $("c-pg").value = c.pg ? numIn(c.pg) : "";
+  $("c-title").textContent = T("Изменить продукт"); $("c-add").textContent = T("Сохранить изменения");
   $("c-del").hidden = false; $("c-msg").textContent = "";
   openForm();
 }
 // Свой продукт на основе табличного: таблица не меняется, появляется отдельный продукт с пометкой «свой».
 function copyToCustom(f) {
   resetForm();
-  $("c-name").value = f.n + " (мой)";
-  $("c-k").value = String(f.k).replace(".", ",");
+  $("c-name").value = tn(f.n) + T(" (мой)");
+  $("c-k").value = numIn(f.k);
   $("c-gi").value = f.gi == null ? "" : String(f.gi);
   $("c-cat").value = sectionExists(f.c) ? f.c : MY;
-  if (f.por && f.por[0]) { $("c-pl").value = f.por[0][0]; $("c-pg").value = String(f.por[0][1]).replace(".", ","); }
-  $("c-msg").textContent = `В таблице: ${fmt(f.k)} г углеводов на 100 г. Впишите цифру со своей упаковки — табличный продукт останется как был.`;
+  if (f.por && f.por[0]) { $("c-pl").value = f.por[0][0]; $("c-pg").value = numIn(f.por[0][1]); }
+  $("c-msg").textContent = T("В таблице: {0} г углеводов на 100 г. Впишите цифру со своей упаковки — табличный продукт останется как был.", fmt(f.k));
   openForm();
 }
 function prefillFromPlate(it) {
   resetForm();
-  $("c-name").value = it.free ? it.n : it.n.replace(/ — (сух|варён)\S*$/, "") + " (мой)";
-  $("c-k").value = String(itemK(it)).replace(".", ",");
+  $("c-name").value = it.free ? it.n : tn(it.n).replace(/ — .*$/, "") + T(" (мой)");
+  $("c-k").value = numIn(itemK(it));
   $("c-gi").value = it.gi == null ? "" : String(it.gi);
   $("c-cat").value = sectionExists(it.cat) ? it.cat : MY;
   if (it.por[0]) { $("c-pl").value = it.por[0][0]; $("c-pg").value = String(it.por[0][1]); }
-  $("c-msg").textContent = "Проверьте название и нажмите «Сохранить продукт».";
+  $("c-msg").textContent = T("Проверьте название и нажмите «Сохранить продукт».");
   openForm();
 }
 $("own-new").addEventListener("click", startNew);
@@ -1668,27 +1854,27 @@ $("c-close").addEventListener("click", () => { resetForm(); $("c-msg").textConte
 $("c-add").addEventListener("click", () => {
   const giRaw = $("c-gi").value.trim(), gi = parseNum(giRaw);
   const k = parseNum($("c-k").value);
-  if (k == null || k < 0 || k > 100) { $("c-msg").textContent = "Углеводы на 100 г: число от 0 до 100."; return; }
-  if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("c-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
+  if (k == null || k < 0 || k > 100) { $("c-msg").textContent = T("Углеводы на 100 г: число от 0 до 100."); return; }
+  if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("c-msg").textContent = T("ГИ: число от 0 до 110 или оставьте пустым."); return; }
   const n = $("c-name").value.trim();
-  if (!n) { $("c-msg").textContent = "Впишите название."; return; }
+  if (!n) { $("c-msg").textContent = T("Впишите название."); return; }
   const pgRaw = $("c-pg").value.trim(), pg = parseNum(pgRaw);
-  if (pgRaw !== "" && !(pg > 0)) { $("c-msg").textContent = "Вес порции: число больше 0 или оставьте пустым."; return; }
-  if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { $("c-msg").textContent = "Продукт с таким названием уже есть. Добавьте уточнение, например марку."; return; }
+  if (pgRaw !== "" && !(pg > 0)) { $("c-msg").textContent = T("Вес порции: число больше 0 или оставьте пустым."); return; }
+  if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { $("c-msg").textContent = T("Продукт с таким названием уже есть. Добавьте уточнение, например марку."); return; }
   const rec = { id: editingId || ("c" + Date.now().toString(36)), n, k, gi: gi == null ? null : Math.round(gi), cat: $("c-cat").value, pl: $("c-pl").value.trim(), pg: pg || null };
   const wasEdit = !!editingId;
   if (wasEdit) { const old = custom.find(c => c.id === editingId); if (old && old.n !== n) favs = favs.map(x => x === old.n ? n : x); }
   custom = wasEdit ? custom.map(c => c.id === editingId ? rec : c) : [rec, ...custom];
   const ok = persist(); resetForm(); renderFoodsView();
-  $("c-msg").textContent = (wasEdit ? `«${n}» изменён.` : `«${n}» добавлен в раздел «${rec.cat}».`) + (ok ? "" : " Внимание: сохранить не удалось.");
+  $("c-msg").textContent = (wasEdit ? T("«{0}» изменён.", n) : T("«{0}» добавлен в раздел «{1}».", n, tc(rec.cat))) + (ok ? "" : T(" Внимание: сохранить не удалось."));
 });
 $("c-del").addEventListener("click", () => {
   const b = $("c-del");
-  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить? Нажмите ещё раз"; return; }
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = T("Точно удалить? Нажмите ещё раз"); return; }
   const c = custom.find(x => x.id === editingId);
   custom = custom.filter(x => x.id !== editingId);
   favs = favs.filter(n => !c || n !== c.n); persist(); resetForm(); renderFoodsView();
-  $("c-msg").textContent = c ? `«${c.n}» удалён.` : "";
+  $("c-msg").textContent = c ? T("«{0}» удалён.", c.n) : "";
 });
 
 // ---- Резервная копия ----
@@ -1696,56 +1882,56 @@ function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 4, set
 $("b-copy").addEventListener("click", () => {
   const text = backupJson();
   $("b-text").value = text;
-  const done = () => { $("b-msg").textContent = "Скопировано. Вставьте в «Заметки» или отправьте себе."; };
-  const fallback = () => { $("b-text").focus(); $("b-text").select(); $("b-msg").textContent = "Текст выделен в поле: скопируйте его вручную."; };
+  const done = () => { $("b-msg").textContent = T("Скопировано. Вставьте в «Заметки» или отправьте себе."); };
+  const fallback = () => { $("b-text").focus(); $("b-text").select(); $("b-msg").textContent = T("Текст выделен в поле: скопируйте его вручную."); };
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
 });
 $("b-save").addEventListener("click", async () => {
-  const name = "kalkulyator-xe-" + new Date().toISOString().slice(0, 10) + ".json";
+  const name = T("schitalka-uglevodov-") + new Date().toISOString().slice(0, 10) + ".json";
   const blob = new Blob([backupJson()], { type: "application/json" });
   try {
     const file = new File([blob], name, { type: "application/json" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Копия калькулятора ХЕ" }); $("b-msg").textContent = "Готово. Выберите «Сохранить в Файлы», чтобы копия не потерялась."; return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: T("Копия считалки углеводов") }); $("b-msg").textContent = T("Готово. Выберите «Сохранить в Файлы», чтобы копия не потерялась."); return; }
   } catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  $("b-msg").textContent = "Файл копии сохранён: " + name;
+  $("b-msg").textContent = T("Файл копии сохранён: ") + name;
 });
 $("b-file").addEventListener("change", () => {
   const f = $("b-file").files && $("b-file").files[0]; if (!f) return;
   const reader = new FileReader();
-  reader.onload = () => { $("b-text").value = String(reader.result || ""); $("b-msg").textContent = "Файл открыт. Проверьте и нажмите «Восстановить из текста»."; $("b-file").value = ""; };
-  reader.onerror = () => { $("b-msg").textContent = "Не получилось прочитать файл."; };
+  reader.onload = () => { $("b-text").value = String(reader.result || ""); $("b-msg").textContent = T("Файл открыт. Проверьте и нажмите «Восстановить из текста»."); $("b-file").value = ""; };
+  reader.onerror = () => { $("b-msg").textContent = T("Не получилось прочитать файл."); };
   reader.readAsText(f);
 });
 $("b-restore").addEventListener("click", () => {
   const b = $("b-restore");
   let data;
-  try { data = JSON.parse($("b-text").value); } catch (e) { $("b-msg").textContent = "Не получилось прочитать текст. Вставьте копию целиком, от { до }."; return; }
-  if (!data || data.app !== "kalkulyator-xe" || !Array.isArray(data.custom) || typeof data.settings !== "object") { $("b-msg").textContent = "Это не похоже на копию из этого калькулятора."; return; }
-  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Заменить текущие данные? Нажмите ещё раз"; return; }
-  b.dataset.armed = ""; b.textContent = "Восстановить из текста";
+  try { data = JSON.parse($("b-text").value); } catch (e) { $("b-msg").textContent = T("Не получилось прочитать текст. Вставьте копию целиком, от { до }."); return; }
+  if (!data || data.app !== "kalkulyator-xe" || !Array.isArray(data.custom) || typeof data.settings !== "object") { $("b-msg").textContent = T("Это не похоже на копию из этого калькулятора."); return; }
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = T("Заменить текущие данные? Нажмите ещё раз"); return; }
+  b.dataset.armed = ""; b.textContent = T("Восстановить из текста");
   applyState(data); migrateOverrides();
   persist(); loadSettingsForm(); renderDiag();
-  $("b-msg").textContent = `Восстановлено: коэффициенты, ${custom.length} своих продуктов` + (Array.isArray(data.journal) ? `, ${journal.length} записей журнала и ${templates.length} шаблонов.` : ". Журнала в этой копии не было, текущий журнал оставлен.");
+  $("b-msg").textContent = T("Восстановлено: коэффициенты, {0} своих продуктов", custom.length) + (Array.isArray(data.journal) ? T(", {0} записей журнала и {1} шаблонов.", journal.length, templates.length) : T(". Журнала в этой копии не было, текущий журнал оставлен."));
 });
 
 // ================= Действия с продуктом (⋯ в каталоге) =================
 let fdFood = null;
 function openFoodDlg(f) {
   fdFood = { ...f };
-  $("fd-title").textContent = f.n;
-  $("fd-info").textContent = `${f.kEst ? "≈" : ""}${fmt(f.k)} г углеводов на 100 г · ` + (f.gi != null ? `ГИ ${f.giEst ? "≈" : ""}${f.gi}` : "ГИ неизвестен") + (f.mine ? " · свой продукт" : " · табличное значение");
+  $("fd-title").textContent = tn(f.n);
+  $("fd-info").textContent = T("{0}{1} г углеводов на 100 г · ", f.kEst ? "≈" : "", fmt(f.k)) + (f.gi != null ? T("ГИ {0}{1}", f.giEst ? "≈" : "", f.gi) : T("ГИ неизвестен")) + (f.mine ? T(" · свой продукт") : T(" · табличное значение"));
   const sel = $("fd-cat"); sel.innerHTML = "";
   const orig = f.mine ? null : baseCat(f.n);
-  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = c + (c === orig ? " (исходный)" : ""); sel.appendChild(o); }
+  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = tc(c) + (c === orig ? T(" (исходный)") : ""); sel.appendChild(o); }
   sel.value = f.c;
-  $("fd-edit").textContent = f.mine ? "✎ Изменить мой продукт" : "＋ Свой продукт на его основе";
+  $("fd-edit").innerHTML = f.mine ? T("<span class=\"i-pen\" aria-hidden=\"true\"></span> Изменить мой продукт") : T("＋ Свой продукт на его основе");
   $("fd-msg").textContent = "";
   renderFdFav();
   showDialog("food-dlg");
 }
-function renderFdFav() { $("fd-fav").textContent = fdFood.fav ? "★ Убрать из избранного" : "☆ Добавить в избранное"; }
+function renderFdFav() { $("fd-fav").textContent = fdFood.fav ? T("★ Убрать из избранного") : T("☆ Добавить в избранное"); }
 function refreshCatalog() {
   if ($("add-dlg").open) { renderChips(); renderResults(); }
   if (curView() === "plate" && !plate.length) renderRecent0();
@@ -1756,14 +1942,14 @@ function toggleFav(name) {
   persist();
   return favs.includes(name);
 }
-$("fd-fav").addEventListener("click", () => { fdFood.fav = toggleFav(fdFood.n); renderFdFav(); $("fd-msg").textContent = fdFood.fav ? "Добавлено в избранное." : "Убрано из избранного."; refreshCatalog(); });
+$("fd-fav").addEventListener("click", () => { fdFood.fav = toggleFav(fdFood.n); renderFdFav(); $("fd-msg").textContent = fdFood.fav ? T("Добавлено в избранное.") : T("Убрано из избранного."); refreshCatalog(); });
 $("fd-cat").addEventListener("change", () => {
   const v = $("fd-cat").value, f = fdFood;
   if (f.mine) custom = custom.map(c => c.id === f.id ? { ...c, cat: v } : c);
   else if (v === baseCat(f.n)) delete catMove[f.n];
   else catMove[f.n] = v;
   f.c = v; persist();
-  $("fd-msg").textContent = `Теперь в разделе «${v}».`;
+  $("fd-msg").textContent = T("Теперь в разделе «{0}».", tc(v));
   refreshCatalog();
 });
 $("fd-add").addEventListener("click", () => { const f = fdFood; closeDialog("food-dlg"); addToPlate(f); });
@@ -1779,14 +1965,14 @@ function renderSections() {
     const own = ownCats.includes(c);
     const n = foods.filter(f => f.c === c).length;
     const t = document.createElement("span"); t.className = "sec-name";
-    const b = document.createElement("span"); b.textContent = c;
-    const sm = document.createElement("small"); sm.textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")}` + (own ? " · свой раздел" : "");
+    const b = document.createElement("span"); b.textContent = tc(c);
+    const sm = document.createElement("small"); sm.textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")}` + (own ? T(" · свой раздел") : "");
     t.append(b, sm);
     const tools = document.createElement("span"); tools.className = "tools";
-    const mk = (txt, label, fn, dis) => { const x = document.createElement("button"); x.type = "button"; x.className = "mini"; x.textContent = txt; x.setAttribute("aria-label", label); x.disabled = !!dis; x.addEventListener("click", fn); tools.appendChild(x); };
-    mk("↑", `Поднять «${c}»`, () => moveSection(i, -1), i === 0);
-    mk("↓", `Опустить «${c}»`, () => moveSection(i, 1), i === order.length - 1);
-    if (own) { mk("✎", `Переименовать «${c}»`, () => renameSection(c)); mk("×", `Удалить «${c}»`, () => deleteSection(c)); }
+    const mk = (txt, label, fn, dis) => { const x = document.createElement("button"); x.type = "button"; x.className = "mini"; x.innerHTML = txt; x.setAttribute("aria-label", label); x.disabled = !!dis; x.addEventListener("click", fn); tools.appendChild(x); };
+    mk("↑", T("Поднять «{0}»", tc(c)), () => moveSection(i, -1), i === 0);
+    mk("↓", T("Опустить «{0}»", tc(c)), () => moveSection(i, 1), i === order.length - 1);
+    if (own) { mk('<span class="i-pen" aria-hidden="true"></span>', T("Переименовать «{0}»", tc(c)), () => renameSection(c)); mk("×", T("Удалить «{0}»", tc(c)), () => deleteSection(c)); }
     r.append(t, tools); box.appendChild(r);
   });
 }
@@ -1799,11 +1985,11 @@ function moveSection(i, d) {
   if (btn && !btn.disabled) btn.focus();
 }
 function sectionNameError(name, except) {
-  if (!name) return "Впишите название раздела.";
-  if (name.length > 40) return "Слишком длинное название: до 40 букв.";
+  if (!name) return T("Впишите название раздела.");
+  if (name.length > 40) return T("Слишком длинное название: до 40 букв.");
   const low = name.toLowerCase();
-  if (["все", "избранное", "★ избранное"].includes(low)) return "Это название занято.";
-  if (allSectionNames().some(c => c !== except && c.toLowerCase() === low)) return "Такой раздел уже есть.";
+  if ([T("все"), T("избранное"), T("★ избранное")].includes(low)) return T("Это название занято.");
+  if (allSectionNames().some(c => c !== except && c.toLowerCase() === low)) return T("Такой раздел уже есть.");
   return null;
 }
 $("sec-add").addEventListener("click", () => {
@@ -1813,13 +1999,13 @@ $("sec-add").addEventListener("click", () => {
   ownCats = [...ownCats, name];
   catOrder = [name, ...sectionOrder().filter(c => c !== name)];
   persist(); $("sec-new").value = "";
-  $("sec-msg").textContent = `Раздел «${name}» добавлен наверх. Чтобы положить в него продукт, нажмите ⋯ рядом с продуктом в каталоге и выберите раздел.`;
+  $("sec-msg").textContent = T("Раздел «{0}» добавлен наверх. Чтобы положить в него продукт, нажмите ⋯ рядом с продуктом в каталоге и выберите раздел.", name);
   renderFoodsView();
 });
 $("sec-new").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("sec-add").click(); } });
-$("sec-reset").addEventListener("click", () => { catOrder = []; persist(); renderSections(); $("sec-msg").textContent = "Порядок разделов исходный."; });
+$("sec-reset").addEventListener("click", () => { catOrder = []; persist(); renderSections(); $("sec-msg").textContent = T("Порядок разделов исходный."); });
 async function renameSection(old) {
-  const name = await ask({ title: "Переименовать раздел", input: old, buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+  const name = await ask({ title: T("Переименовать раздел"), input: old, buttons: [{ label: T("Отмена"), value: null }, { label: T("Сохранить"), value: "input", cls: "primary" }] });
   if (name == null) return;
   const nu = name.replace(/\s+/g, " ");
   if (nu === old) return;
@@ -1830,27 +2016,27 @@ async function renameSection(old) {
   custom = custom.map(c => ({ ...c, cat: ren(c.cat) }));
   for (const k of Object.keys(catMove)) catMove[k] = ren(catMove[k]);
   persist(); renderFoodsView();
-  $("sec-msg").textContent = `Раздел переименован в «${nu}».`;
+  $("sec-msg").textContent = T("Раздел переименован в «{0}».", nu);
 }
 async function deleteSection(name) {
   const n = allFoods().filter(f => f.c === name).length;
-  const ok = await ask({ title: `Удалить раздел «${name}»?`, text: n ? `Продукты из него (${n}) не удалятся: свои вернутся в «${MY}», из базы — в свои исходные разделы.` : "Раздел пустой.", buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+  const ok = await ask({ title: T("Удалить раздел «{0}»?", tc(name)), text: n ? T("Продукты из него ({0}) не удалятся: свои вернутся в «{1}», из базы — в свои исходные разделы.", n, tc(MY)) : T("Раздел пустой."), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
   if (!ok) return;
   ownCats = ownCats.filter(c => c !== name); catOrder = catOrder.filter(c => c !== name);
   custom = custom.map(c => c.cat === name ? { ...c, cat: MY } : c);
   for (const k of Object.keys(catMove)) if (catMove[k] === name) delete catMove[k];
   persist(); renderFoodsView();
-  $("sec-msg").textContent = `Раздел «${name}» удалён.`;
+  $("sec-msg").textContent = T("Раздел «{0}» удалён.", name);
 }
 function renderFavs() {
   const box = $("fav-list"); box.innerHTML = "";
-  if (!favs.length) { box.innerHTML = '<p class="note">Пока пусто. В каталоге нажмите ⋯ рядом с продуктом и выберите «Добавить в избранное». Избранное показывается первым при добавлении продукта и на стартовом экране.</p>'; return; }
+  if (!favs.length) { box.innerHTML = T("<p class=\"note\">Пока пусто. В каталоге нажмите ⋯ рядом с продуктом и выберите «Добавить в избранное». Избранное показывается первым при добавлении продукта и на стартовом экране.</p>"); return; }
   const foods = allFoods();
   for (const name of favs) {
     const f = foods.find(x => x.n === name);
     const r = document.createElement("div"); r.className = "set-item";
-    const t = document.createElement("span"); t.textContent = f ? `${name} · ${fmt(f.k)} г на 100 г` : `${name} (продукта больше нет)`;
-    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Убрать";
+    const t = document.createElement("span"); t.textContent = f ? T("{0} · {1} г на 100 г", tn(name), fmt(f.k)) : T("{0} (продукта больше нет)", tn(name));
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = T("Убрать");
     b.addEventListener("click", () => { toggleFav(name); renderFavs(); });
     r.append(t, b); box.appendChild(r);
   }
@@ -1859,18 +2045,18 @@ function renderFavs() {
 // ================= Журнал и шаблоны =================
 const r2 = x => Math.round(x * 100) / 100;
 function itemsCarbs(items) { return items.reduce((s, it) => s + itemCarbs(it), 0); }
-function itemsList(items) { return items.map(it => `${it.n} — ${fmt(parseNum(it.g) || 0, 0)} г`).join(" · "); }
-function hm(t) { return new Date(t).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+function itemsList(items) { return items.map(it => T("{0} — {1} г", tn(it.n), fmt(parseNum(it.g) || 0, 0))).join(" · "); }
+function hm(t) { return new Date(t).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); }
 function dayStart(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
 function dayLabel(t) {
   const diff = Math.round((dayStart(Date.now()) - dayStart(t)) / 86400000);
-  if (diff === 0) return "Сегодня";
-  if (diff === 1) return "Вчера";
+  if (diff === 0) return T("Сегодня");
+  if (diff === 1) return T("Вчера");
   const d = new Date(t);
-  const s = d.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+  const s = d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
   return s[0].toUpperCase() + s.slice(1);
 }
-function carbsLine(c, unit, xs) { return unit === "g" ? `${fmt(c)} г углеводов` : `${fmt(c / xs)} ХЕ · ${fmt(c)} г углеводов`; }
+function carbsLine(c, unit, xs) { return unit === "g" ? T("{0} г углеводов", fmt(c)) : T("{0} ХЕ · {1} г углеводов", fmt(c / xs), fmt(c)); }
 
 // Запись: всё, что было на экране расчёта в момент нажатия.
 function makeEntry() {
@@ -1884,16 +2070,16 @@ function makeEntry() {
     gi: m.gi != null ? Math.round(m.gi) : null, gl: m.gi != null ? Math.round(m.gl) : null
   };
 }
-let lastJSig = null, lastJAt = 0;
+let lastJSig = null, lastJAt = 0, lastJId = null;
 function journalSig() { return JSON.stringify([plateSnap(), $("bg").value.trim(), $("recent").checked, period, settings]); }
 function renderJSave() {
   const b = $("j-save"), m = $("j-save-msg");
-  if (lastJSig && lastJSig === journalSig()) {
-    b.disabled = true; b.textContent = "Записано в журнал ✓";
-    m.innerHTML = `Запись от ${hm(lastJAt)}. <button class="link" type="button" data-go="journal">Открыть журнал</button>`;
+  if (lastJSig && lastJSig === journalSig() && journal.some(e => e.id === lastJId)) {
+    b.disabled = true; b.textContent = T("Записано в журнал ✓");
+    m.innerHTML = T("Запись от {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm(lastJAt));
   } else {
-    b.disabled = !plate.length; b.textContent = "Записать в журнал";
-    m.textContent = "Сохранятся дата и время, продукты с весом, сахар и рекомендованная доза. Из записи потом можно сделать шаблон тарелки.";
+    b.disabled = !plate.length; b.textContent = T("Записать в журнал");
+    m.textContent = T("Запишутся время, продукты, сахар и рекомендованная доза");
   }
 }
 $("j-save").addEventListener("click", () => {
@@ -1901,9 +2087,9 @@ $("j-save").addEventListener("click", () => {
   const e = makeEntry();
   journal = [e, ...journal];
   const ok = persist();
-  lastJSig = journalSig(); lastJAt = e.at;
+  lastJSig = journalSig(); lastJAt = e.at; lastJId = e.id;
   renderJSave();
-  if (!ok) $("j-save-msg").textContent = "Не удалось сохранить запись в телефоне.";
+  if (!ok) $("j-save-msg").textContent = T("Не удалось сохранить запись в телефоне.");
 });
 
 let jTab = "journal", jShown = 40;
@@ -1911,7 +2097,7 @@ document.querySelectorAll("#j-tabs button").forEach(b => b.addEventListener("cli
 function renderJournalView() {
   document.querySelectorAll("#j-tabs button").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.t === jTab));
-    b.textContent = b.dataset.t === "journal" ? `Записи · ${journal.length}` : `Шаблоны · ${templates.length}`;
+    b.textContent = b.dataset.t === "journal" ? T("Записи · {0}", journal.length) : T("Шаблоны · {0}", templates.length);
   });
   $("j-pane").hidden = jTab !== "journal"; $("t-pane").hidden = jTab !== "templates";
   if (jTab === "journal") renderJournal(); else renderTemplates();
@@ -1919,7 +2105,7 @@ function renderJournalView() {
 function renderJournal() {
   const box = $("j-pane"); box.innerHTML = "";
   if (!journal.length) {
-    box.innerHTML = '<div class="panel"><p>Записей пока нет.</p><p class="note">Соберите тарелку, нажмите на дозу внизу и в окне расчёта — «Записать в журнал». Запишутся дата и время, продукты, сахар и рекомендованная доза.</p></div>';
+    box.innerHTML = T("<div class=\"panel\"><p>Записей пока нет.</p><p class=\"note\">Соберите тарелку, нажмите на дозу внизу и в окне расчёта — «Записать в журнал». Запишутся дата и время, продукты, сахар и рекомендованная доза.</p></div>");
     return;
   }
   const totals = {};
@@ -1934,13 +2120,13 @@ function renderJournal() {
       day = k;
       const h = document.createElement("div"); h.className = "day-head";
       const t = totals[k];
-      h.innerHTML = `<h2>${esc(dayLabel(e.at))}</h2><span class="num">${isXE() ? fmt(t.xe) + " ХЕ" : fmt(t.g) + " г"} · ${fmt(t.dose, 1)} ед. рекомендовано</span>`;
+      h.innerHTML = T("<h2>{0}</h2><span class=\"num\">{1} · {2} ед. рекомендовано</span>", esc(dayLabel(e.at)), isXE() ? fmt(t.xe) + T(" ХЕ") : fmt(t.g) + T(" г"), fmt(t.dose, 1));
       box.appendChild(h);
     }
     box.appendChild(entryCard(e));
   }
   if (journal.length > jShown) {
-    const more = document.createElement("button"); more.type = "button"; more.textContent = `Показать ещё (${journal.length - jShown})`;
+    const more = document.createElement("button"); more.type = "button"; more.textContent = T("Показать ещё ({0})", journal.length - jShown);
     more.addEventListener("click", () => { jShown += 40; renderJournal(); });
     box.appendChild(more);
   }
@@ -1951,37 +2137,37 @@ function entryCard(e) {
   const top = document.createElement("div"); top.className = "entry-top";
   const left = document.createElement("div");
   left.innerHTML = `<div class="entry-time num">${hm(e.at)} · ${PERIOD_NAMES[e.period] || ""}</div>
-    <div class="note num">${carbsLine(e.carbs, e.unit, xs)}${e.bg != null ? ` · сахар ${fmt(e.bg)}` : ""}</div>`;
+    <div class="note num">${carbsLine(e.carbs, e.unit, xs)}${e.bg != null ? T(" · сахар {0}", fmt(e.bg)) : ""}</div>`;
   const right = document.createElement("div"); right.className = "entry-dose num";
-  right.innerHTML = e.dose ? `<b>${fmt(e.dose.total, 1)}</b><span>ед. рекомендовано</span>` : `<span>доза не считалась:<br>не было коэффициента</span>`;
+  right.innerHTML = e.dose ? T("<b>{0}</b><span>ед. рекомендовано</span>", fmt(e.dose.total, 1)) : T("<span>доза не считалась:<br>не было коэффициента</span>");
   top.append(left, right);
   const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(e.items);
   card.append(top, items);
   // Подробности расчёта
   const det = document.createElement("details");
-  const sum = document.createElement("summary"); sum.textContent = "Как посчитано";
+  const sum = document.createElement("summary"); sum.textContent = T("Как посчитано");
   let rows = "";
   if (e.dose) {
     const d = e.dose;
     rows += e.unit === "g"
-      ? `<li><span>На еду: ${fmt(e.carbs)} г ÷ ${fmt(d.coef, 1)} г на 1 ед. (${PERIOD_NAMES[e.period]}${e.periodManual ? ", выбрано вручную" : ""})</span><span>${fmt(d.food, 2)} ед.</span></li>`
-      : `<li><span>На еду: ${fmt(e.carbs / xs)} ХЕ × ${fmt(d.coef, 2)} ед. (${PERIOD_NAMES[e.period]}${e.periodManual ? ", выбрано вручную" : ""})</span><span>${fmt(d.food, 2)} ед.</span></li>`;
-    if (d.corr != null) rows += `<li><span>Подколка: (${fmt(e.bg)} − ${fmt(d.target)}) ÷ ${fmt(d.isf, 2)}</span><span>${d.corr >= 0 ? "+" : "−"}${fmt(Math.abs(d.corr), 2)} ед.</span></li>`;
+      ? T("<li><span>На еду: {0} г ÷ {1} г на 1 ед. ({2}{3})</span><span>{4} ед.</span></li>", fmt(e.carbs), fmt(d.coef, 1), PERIOD_NAMES[e.period], e.periodManual ? T(", выбрано вручную") : "", fmt(d.food, 2))
+      : T("<li><span>На еду: {0} ХЕ × {1} ед. ({2}{3})</span><span>{4} ед.</span></li>", fmt(e.carbs / xs), fmt(d.coef, 2), PERIOD_NAMES[e.period], e.periodManual ? T(", выбрано вручную") : "", fmt(d.food, 2));
+    if (d.corr != null) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", fmt(e.bg), fmt(d.target), fmt(d.isf, 2), d.corr >= 0 ? "+" : "−", fmt(Math.abs(d.corr), 2));
     else if (d.corrNote) rows += `<li><span class="wrap" style="white-space:normal;text-align:left">${esc(d.corrNote)}</span></li>`;
-    rows += `<li><span>Точная доза</span><span>${fmt(d.raw, 2)} ед.</span></li>`;
-    rows += `<li><span>${d.round === "down" ? "Округлено вниз" : "Округлено до ближайшего"}, шаг ${fmt(d.step)} ед.</span><span><b>${fmt(d.total, 1)} ед.</b></span></li>`;
+    rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>", fmt(d.raw, 2));
+    rows += T("<li><span>{0}, шаг {1} ед.</span><span><b>{2} ед.</b></span></li>", d.round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(d.step), fmt(d.total, 1));
   }
-  if (e.recentInj) rows += `<li><span>Отмечено: короткий инсулин меньше 3–4 ч назад</span><span></span></li>`;
-  if (e.gi != null) rows += `<li><span>ГИ блюда · нагрузка</span><span>≈ ${e.gi} · ${e.gl}</span></li>`;
-  for (const it of e.items) rows += `<li><span>${esc(it.n)}, ${fmt(parseNum(it.g) || 0, 0)} г × ${fmt(parseNum(it.k) || 0)} г/100 г</span><span>${fmt(itemCarbs(it))} г</span></li>`;
+  if (e.recentInj) rows += T("<li><span>Отмечено: короткий инсулин меньше 3–4 ч назад</span><span></span></li>");
+  if (e.gi != null) rows += T("<li><span>ГИ блюда · нагрузка</span><span>≈ {0} · {1}</span></li>", e.gi, e.gl);
+  for (const it of e.items) rows += T("<li><span>{0}, {1} г × {2} г/100 г</span><span>{3} г</span></li>", esc(tn(it.n)), fmt(parseNum(it.g) || 0, 0), fmt(parseNum(it.k) || 0), fmt(itemCarbs(it)));
   const ul = document.createElement("ul"); ul.className = "steps"; ul.innerHTML = rows;
   det.append(sum, ul); card.appendChild(det);
   const act = document.createElement("div"); act.className = "entry-actions";
-  const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "В тарелку"; b1.addEventListener("click", () => loadToPlate(e.items));
-  const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "☆ Сделать шаблоном"; b2.addEventListener("click", () => makeTemplate(e.items));
-  const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = "Удалить";
+  const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = T("В тарелку"); b1.addEventListener("click", () => loadToPlate(e.items));
+  const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = T("☆ Сделать шаблоном"); b2.addEventListener("click", () => makeTemplate(e.items));
+  const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = T("Удалить");
   b3.addEventListener("click", async () => {
-    const ok = await ask({ title: "Удалить запись?", text: `${dayLabel(e.at)}, ${hm(e.at)}. Это нельзя отменить.`, buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+    const ok = await ask({ title: T("Удалить запись?"), text: T("{0}, {1}. Это нельзя отменить.", dayLabel(e.at), hm(e.at)), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
     if (!ok) return;
     journal = journal.filter(x => x !== e); persist(); renderJournalView();
   });
@@ -1992,7 +2178,7 @@ function entryCard(e) {
 function renderTemplates() {
   const box = $("t-pane"); box.innerHTML = "";
   if (!templates.length) {
-    box.innerHTML = '<div class="panel"><p>Шаблонов пока нет.</p><p class="note">Шаблон — готовая тарелка с весами, которую можно положить одним нажатием. Сохраните тарелку как шаблон (кнопка под продуктами) или сделайте шаблон из записи журнала.</p></div>';
+    box.innerHTML = T("<div class=\"panel\"><p>Шаблонов пока нет.</p><p class=\"note\">Шаблон — готовая тарелка с весами, которую можно положить одним нажатием. Сохраните тарелку как шаблон (кнопка под продуктами) или сделайте шаблон из записи журнала.</p></div>");
     return;
   }
   for (const t of templates) {
@@ -2004,16 +2190,16 @@ function renderTemplates() {
     top.appendChild(left);
     const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(t.items);
     const act = document.createElement("div"); act.className = "entry-actions";
-    const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = "В тарелку"; b1.addEventListener("click", () => loadToPlate(t.items));
-    const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "✎ Название";
+    const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = T("В тарелку"); b1.addEventListener("click", () => loadToPlate(t.items));
+    const b2 = document.createElement("button"); b2.type = "button"; b2.innerHTML = T("<span class=\"i-pen\" aria-hidden=\"true\"></span> Название");
     b2.addEventListener("click", async () => {
-      const name = await ask({ title: "Название шаблона", input: t.name, buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+      const name = await ask({ title: T("Название шаблона"), input: t.name, buttons: [{ label: T("Отмена"), value: null }, { label: T("Сохранить"), value: "input", cls: "primary" }] });
       if (!name) return;
       t.name = name.slice(0, 60); persist(); renderTemplates();
     });
-    const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = "Удалить";
+    const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = T("Удалить");
     b3.addEventListener("click", async () => {
-      const ok = await ask({ title: `Удалить шаблон «${t.name}»?`, text: "Записи журнала останутся.", buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+      const ok = await ask({ title: T("Удалить шаблон «{0}»?", t.name), text: T("Записи журнала останутся."), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
       if (!ok) return;
       templates = templates.filter(x => x !== t); persist(); renderJournalView();
     });
@@ -2021,18 +2207,18 @@ function renderTemplates() {
     card.append(top, items, act); box.appendChild(card);
   }
   const p = document.createElement("p"); p.className = "note";
-  p.textContent = "В шаблоне сохранены продукты, веса и углеводы на 100 г такими, какими они были в тарелке. Шаблоны есть и на стартовом экране пустой тарелки.";
+  p.textContent = T("В шаблоне сохранены продукты, веса и углеводы на 100 г такими, какими они были в тарелке. Шаблоны есть и на стартовом экране пустой тарелки.");
   box.appendChild(p);
 }
 function defaultTplName(items) {
-  const names = items.slice(0, 3).map(it => it.n.replace(/ — .*$/, "").replace(/\s*\(.*?\)/g, "").replace(/,.*$/, ""));
-  return names.join(", ") + (items.length > 3 ? ` и ещё ${items.length - 3}` : "");
+  const names = items.slice(0, 3).map(it => tn(it.n).replace(/ — .*$/, "").replace(/\s*\(.*?\)/g, "").replace(/,.*$/, ""));
+  return names.join(", ") + (items.length > 3 ? T(" и ещё {0}", items.length - 3) : "");
 }
 async function makeTemplate(items) {
   if (!items.length) return null;
   const suggested = defaultTplName(items);
-  const name = await ask({ title: "Новый шаблон", text: "Шаблон — тарелка с весами, которую можно положить одним нажатием. Дайте ей понятное название.", input: suggested,
-    buttons: [{ label: "Отмена", value: null }, { label: "Сохранить", value: "input", cls: "primary" }] });
+  const name = await ask({ title: T("Новый шаблон"), text: T("Шаблон — тарелка с весами, которую можно положить одним нажатием. Дайте ей понятное название."), input: suggested,
+    buttons: [{ label: T("Отмена"), value: null }, { label: T("Сохранить"), value: "input", cls: "primary" }] });
   if (name == null) return null;
   const t = { id: "t" + Date.now().toString(36), name: (name || suggested).slice(0, 60), items: JSON.parse(JSON.stringify(items)), at: Date.now() };
   templates = [t, ...templates];
@@ -2042,14 +2228,14 @@ async function makeTemplate(items) {
 }
 $("tpl-from-plate").addEventListener("click", async () => {
   const t = await makeTemplate(plateSnap());
-  if (t) { $("tpl-msg").textContent = `Шаблон «${t.name}» сохранён. Он в меню → «Журнал и шаблоны» и на стартовом экране.`; setTimeout(() => { $("tpl-msg").textContent = ""; }, 6000); }
+  if (t) { $("tpl-msg").textContent = T("Шаблон «{0}» сохранён. Он в меню → «Журнал и шаблоны» и на стартовом экране.", t.name); setTimeout(() => { $("tpl-msg").textContent = ""; }, 6000); }
 });
 // Положить продукты из записи или шаблона в тарелку.
 async function loadToPlate(items) {
   let mode = "replace";
   if (plate.length) {
-    mode = await ask({ title: "В тарелке уже есть продукты", text: `Сейчас там ${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")}. Что сделать?`,
-      buttons: [{ label: "Заменить ими", value: "replace", cls: "primary" }, { label: "Добавить к ним", value: "add" }, { label: "Отмена", value: null }] });
+    mode = await ask({ title: T("В тарелке уже есть продукты"), text: T("Сейчас там {0} {1}. Что сделать?", plate.length, plural(plate.length, T("продукт"), T("продукта"), T("продуктов"))),
+      buttons: [{ label: T("Заменить ими"), value: "replace", cls: "primary" }, { label: T("Добавить к ним"), value: "add" }, { label: T("Отмена"), value: null }] });
     if (!mode) return;
   }
   const add = items.filter(it => it && it.n).map(it => ({ ...JSON.parse(JSON.stringify(it)), id: uid++, por: Array.isArray(it.por) ? it.por : [], potOpen: false }));
@@ -2062,18 +2248,18 @@ async function loadToPlate(items) {
 
 // ---- Сброс базы продуктов ----
 $("db-reset").addEventListener("click", async () => {
-  const mode = await ask({ title: "Сбросить базу продуктов?", text: "Табличные значения не меняются никогда. Выберите, что вернуть к исходному виду. Журнал, шаблоны и коэффициенты останутся.",
-    buttons: [{ label: "Разделы и порядок каталога", value: "cats", cls: "primary" }, { label: "Всё: ещё мои продукты и избранное", value: "all", cls: "danger-fill" }, { label: "Отмена", value: null }] });
+  const mode = await ask({ title: T("Сбросить базу продуктов?"), text: T("Табличные значения не меняются никогда. Выберите, что вернуть к исходному виду. Журнал, шаблоны и коэффициенты останутся."),
+    buttons: [{ label: T("Разделы и порядок каталога"), value: "cats", cls: "primary" }, { label: T("Всё: ещё мои продукты и избранное"), value: "all", cls: "danger-fill" }, { label: T("Отмена"), value: null }] });
   if (!mode) return;
   if (mode === "all") {
-    const sure = await ask({ title: "Удалить мои продукты и избранное?", text: `Удалится ${custom.length} ${plural(custom.length, "свой продукт", "своих продукта", "своих продуктов")} и избранное. Это нельзя отменить. Если сомневаетесь, сначала сохраните резервную копию.`,
-      buttons: [{ label: "Отмена", value: false }, { label: "Удалить", value: true, cls: "danger-fill" }] });
+    const sure = await ask({ title: T("Удалить мои продукты и избранное?"), text: T("Удалится {0} {1} и избранное. Это нельзя отменить. Если сомневаетесь, сначала сохраните резервную копию.", custom.length, plural(custom.length, T("свой продукт"), T("своих продукта"), T("своих продуктов"))),
+      buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
     if (!sure) return;
     custom = []; favs = []; recent = []; LS.set("xe.recent", recent);
   }
   ownCats = []; catOrder = []; catMove = {}; overrides = {};
   const ok = persist();
-  $("db-msg").textContent = (mode === "all" ? "База продуктов сброшена полностью: только табличные продукты в исходных разделах." : "Разделы и порядок каталога сброшены. Мои продукты и избранное на месте.") + (ok ? "" : " Внимание: сохранить не удалось.");
+  $("db-msg").textContent = (mode === "all" ? T("База продуктов сброшена полностью: только табличные продукты в исходных разделах.") : T("Разделы и порядок каталога сброшены. Мои продукты и избранное на месте.")) + (ok ? "" : T(" Внимание: сохранить не удалось."));
 });
 
 // ---- Произвольный продукт (без базы) ----
@@ -2082,10 +2268,10 @@ $("free-toggle").addEventListener("click", () => { const open = $("free-form").h
 $("f-add").addEventListener("click", () => {
   const g = parseNum($("f-g").value), k = parseNum($("f-k").value);
   const giRaw = $("f-gi").value.trim(), gi = parseNum(giRaw);
-  if (!(g > 0)) { $("f-msg").textContent = "Впишите вес в граммах."; return; }
-  if (k == null || k < 0 || k > 100) { $("f-msg").textContent = "Углеводы на 100 г: число от 0 до 100."; return; }
-  if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("f-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
-  const n = $("f-name").value.trim() || `Продукт без базы ${++freeCount}`;
+  if (!(g > 0)) { $("f-msg").textContent = T("Впишите вес в граммах."); return; }
+  if (k == null || k < 0 || k > 100) { $("f-msg").textContent = T("Углеводы на 100 г: число от 0 до 100."); return; }
+  if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("f-msg").textContent = T("ГИ: число от 0 до 110 или оставьте пустым."); return; }
+  const n = $("f-name").value.trim() || T("Продукт без базы {0}", ++freeCount);
   for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
   setFree(false);
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });

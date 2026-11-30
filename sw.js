@@ -1,8 +1,8 @@
-// Офлайн-режим калькулятора ХЕ, сборка 11.
+// Офлайн-режим «Считалки углеводов», сборка 17.
 // Страница: сначала сеть (новая сборка приходит сразу), без сети — сохранённая копия.
 // Остальные файлы и шрифты: сначала сохранённая копия.
-const CACHE = "xe-build-11";
-const FILES = ["./", "./index.html", "./data.js?v=11", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "xe-build-17";
+const FILES = ["./", "./index.html", "./data.js?v=17", "./i18n.js?v=17", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
