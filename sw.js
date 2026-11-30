@@ -1,8 +1,8 @@
-// Офлайн-режим калькулятора ХЕ, сборка 2.
-// Страница: сначала сеть (чтобы новая сборка приходила сразу), без сети — сохранённая копия.
+// Офлайн-режим калькулятора ХЕ, сборка 3.
+// Страница: сначала сеть (новая сборка приходит сразу), без сети — сохранённая копия.
 // Остальные файлы и шрифты: сначала сохранённая копия.
-const CACHE = "xe-build-2";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "xe-build-3";
+const FILES = ["./", "./index.html", "./data.js?v=3", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

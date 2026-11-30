@@ -10,14 +10,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ХЕ">
 <meta name="description" content="Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам">
+<title>Калькулятор ХЕ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Калькулятор ХЕ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow app column — products, plate, sugar rise, dose, settings, own products. */
+/* Layout: one narrow column. Main view = the plate; a floating bar at the bottom carries add / total / dose.
+   Adding food and the dose calculation open as full-screen sheets; settings are a separate view (#settings). */
 :root {
   --bg: #f3f5f8;
   --surface: #ffffff;
@@ -26,748 +27,598 @@
   --line: #dde3ea;
   --accent: #1d5fa8;
   --accent-soft: #e4eefa;
+  --on-accent: #ffffff;
   --warn: #9a5b00;
   --warn-soft: #fff3dc;
   --danger: #b3261e;
   --danger-soft: #fde8e6;
   --ok: #1f7a4d;
   --ok-soft: #e2f4ea;
+  --shadow: 0 -6px 24px rgba(22, 32, 44, .10);
   --font-display: "Onest", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r: 12px;
+  --r: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #0f141a; --surface: #18202a; --fg: #e8edf3; --muted: #9aa8b8; --line: #2a3542;
-    --accent: #7fb2ef; --accent-soft: #1c2d42; --warn: #f0b75a; --warn-soft: #33270f;
-    --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f; color-scheme: dark;
+    --accent: #7fb2ef; --accent-soft: #1c2d42; --on-accent: #0f141a; --warn: #f0b75a; --warn-soft: #33270f;
+    --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
+    --shadow: 0 -6px 24px rgba(0, 0, 0, .45);
+    color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #0f141a; --surface: #18202a; --fg: #e8edf3; --muted: #9aa8b8; --line: #2a3542;
-  --accent: #7fb2ef; --accent-soft: #1c2d42; --warn: #f0b75a; --warn-soft: #33270f;
-  --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f; color-scheme: dark;
-}
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-body { margin: 0; }
-.build { margin-top: 10px; opacity: .8; }
 [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px;
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-top: env(safe-area-inset-top, 0px);
 }
-.app { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
-h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.view { display: grid; gap: 14px; padding-block: 12px 32px; }
+.view.has-bar { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
 h2 { font-size: 1.1rem; font-weight: 600; }
-.sub { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.topbar .sub { color: var(--muted); font-size: .85rem; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
 .panel > * { min-width: 0; }
-.steps li span.wrap:last-child { white-space: normal; text-align: right; min-width: 0; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
 .num { font-variant-numeric: tabular-nums; }
+.note { font-size: .82rem; color: var(--muted); }
 label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 input[type=text], input[type=search], select, textarea {
   font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
   border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0;
 }
 textarea { font-size: 13px; font-family: ui-monospace, Menlo, monospace; min-height: 90px; resize: vertical; }
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 8px 12px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.danger { border-color: var(--danger); color: var(--danger); }
 button.link { border: 0; background: none; color: var(--accent); padding: 4px 0; }
+button.icon { border: 0; background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; padding: 6px 8px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 400px) { .grid2 { grid-template-columns: 1fr; } }
+.check { display: flex; gap: 10px; align-items: flex-start; color: var(--fg); font-size: .92rem; }
+.check input { width: 20px; height: 20px; margin-top: 1px; flex: none; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; flex: 1; padding: 9px 6px; font-size: .92rem; background: var(--surface); }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.alert { border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+.alert.warn { background: var(--warn-soft); color: var(--warn); }
+.alert.danger { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+.alert.info { background: var(--accent-soft); color: var(--accent); }
+.saved { color: var(--ok); font-size: .85rem; }
 
-/* Category chips */
+/* Search & results */
+.search { font-size: 17px !important; padding: 12px 14px !important; background: var(--surface) !important; }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.chip { flex: none; font-size: .85rem; padding: 6px 12px; border-radius: 999px; background: var(--bg); }
-.chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
-
-/* Search results */
-.results { max-height: 360px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
-.cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 12px 4px; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.chip { flex: none; font-size: .85rem; padding: 6px 12px; border-radius: 999px; background: var(--surface); }
+.chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.results { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 12px 4px; background: var(--surface); }
 .food-row { display: flex; border-top: 1px solid var(--line); }
-.food { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; text-align: left; padding: 10px 12px; background: var(--surface); }
-.food:hover { background: var(--accent-soft); }
+.cat + .food-row, .results > .food-row:first-child { border-top: 0; }
+.food { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; text-align: left; padding: 11px 12px; background: var(--surface); }
+.food:hover, .food:active { background: var(--accent-soft); }
 .food .k { color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .edit { border: 0; border-radius: 0; background: var(--surface); color: var(--muted); padding: 0 12px; }
 .tag { font-size: .7rem; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
 .tag.dry { color: var(--warn); background: var(--warn-soft); }
 .empty { color: var(--muted); padding: 12px; font-size: .9rem; }
 
+/* Empty plate */
+.hero-empty { text-align: left; }
+.plate-mark { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 1.4rem; }
+
 /* Plate */
 .item { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
-.item:first-child { border-top: 0; }
-.item .name { min-width: 0; }
-.item .meta { font-size: .82rem; color: var(--muted); }
+.item:first-child { border-top: 0; padding-top: 0; }
+.item .name { min-width: 0; font-weight: 500; }
+.item .meta { font-size: .82rem; color: var(--muted); font-weight: 400; }
 .item .fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .item .fields label { font-size: .78rem; }
-.item input { text-align: right; padding: 8px 10px; }
-.item input.changed { border-color: var(--warn); background: var(--warn-soft); }
-.item.just-added { animation: added 1.6s ease-out; }
-@keyframes added { from { background: var(--accent-soft); } to { background: transparent; } }
-@media (prefers-reduced-motion: reduce) { .item.just-added { animation: none; } }
-.editable { position: relative; display: block; }
-.editable::before { content: "✎"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: .95rem; pointer-events: none; }
-.item .editable input { padding-left: 30px; background: var(--surface); border-color: var(--accent); border-style: dashed; }
-.item .editable input:focus { border-style: solid; }
-.item .editable input.changed { border-color: var(--warn); border-style: solid; background: var(--warn-soft); }
-.hint { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-.hint button { flex: none; font-size: .85rem; padding: 4px 10px; }
 .item .x { border: 0; background: none; color: var(--muted); font-size: 1.3rem; padding: 4px 8px; line-height: 1; }
 .item .extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.item.just-added { animation: added 1.6s ease-out; }
+@keyframes added { from { background: var(--accent-soft); } to { background: transparent; } }
+.editable { position: relative; display: block; }
+.editable::before { content: "✎"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: .95rem; pointer-events: none; }
+.item .editable input { text-align: right; padding: 8px 10px 8px 30px; background: var(--surface); border-color: var(--accent); border-style: dashed; }
+.item .editable input:focus { border-style: solid; }
+.item .editable input.changed { border-color: var(--warn); border-style: solid; background: var(--warn-soft); }
 .por { font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: var(--bg); }
 .reset { font-size: .8rem; padding: 0; }
 .pot { grid-column: 1 / -1; background: var(--bg); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
 .pot .fields { grid-column: auto; }
 .pot input { background: var(--surface); }
-.pot p { margin: 0; font-size: .85rem; }
-.totals { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 2px solid var(--fg); font-weight: 600; }
+.pot p { font-size: .85rem; }
+.hint { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.hint button { flex: none; font-size: .85rem; padding: 4px 10px; }
+.gi-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; border-radius: var(--r); padding: 12px 14px; }
+.gi-sum .note { margin-top: 2px; }
+
+/* Floating bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); box-shadow: var(--shadow);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.bar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.bar-add { padding: 12px 14px; font-weight: 600; border-color: var(--accent); color: var(--accent); }
+.bar-total { text-align: center; min-width: 0; }
+.bar-total b { font-family: var(--font-display); font-size: 1.25rem; display: block; line-height: 1.1; }
+.bar-total span { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.bar-dose { display: grid; justify-items: center; padding: 8px 14px; min-width: 96px; }
+.bar-dose b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; }
+.bar-dose span { font-size: .75rem; opacity: .9; }
+
+/* Sheets (full-screen dialogs) */
+dialog.sheet { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); }
+dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
+@media (min-width: 640px) { dialog.sheet { width: min(560px, 100% - 32px); height: min(900px, 100% - 32px); margin: auto; border-radius: 18px; border: 1px solid var(--line); } }
+.sheet-in { display: flex; flex-direction: column; height: 100%; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--bg); }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-auto-rows: max-content; gap: 14px; align-content: start;
+  padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 
 /* Dose */
-.dose { border-color: var(--accent); }
 .big { display: flex; align-items: baseline; gap: 8px; }
 .big b { font-family: var(--font-display); font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .big span { color: var(--muted); }
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .9rem; }
 .steps li { display: flex; justify-content: space-between; gap: 12px; }
 .steps li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.alert { border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
-.alert.warn { background: var(--warn-soft); color: var(--warn); }
-.alert.danger { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
-.alert.info { background: var(--accent-soft); color: var(--accent); }
-.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; flex: 1; padding: 8px 6px; font-size: .9rem; }
-.seg button[aria-pressed=true] { background: var(--accent); color: var(--surface); font-weight: 600; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-@media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
-.check { display: flex; gap: 10px; align-items: flex-start; color: var(--fg); font-size: .92rem; }
-.check input { width: 20px; height: 20px; margin-top: 1px; flex: none; }
-details summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; list-style: none; display: flex; justify-content: space-between; }
-details summary::-webkit-details-marker { display: none; }
-details summary::after { content: "▾"; color: var(--muted); }
-details[open] summary::after { content: "▴"; }
-details > div { display: grid; gap: 12px; margin-top: 12px; }
-.note { font-size: .82rem; color: var(--muted); margin: 0; }
-.fine { font-size: .82rem; color: var(--muted); line-height: 1.5; }
-.fine p { margin: 0 0 6px; }
-.saved { color: var(--ok); font-size: .85rem; }
-/* Settings bar + modal */
-.settings-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.settings-bar.empty { border-color: var(--accent); background: var(--accent-soft); }
-.s-head { display: grid; gap: 2px; min-width: 0; }
-.s-title { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
-.s-sub { font-size: .85rem; color: var(--muted); }
-.settings-bar button { flex: none; }
-#settings-dlg { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--fg); }
-#settings-dlg::backdrop { background: rgba(10, 15, 25, .5); }
-.dlg { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
-.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 16px 4px; }
-.dlg-body { display: grid; gap: 12px; padding: 8px 16px 16px; overflow-y: auto; }
-.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
-.sync { padding: 8px 10px; border-radius: 10px; background: var(--bg); }
-.filebtn { display: inline-block; font-size: 1rem; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); cursor: pointer; }
-.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.x-btn { border: 0; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; padding: 4px 8px; }
+.steps li span.wrap:last-child { white-space: normal; text-align: right; min-width: 0; }
 
 /* GI */
-.gi-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.gi-pill { font-weight: 600; font-size: .9rem; border-radius: 999px; padding: 3px 12px; }
+.gi-pill { font-weight: 600; font-size: .9rem; border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
 .gi-pill.lo { background: var(--ok-soft); color: var(--ok); }
 .gi-pill.mid { background: var(--warn-soft); color: var(--warn); }
 .gi-pill.hi { background: var(--danger-soft); color: var(--danger); }
-.gi-scale { position: relative; height: 10px; border-radius: 999px;
-  background: linear-gradient(to right, var(--ok-soft) 0 55%, var(--warn-soft) 55% 70%, var(--danger-soft) 70% 100%);
-  border: 1px solid var(--line); }
+.gi-scale { position: relative; height: 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(to right, var(--ok-soft) 0 55%, var(--warn-soft) 55% 70%, var(--danger-soft) 70% 100%); }
 .gi-scale.gl { background: linear-gradient(to right, var(--ok-soft) 0 25%, var(--warn-soft) 25% 50%, var(--danger-soft) 50% 100%); }
 .gi-scale i { position: absolute; top: -5px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--fg); }
 .gi-ticks { position: relative; height: 14px; font-size: .72rem; color: var(--muted); margin-top: -4px; }
 .gi-ticks span { position: absolute; transform: translateX(-50%); }
 .gi-ticks span:first-child { left: 0; transform: none; }
 .gi-ticks span:last-child { right: 0; transform: none; }
-.gi-desc { margin: 0; font-size: .92rem; }
 .gi-row { font-size: .88rem; margin-top: 4px; }
+
+/* Settings */
+.set-list { display: grid; }
+.set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.set-item:first-child { border-top: 0; }
+.filebtn { display: inline-block; font-size: 1rem; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); cursor: pointer; }
+.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fine { font-size: .82rem; color: var(--muted); line-height: 1.5; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .item.just-added { animation: none; } }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>Калькулятор ХЕ</h1>
-    <p class="sub">Соберите тарелку, введите сахар и получите расчёт дозы короткого инсулина по вашим коэффициентам.</p>
-  </header>
 
-  <section class="panel settings-bar" id="settings-card">
-    <div class="s-head">
-      <span class="s-title" id="s-title">Мои коэффициенты</span>
-      <span class="s-sub" id="s-sub"></span>
-      <span class="saved" id="saved" hidden>Сохранено</span>
+<!-- ======================= Главная: тарелка ======================= -->
+<main class="wrap view" id="view-plate">
+  <div class="topbar">
+    <div>
+      <h1>Тарелка</h1>
+      <p class="sub" id="units-sub"></p>
     </div>
-    <button class="primary" id="open-settings" type="button" data-open-settings>Настроить</button>
-  </section>
+    <button type="button" id="open-settings" style="white-space:nowrap;flex:none">⚙︎ Настройки</button>
+  </div>
 
-  <dialog id="settings-dlg" aria-labelledby="dlg-title">
-    <div class="dlg">
-      <div class="dlg-head">
-        <h2 id="dlg-title">Мои коэффициенты</h2>
-        <button class="x-btn" type="button" id="dlg-close" aria-label="Закрыть">×</button>
-      </div>
-      <div class="dlg-body">
-        <p class="note">Возьмите эти числа у вашего эндокринолога. Без них калькулятор дозу не считает.</p>
-        <p class="note sync">Хранятся только в этом телефоне, никуда не отправляются. Если удалить приложение с экрана «Домой», они удалятся вместе с ним: делайте резервную копию.</p>
-        <p class="note" id="diag"></p>
-        <label>Сколько граммов углеводов в 1 ХЕ
-          <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option></select>
-        </label>
-        <div>
-          <label style="margin-bottom:6px">Единиц инсулина на 1 ХЕ</label>
-          <div class="grid3">
-            <label>Утро<input id="s-morning" type="text" inputmode="decimal" placeholder="—"></label>
-            <label>День<input id="s-day" type="text" inputmode="decimal" placeholder="—"></label>
-            <label>Вечер<input id="s-evening" type="text" inputmode="decimal" placeholder="—"></label>
-          </div>
-          <p class="note" style="margin-top:6px">Если коэффициент один на весь день, впишите его во все три поля.</p>
-        </div>
-        <div class="grid2">
-          <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
-          <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
-        </div>
-        <div class="grid2">
-          <label>Шаг шприц-ручки
-            <select id="s-step"><option value="1">1 ед.</option><option value="0.5">0,5 ед.</option><option value="0.1">0,1 ед. (помпа)</option></select>
-          </label>
-          <label>Округление дозы
-            <select id="s-round"><option value="nearest">До ближайшего</option><option value="down">Всегда вниз</option></select>
-          </label>
-        </div>
-        <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
-      </div>
-      <div class="dlg-foot">
-        <button type="button" id="dlg-cancel">Отмена</button>
-        <button class="primary" id="save" type="button">Сохранить</button>
+  <div class="alert info row between" id="setup-banner" hidden>
+    <span>Чтобы считать дозу, впишите коэффициенты от врача.</span>
+    <button class="primary" type="button" data-go-settings>Настроить</button>
+  </div>
+
+  <!-- Пустая тарелка -->
+  <section class="panel hero-empty" id="empty-plate" aria-labelledby="h-empty">
+    <div class="row" style="gap:14px;flex-wrap:nowrap">
+      <div class="plate-mark" aria-hidden="true" style="flex:none">○</div>
+      <div>
+        <h2 id="h-empty">Тарелка пуста</h2>
+        <p class="note">Найдите первый продукт и положите его в тарелку.</p>
       </div>
     </div>
-  </dialog>
-
-  <section class="panel" aria-labelledby="h-search">
-    <h2 id="h-search">Продукты</h2>
-    <input id="q" type="search" placeholder="Найти: гречка, банан, хлеб…" autocomplete="off">
-    <div class="chips" id="chips" role="group" aria-label="Категории"></div>
-    <div class="results" id="results" role="list"></div>
-    <p class="note">Нажмите на продукт, чтобы положить его в тарелку. Справа: углеводы на 100 г и гликемический индекс (ГИ). Крупы, макароны и бобовые есть в двух видах: <b>сухие</b> (взвешиваете до варки, это точнее всего) и <b>варёные</b>. У овощей в названии указано, сырые они или варёные. Если на вашей упаковке другая цифра, нажмите ✎ рядом с продуктом и впишите её.</p>
+    <input class="search" id="q0" type="search" placeholder="Найти: гречка, банан, хлеб…" autocomplete="off" aria-label="Поиск продукта">
+    <div class="results" id="results0" hidden></div>
+    <div id="recent0"></div>
+    <div class="row" style="gap:6px 18px">
+      <button class="link" type="button" data-open-add>Все продукты по разделам</button>
+      <button class="link" type="button" data-open-free>Продукт без базы</button>
+    </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-plate">
-    <div class="row" style="justify-content:space-between">
-      <h2 id="h-plate">Тарелка</h2>
-      <button class="link" id="clear" type="button">Очистить</button>
+  <!-- Тарелка с продуктами -->
+  <section class="panel" id="plate-card" aria-labelledby="h-plate" hidden>
+    <div class="row between">
+      <h2 id="h-plate">На тарелке</h2>
+      <button class="link" id="clear" type="button">Очистить тарелку</button>
     </div>
     <div id="plate"></div>
-    <div class="totals num"><span>Итого</span><span id="tot">0 г углеводов · 0 ХЕ</span></div>
-    <div><button class="link" id="free-toggle" type="button" aria-expanded="false">+ Добавить продукт без базы</button></div>
-    <div class="pot" id="free-form" hidden>
-      <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в эту тарелку, в базу не сохранится.</p>
-      <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
-      <div class="grid2">
-        <label>Вес, г<input id="f-g" type="text" inputmode="decimal" placeholder="например, 40"></label>
-        <label>Углеводов на 100 г<input id="f-k" type="text" inputmode="decimal" placeholder="например, 55"></label>
-      </div>
-      <label>ГИ, если знаете<input id="f-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
-      <div class="row"><button class="primary" id="f-add" type="button">Положить в тарелку</button><button id="f-cancel" type="button">Отмена</button></div>
-      <p class="note" id="f-msg" aria-live="polite"></p>
-    </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-gi" aria-live="polite">
-    <h2 id="h-gi">Как быстро поднимет сахар</h2>
-    <div id="gi" style="display:grid;gap:10px"></div>
-  </section>
+  <button class="panel gi-sum" id="gi-sum" type="button" hidden></button>
+</main>
 
-  <section class="panel" aria-labelledby="h-bg">
-    <h2 id="h-bg">Сахар сейчас</h2>
-    <div class="grid2">
-      <label>Глюкоза, ммоль/л
-        <input id="bg" type="text" inputmode="decimal" placeholder="например, 7,2">
-      </label>
-      <label>Время суток
-        <div class="seg" id="period" role="group" aria-label="Время суток">
-          <button type="button" data-p="morning">Утро</button>
-          <button type="button" data-p="day">День</button>
-          <button type="button" data-p="evening">Вечер</button>
-        </div>
-      </label>
+<!-- ======================= Плавающее меню ======================= -->
+<nav class="bar" id="bar" aria-label="Итог" hidden>
+  <div class="bar-in">
+    <button class="bar-add" type="button" data-open-add>+ Продукт</button>
+    <div class="bar-total num" id="bar-total" aria-live="polite"></div>
+    <button class="primary bar-dose num" type="button" id="bar-dose"></button>
+  </div>
+</nav>
+
+<!-- ======================= Настройки ======================= -->
+<main class="wrap view" id="view-settings" hidden>
+  <div class="topbar">
+    <button class="link" type="button" id="back" style="font-size:1.05rem">‹ Тарелка</button>
+    <h1 style="font-size:1.3rem">Настройки</h1>
+    <span style="width:70px"></span>
+  </div>
+
+  <section class="panel" aria-labelledby="h-units">
+    <h2 id="h-units">Что считать</h2>
+    <div class="seg" id="s-unit" role="group" aria-label="Единицы">
+      <button type="button" data-u="xe">Хлебные единицы</button>
+      <button type="button" data-u="g">Граммы углеводов</button>
     </div>
-    <label class="check"><input id="recent" type="checkbox">
-      <span>Я колол(а) короткий инсулин меньше 3–4 часов назад. Подколку на высокий сахар не добавлять: прошлая доза ещё действует.</span>
+    <label id="s-xe-wrap">Сколько граммов углеводов в 1 ХЕ
+      <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option></select>
     </label>
+    <p class="note" id="unit-note"></p>
   </section>
 
-  <section class="panel dose" aria-labelledby="h-dose" aria-live="polite">
-    <h2 id="h-dose">Расчёт дозы</h2>
-    <div id="dose" style="display:grid;gap:10px"></div>
+  <section class="panel" aria-labelledby="h-coef">
+    <h2 id="h-coef">Мои коэффициенты</h2>
+    <p class="note">Возьмите эти числа у вашего эндокринолога. Без них приложение дозу не считает.</p>
+    <div id="coef-xe">
+      <label style="margin-bottom:6px">Единиц инсулина на 1 ХЕ</label>
+      <div class="grid3">
+        <label>Утро<input id="s-morning" type="text" inputmode="decimal" placeholder="—"></label>
+        <label>День<input id="s-day" type="text" inputmode="decimal" placeholder="—"></label>
+        <label>Вечер<input id="s-evening" type="text" inputmode="decimal" placeholder="—"></label>
+      </div>
+    </div>
+    <div id="coef-g" hidden>
+      <label style="margin-bottom:6px">Сколько граммов углеводов покрывает 1 ед. инсулина</label>
+      <div class="grid3">
+        <label>Утро<input id="s-gMorning" type="text" inputmode="decimal" placeholder="—"></label>
+        <label>День<input id="s-gDay" type="text" inputmode="decimal" placeholder="—"></label>
+        <label>Вечер<input id="s-gEvening" type="text" inputmode="decimal" placeholder="—"></label>
+      </div>
+    </div>
+    <p class="note">Если коэффициент один на весь день, впишите его во все три поля.</p>
+    <div class="grid2">
+      <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
+      <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
+    </div>
+    <div class="grid2">
+      <label>Шаг шприц-ручки
+        <select id="s-step"><option value="1">1 ед.</option><option value="0.5">0,5 ед.</option><option value="0.1">0,1 ед. (помпа)</option></select>
+      </label>
+      <label>Округление дозы
+        <select id="s-round"><option value="nearest">До ближайшего</option><option value="down">Всегда вниз</option></select>
+      </label>
+    </div>
+    <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
+    <div class="row"><button class="primary" id="save" type="button">Сохранить</button><span class="saved" id="saved" hidden></span></div>
+    <p class="note" id="diag"></p>
   </section>
 
-  <section class="panel">
-    <details id="custom">
-      <summary id="c-title">Добавить свой продукт</summary>
-      <div>
-        <p class="note" id="c-intro">Всё нужное есть на упаковке, в строке «углеводы» на 100 г. Ваши продукты сохраняются на этом устройстве и появляются в списке с пометкой «свой».</p>
-        <label>Название<input id="c-name" type="text" placeholder="Например, хлеб «Дарницкий»"></label>
-        <div class="grid2">
-          <label>Углеводов на 100 г<input id="c-k" type="text" inputmode="decimal" placeholder="например, 12,5"></label>
-          <label>ГИ, если знаете<input id="c-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
-        </div>
-        <label id="c-cat-wrap">Раздел<select id="c-cat"></select></label>
-        <div class="grid2" id="c-por-wrap">
-          <label>Порция, название<input id="c-pl" type="text" placeholder="например, ломтик"></label>
-          <label>Порция, граммов<input id="c-pg" type="text" inputmode="decimal" placeholder="например, 30"></label>
+  <section class="panel" aria-labelledby="h-own">
+    <div class="row between"><h2 id="h-own">Мои продукты</h2><button class="link" type="button" id="own-new">+ Новый продукт</button></div>
+    <div class="set-list" id="own-list"></div>
+    <div id="ov-wrap" hidden>
+      <h3 style="margin-top:4px">Свои значения для продуктов из базы</h3>
+      <div class="set-list" id="ov-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="custom-panel" aria-labelledby="c-title" hidden>
+    <div class="row between"><h2 id="c-title">Новый продукт</h2><button class="icon" type="button" id="c-close" aria-label="Закрыть">×</button></div>
+    <p class="note" id="c-intro">Всё нужное есть на упаковке, в строке «углеводы» на 100 г. Ваши продукты хранятся в этом телефоне и появляются в поиске с пометкой «свой».</p>
+    <label>Название<input id="c-name" type="text" placeholder="Например, хлеб «Дарницкий»"></label>
+    <div class="grid2">
+      <label>Углеводов на 100 г<input id="c-k" type="text" inputmode="decimal" placeholder="например, 12,5"></label>
+      <label>ГИ, если знаете<input id="c-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
+    </div>
+    <label id="c-cat-wrap">Раздел<select id="c-cat"></select></label>
+    <div class="grid2" id="c-por-wrap">
+      <label>Порция, название<input id="c-pl" type="text" placeholder="например, ломтик"></label>
+      <label>Порция, граммов<input id="c-pg" type="text" inputmode="decimal" placeholder="например, 30"></label>
+    </div>
+    <div class="row">
+      <button class="primary" id="c-add" type="button">Сохранить продукт</button>
+      <button class="danger" id="c-del" type="button" hidden>Удалить</button>
+    </div>
+    <p class="note" id="c-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-backup">
+    <h2 id="h-backup">Резервная копия</h2>
+    <p class="note">Коэффициенты, свои продукты и свои значения хранятся только в этом телефоне. Если удалить приложение с экрана «Домой» или очистить данные Safari, они пропадут. Сохраните копию файлом (например, в «Файлы» или iCloud Drive) или текстом в «Заметки».</p>
+    <div class="row"><button id="b-save" type="button">Сохранить копию файлом</button><button id="b-copy" type="button">Скопировать текстом</button></div>
+    <div class="row"><label class="filebtn">Открыть файл копии<input id="b-file" type="file" accept=".json,application/json,text/plain"></label></div>
+    <textarea id="b-text" aria-label="Текст резервной копии" placeholder="Здесь появится текст копии. Сюда же вставьте сохранённый текст для восстановления."></textarea>
+    <div class="row"><button id="b-restore" type="button">Восстановить из текста</button></div>
+    <p class="note" id="b-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="panel fine" aria-label="О приложении">
+    <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
+    <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
+    <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
+    <p>Сборка 3 · 30.11.2026 · работает без интернета после первого открытия</p>
+  </section>
+</main>
+
+<!-- ======================= Окно «Добавить продукт» ======================= -->
+<dialog class="sheet" id="add-dlg" aria-labelledby="add-title">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="add-title">Добавить продукт</h2>
+      <button class="icon" type="button" data-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="sheet-body">
+      <input class="search" id="q" type="search" placeholder="Найти: гречка, банан, хлеб…" autocomplete="off" aria-label="Поиск продукта">
+      <div class="chips" id="chips" role="group" aria-label="Разделы"></div>
+      <div class="results" id="results" role="list"></div>
+      <p class="note">Справа: углеводы на 100 г и ГИ. Крупы, макароны и бобовые есть сухие (взвешиваете до варки — точнее всего) и варёные. ✎ — вписать свою цифру с упаковки.</p>
+      <div class="panel">
+        <div class="row between">
+          <h3>Нет нужного продукта?</h3>
         </div>
         <div class="row">
-          <button class="primary" id="c-add" type="button">Сохранить продукт</button>
-          <button id="c-cancel" type="button" hidden>Отмена</button>
-          <button class="danger" id="c-del" type="button" hidden>Удалить</button>
+          <button type="button" id="free-toggle">Добавить без базы</button>
+          <button type="button" id="own-from-add">Создать свой продукт</button>
         </div>
-        <p class="note" id="c-msg" aria-live="polite"></p>
+        <div id="free-form" class="pot" hidden>
+          <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
+          <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
+          <div class="grid2">
+            <label>Вес, г<input id="f-g" type="text" inputmode="decimal" placeholder="например, 40"></label>
+            <label>Углеводов на 100 г<input id="f-k" type="text" inputmode="decimal" placeholder="например, 55"></label>
+          </div>
+          <label>ГИ, если знаете<input id="f-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
+          <div class="row"><button class="primary" id="f-add" type="button">Положить в тарелку</button></div>
+          <p class="note" id="f-msg" aria-live="polite"></p>
+        </div>
       </div>
-    </details>
-  </section>
+    </div>
+  </div>
+</dialog>
 
-  <section class="panel">
-    <details id="backup">
-      <summary>Резервная копия</summary>
-      <div>
-        <p class="note">Коэффициенты, свои продукты и свои значения хранятся только в этом телефоне. Если удалить приложение с экрана «Домой» или очистить данные Safari, они пропадут. Сохраните копию файлом (например, в «Файлы» или iCloud Drive) или текстом в «Заметки». Чтобы восстановить, откройте файл или вставьте текст и нажмите «Восстановить».</p>
-        <div class="row"><button id="b-save" type="button">Сохранить копию файлом</button><button id="b-copy" type="button">Скопировать текстом</button></div>
-        <div class="row"><label class="filebtn">Открыть файл копии<input id="b-file" type="file" accept=".json,application/json,text/plain"></label></div>
-        <textarea id="b-text" aria-label="Текст резервной копии" placeholder="Здесь появится текст копии. Сюда же вставьте сохранённый текст для восстановления."></textarea>
-        <div class="row"><button id="b-restore" type="button">Восстановить из текста</button></div>
-        <p class="note" id="b-msg" aria-live="polite"></p>
-      </div>
-    </details>
-  </section>
+<!-- ======================= Окно «Расчёт дозы» ======================= -->
+<dialog class="sheet" id="calc-dlg" aria-labelledby="calc-title">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="calc-title">Расчёт дозы</h2>
+      <button class="icon" type="button" data-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="sheet-body">
+      <p class="num" id="calc-total"></p>
+      <section class="panel">
+        <div class="grid2">
+          <label>Сахар сейчас, ммоль/л
+            <input id="bg" type="text" inputmode="decimal" placeholder="например, 7,2">
+          </label>
+          <label>Время суток
+            <div class="seg" id="period" role="group" aria-label="Время суток">
+              <button type="button" data-p="morning">Утро</button>
+              <button type="button" data-p="day">День</button>
+              <button type="button" data-p="evening">Вечер</button>
+            </div>
+          </label>
+        </div>
+        <label class="check"><input id="recent" type="checkbox">
+          <span>Я колол(а) короткий инсулин меньше 3–4 часов назад. Подколку на высокий сахар не добавлять: прошлая доза ещё действует.</span>
+        </label>
+      </section>
+      <section class="panel" aria-live="polite"><div id="dose" style="display:grid;gap:10px"></div></section>
+      <section class="panel" aria-labelledby="h-gi">
+        <h2 id="h-gi">Как быстро поднимет сахар</h2>
+        <div id="gi" style="display:grid;gap:10px"></div>
+      </section>
+    </div>
+  </div>
+</dialog>
 
-  <footer class="fine">
-    <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь. Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ взят из международных таблиц ГИ (Atkinson и соавт., 2008), значения с «≈» — оценка по похожему продукту. Значения углеводов и ГИ в базе усреднённые: у конкретной марки и способа приготовления они могут отличаться, проверяйте упаковку.</p>
-    <p>Доза округляется до ближайшего шага ручки (в настройках можно выбрать «всегда вниз»). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p class="build">Сборка 2 · 30.11.2026 · работает без интернета после первого открытия</p>
-  </footer>
-</div>
-
+<script src="data.js?v=3"></script>
 <script>
-// ================= База продуктов =================
-// Углеводы — усвояемые, на 100 г продукта в том виде, в каком его взвешивают. Усреднённые значения
-// по таблицам состава (Скурихин, USDA) и типичным этикеткам. ГИ — по международным таблицам ГИ.
-// Запись: [название, углеводы/100 г, ГИ (null — углеводов почти нет), порции "название:граммы|…", флаги]
-// ГИ — по международным таблицам ГИ (Сиднейский университет, Atkinson и соавт.). Если табличного значения нет,
-// стоит оценка по похожему продукту, и такой ГИ помечен «≈» (список APPROX ниже).
-const CATS = ["Хлеб и выпечка", "Крупы и макароны", "Бобовые", "Картофель", "Овощи и зелень", "Супы и готовые блюда",
-  "Фрукты", "Ягоды", "Сухофрукты и орехи", "Молочное", "Мясо, рыба, яйца", "Сладкое", "Напитки", "Соусы и прочее"];
-
-const DB = {
-  "Хлеб и выпечка": [
-    ["Хлеб белый, батон", 51, 75, "ломтик:25"],
-    ["Хлеб пшеничный (кирпичик)", 49, 75, "ломтик:30"],
-    ["Хлеб ржаной", 44.5, 58, "ломтик:30"],
-    ["Хлеб бородинский", 41, 50, "ломтик:30"],
-    ["Хлеб цельнозерновой", 41, 74, "ломтик:30"],
-    ["Хлеб с отрубями", 45, 50, "ломтик:30"],
-    ["Хлеб тостовый", 52.5, 73, "ломтик:25"],
-    ["Багет", 51, 95, "кусок 5 см:40"],
-    ["Лаваш тонкий", 47.6, 68, "лист:60"],
-    ["Лепёшка, пита", 49.9, 68, "штука:60"],
-    ["Хлебцы хрустящие", 58, 64, "штука:10"],
-    ["Сушки", 70, 70, "штука:10"],
-    ["Сухари", 72, 70, "штука:10"],
-    ["Крекер", 70, 60, "штука:5"],
-    ["Булочка сдобная", 55.5, 70, "штука:60"],
-    ["Круассан", 43, 67, "штука:60"],
-    ["Пирожок печёный с капустой", 35, 60, "штука:70"],
-    ["Пирожок жареный с мясом", 30, 60, "штука:80"],
-    ["Блины", 26, 67, "блин:50"],
-    ["Оладьи", 32, 65, "штука:40"],
-    ["Сырники", 18.2, 65, "сырник:50"],
-    ["Мука пшеничная", 69, 70, "столовая ложка:25"]
-  ],
-  "Картофель": [
-    ["Картофель варёный", 17, 78, "картофелина:100"],
-    ["Картофель в мундире", 17, 65, "картофелина:100"],
-    ["Картофель запечённый", 21, 85, "картофелина:100"],
-    ["Картофельное пюре", 15, 87, "порция:150"],
-    ["Картофель жареный", 23, 75, "порция:150"],
-    ["Картофель фри", 38, 63, "средняя порция:110"],
-    ["Драники", 22, 70, "штука:60"],
-    ["Чипсы картофельные", 53, 56, "горсть:30"]
-  ],
-  "Овощи и зелень": [
-    // Без пометки «варёный» — значения для сырых (свежих) овощей.
-    ["Огурец свежий", 1.9, 15, "штука:100"],
-    ["Помидор свежий", 3.8, 15, "штука:120"],
-    ["Морковь сырая", 6.9, 35, "штука:80"],
-    ["Морковь варёная", 5, 39, "штука:80"],
-    ["Свёкла варёная", 10.8, 64, "штука:150"],
-    ["Капуста белокочанная свежая", 4.7, 15, "порция:100"],
-    ["Капуста квашеная", 4.4, 15, "порция:100"],
-    ["Капуста цветная сырая", 5.4, 15, "порция:100"],
-    ["Брокколи сырая", 3.8, 15, "порция:100"],
-    ["Брокколи варёная", 4, 15, "порция:100"],
-    ["Кабачок сырой", 4.6, 15, "порция:150"],
-    ["Баклажан сырой", 4.5, 15, "порция:150"],
-    ["Перец болгарский свежий", 5.3, 15, "штука:150"],
-    ["Лук репчатый сырой", 8.2, 15, "луковица:80"],
-    ["Тыква сырая", 4.4, 64, "порция:150"],
-    ["Тыква варёная", 4.4, 64, "порция:150"],
-    ["Кукуруза консервированная", 11.2, 52, "столовая ложка:30|банка:250"],
-    ["Кукуруза варёная в початке (зёрна)", 22.5, 52, "початок:150"],
-    ["Горошек зелёный консервированный", 9.8, 51, "столовая ложка:30"],
-    ["Фасоль стручковая сырая", 3.6, 15, "порция:150"],
-    ["Фасоль стручковая варёная", 4.7, 15, "порция:150"],
-    ["Редис свежий", 3.4, 15, "штука:15"],
-    ["Салат листовой, зелень свежие", 1.3, 15, "пучок:50"],
-    ["Грибы (шампиньоны) сырые", 0.1, 15, "порция:100"]
-  ],
-  "Супы и готовые блюда": [
-    ["Борщ", 6.7, 40, "тарелка:300"],
-    ["Щи", 3, 30, "тарелка:300"],
-    ["Суп куриный с лапшой", 5, 50, "тарелка:300"],
-    ["Суп гороховый", 8.9, 30, "тарелка:300"],
-    ["Солянка мясная", 1.7, 30, "тарелка:300"],
-    ["Рассольник", 5, 50, "тарелка:300"],
-    ["Окрошка на квасе", 6.3, 40, "тарелка:300"],
-    ["Винегрет", 8.8, 50, "порция:150"],
-    ["Салат оливье", 3.9, 50, "порция:150"],
-    ["Салат из свежих овощей", 4, 15, "порция:150"],
-    ["Пельмени", 27, 50, "штука:12|порция:200"],
-    ["Вареники с картошкой", 30, 60, "штука:20"],
-    ["Вареники с творогом", 30, 60, "штука:20"],
-    ["Голубцы", 7, 40, "штука:120"],
-    ["Плов", 20, 60, "порция:250"],
-    ["Пицца", 30, 60, "кусок:100"],
-    ["Шаурма", 22, 55, "штука:350"],
-    ["Гамбургер", 28, 60, "штука:110"],
-    ["Чебурек", 30, 60, "штука:120"],
-    ["Наггетсы", 22, 46, "штука:18"]
-  ],
-  "Фрукты": [
-    ["Яблоко", 9.8, 36, "среднее:150"],
-    ["Груша", 10.3, 38, "средняя:150"],
-    ["Банан", 21, 51, "без кожуры:120"],
-    ["Апельсин", 8.1, 43, "без кожуры:140"],
-    ["Мандарин", 7.5, 47, "без кожуры:70"],
-    ["Грейпфрут", 6.5, 25, "половинка:150"],
-    ["Лимон", 3, 20, "долька:10"],
-    ["Персик", 11.3, 42, "средний:120"],
-    ["Нектарин", 11.8, 42, "средний:130"],
-    ["Абрикос", 9, 34, "штука:25"],
-    ["Слива", 9.6, 39, "штука:30"],
-    ["Вишня", 11.3, 22, "горсть:100"],
-    ["Черешня", 11.5, 22, "горсть:100"],
-    ["Виноград", 16.8, 59, "гроздь:100"],
-    ["Киви", 8.1, 50, "штука:75"],
-    ["Хурма", 15.3, 50, "штука:180"],
-    ["Ананас", 11.5, 59, "кольцо:80"],
-    ["Манго", 11.5, 51, "половинка:150"],
-    ["Гранат (зёрна)", 14.5, 35, "половинка:100"],
-    ["Инжир свежий", 13.7, 35, "штука:50"],
-    ["Арбуз", 5.8, 76, "ломоть без корки:250"],
-    ["Дыня", 7.4, 65, "ломоть без корки:200"],
-    ["Авокадо", 1.8, 10, "половинка:70"]
-  ],
-  "Ягоды": [
-    ["Клубника", 7.5, 40, "стакан:150"],
-    ["Малина", 8.3, 32, "стакан:130"],
-    ["Черника", 7.6, 53, "стакан:150"],
-    ["Голубика", 8.2, 53, "стакан:150"],
-    ["Смородина чёрная", 7.3, 15, "стакан:130"],
-    ["Крыжовник", 12, 25, "стакан:150"],
-    ["Брусника", 9.6, 25, "стакан:140"],
-    ["Клюква", 6.8, 45, "стакан:100"]
-  ],
-  "Сухофрукты и орехи": [
-    ["Изюм", 66, 56, "столовая ложка:15"],
-    ["Курага", 51, 32, "штука:8"],
-    ["Чернослив", 57.5, 29, "штука:8"],
-    ["Финики", 69.2, 42, "штука:8"],
-    ["Инжир сушёный", 57.9, 61, "штука:20"],
-    ["Грецкий орех", 7, 15, "горсть:30"],
-    ["Миндаль", 16.2, 15, "горсть:30"],
-    ["Арахис", 9.9, 14, "горсть:30"],
-    ["Фундук", 9.9, 15, "горсть:30"],
-    ["Кешью", 30.5, 22, "горсть:30"],
-    ["Семечки подсолнечника", 3.4, 25, "горсть:30"]
-  ],
-  "Молочное": [
-    ["Молоко 2,5%", 4.7, 35, "стакан:200"],
-    ["Кефир", 4, 32, "стакан:200"],
-    ["Ряженка", 4.2, 30, "стакан:200"],
-    ["Йогурт натуральный", 4.5, 35, "баночка:125"],
-    ["Йогурт фруктовый", 14, 41, "баночка:125"],
-    ["Йогурт питьевой сладкий", 12, 41, "бутылочка:270"],
-    ["Творог 5%", 1.8, 30, "порция:100|пачка:200"],
-    ["Сырок творожный глазированный", 32, 70, "штука:45"],
-    ["Сметана 15%", 3, 30, "столовая ложка:20"],
-    ["Сыр твёрдый", 0, null, "ломтик:20"],
-    ["Сгущённое молоко", 56, 61, "чайная ложка:12|столовая ложка:30"],
-    ["Мороженое пломбир", 21, 51, "стаканчик:80"],
-    ["Мороженое эскимо", 19.6, 51, "штука:70"]
-  ],
-  "Мясо, рыба, яйца": [
-    ["Курица", 0, null, "порция:150"],
-    ["Говядина", 0, null, "порция:150"],
-    ["Свинина", 0, null, "порция:150"],
-    ["Рыба", 0, null, "порция:150"],
-    ["Яйцо", 0.7, null, "штука:55"],
-    ["Колбаса варёная", 1.5, 30, "ломтик:30"],
-    ["Колбаса копчёная", 0.2, null, "ломтик:10"],
-    ["Сосиски", 1.5, 28, "штука:50"],
-    ["Котлета (с хлебом в фарше)", 13, 50, "штука:90"],
-    ["Рыбные палочки в панировке", 22.4, 38, "штука:30"],
-    ["Крабовые палочки", 10, 40, "штука:20"]
-  ],
-  "Сладкое": [
-    ["Сахар", 100, 65, "чайная ложка:5|кусочек:5"],
-    ["Мёд", 81.5, 61, "чайная ложка:10"],
-    ["Варенье", 70, 49, "столовая ложка:20"],
-    ["Шоколад молочный", 57.6, 43, "долька:5|плитка:90"],
-    ["Шоколад тёмный 70%", 40, 23, "долька:5|плитка:90"],
-    ["Конфета шоколадная", 54.2, 50, "штука:12"],
-    ["Карамель, леденцы", 96.2, 70, "штука:5"],
-    ["Мармелад", 77, 65, "штука:10"],
-    ["Зефир", 78.5, 62, "штука:35"],
-    ["Пастила", 80, 65, "штука:15"],
-    ["Халва", 54, 70, "кусок:30"],
-    ["Печенье сахарное", 73, 60, "штука:10"],
-    ["Печенье овсяное", 71.8, 55, "штука:15"],
-    ["Вафли", 65, 50, "штука:15"],
-    ["Пряник", 71, 65, "штука:40"],
-    ["Торт (в среднем)", 45, 57, "кусок:100"],
-    ["Пирожное эклер", 36.2, 60, "штука:60"]
-  ],
-  "Напитки": [
-    ["Сок апельсиновый", 10, 50, "стакан:200"],
-    ["Сок яблочный", 10, 41, "стакан:200"],
-    ["Сок виноградный", 14, 48, "стакан:200"],
-    ["Сок томатный", 3.8, 38, "стакан:200"],
-    ["Морс", 10.7, 50, "стакан:200"],
-    ["Компот", 12, 60, "стакан:200"],
-    ["Кола (с сахаром)", 10.6, 59, "банка:330"],
-    ["Лимонад", 10, 59, "стакан:200"],
-    ["Энергетик", 11, 65, "банка:250"],
-    ["Квас", 5, 45, "стакан:250"],
-    ["Пиво светлое", 4.6, 66, "бутылка:500"],
-    ["Вино сухое", 0.3, null, "бокал:150"],
-    ["Вино полусладкое", 6, null, "бокал:150"]
-  ],
-  "Соусы и прочее": [
-    ["Кетчуп", 22, 55, "столовая ложка:15"],
-    ["Майонез", 3, null, "столовая ложка:15"],
-    ["Соус соевый", 8, 20, "столовая ложка:15"]
-  ]
-};
-
-// Крупы, макароны, бобовые: [название, углеводы сухой/100 г, варёной/100 г, ГИ варёной, род, особое имя варёной, порция варёной, порция сухой]
-// Род нужен для подписи: f — сухая/варёная, m — сухой/варёный, n — сухое/варёное, p — сухие/варёные.
-const GRAINS = {
-  "Крупы и макароны": [
-    ["Гречка (ядрица)", 62.1, 21, 50, "f"],
-    ["Рис белый", 78.9, 28, 73, "m", null, null, "столовая ложка:25|стакан 200 мл:185"],
-    ["Рис круглозёрный", 78, 25, 80, "m"],
-    ["Рис пропаренный", 77, 21.4, 60, "m"],
-    ["Рис бурый", 72.9, 22.8, 68, "m"],
-    ["Овсяные хлопья (геркулес)", 61, 15, 55, "p", "Овсяная каша на воде", "тарелка:250", "столовая ложка:12|стакан 200 мл:80"],
-    ["Овсяные хлопья быстрого приготовления", 62, 13, 79, "p", "Овсяная каша быстрого приготовления на воде", "тарелка:250", "столовая ложка:12|пакетик:40"],
-    ["Пшено", 69.3, 26.1, 67, "n"],
-    ["Манная крупа", 67.4, 16.8, 70, "f", "Манная каша на воде", "тарелка:250", "столовая ложка:25|стакан 200 мл:160"],
-    ["Перловка", 73.7, 22.2, 28, "f"],
-    ["Ячневая крупа", 66, 21, 50, "f"],
-    ["Кукурузная крупа", 75, 16, 68, "f"],
-    ["Булгур", 57.6, 14.1, 48, "m"],
-    ["Кускус", 72.4, 21.8, 65, "m"],
-    ["Киноа", 57.2, 18, 53, "f"],
-    ["Макароны (твёрдые сорта)", 71, 29, 49, "p", null, null, "порция:80"],
-    ["Спагетти", 71, 29, 49, "p", null, null, "порция:80"],
-    ["Вермишель, лапша", 72, 29, 60, "f", null, null, "порция:80"],
-    ["Лапша рисовая", 80, 24, 53, "f", null, null, "порция:70"],
-    ["Лапша гречневая (соба)", 70, 21, 59, "f", null, null, "порция:80"]
-  ],
-  "Бобовые": [
-    ["Чечевица красная", 48, 20.1, 26, "f"],
-    ["Чечевица зелёная", 46, 20.1, 30, "f"],
-    ["Нут", 61, 19.3, 28, "m"],
-    ["Фасоль красная", 52.7, 21.5, 24, "f"],
-    ["Фасоль белая", 64, 21.5, 33, "f"],
-    ["Горох колотый", 49, 15, 25, "m"],
-    ["Маш", 46, 14, 31, "m"]
-  ]
-};
-// Разброс углеводов сухого продукта на 100 г у разных справочников и производителей.
-// В базе стоит типичное значение; на своей упаковке может быть другое.
-const RANGE = {
-  "Гречка (ядрица)": "57–68", "Рис белый": "73–79", "Рис круглозёрный": "73–79", "Рис пропаренный": "72–78", "Рис бурый": "70–77",
-  "Овсяные хлопья (геркулес)": "58–64", "Овсяные хлопья быстрого приготовления": "60–66", "Пшено": "64–70", "Манная крупа": "68–73",
-  "Перловка": "62–73", "Ячневая крупа": "62–68", "Кукурузная крупа": "70–75", "Булгур": "57–76", "Кускус": "70–77", "Киноа": "55–64",
-  "Макароны (твёрдые сорта)": "68–75", "Спагетти": "68–75", "Вермишель, лапша": "68–75", "Лапша рисовая": "78–83", "Лапша гречневая (соба)": "62–72",
-  "Чечевица красная": "46–55", "Чечевица зелёная": "44–53", "Нут": "44–55", "Фасоль красная": "45–54", "Фасоль белая": "45–54",
-  "Горох колотый": "47–53", "Маш": "44–50"
-};
-const READY_LEGUMES = [
-  ["Фасоль консервированная", 17.4, 40, "столовая ложка:30|банка:250"],
-  ["Нут консервированный", 19.5, 38, "столовая ложка:30|банка:250"]
-];
-
-const APPROX = new Set(["Крекер", "Хлебцы хрустящие", "Хлеб бородинский", "Хлеб с отрубями", "Сушки", "Сухари", "Булочка сдобная", "Пирожок печёный с капустой", "Пирожок жареный с мясом", "Оладьи", "Сырники", "Мука пшеничная", "Картофель в мундире", "Картофель жареный", "Драники", "Огурец свежий", "Помидор свежий", "Капуста белокочанная свежая", "Капуста квашеная", "Капуста цветная сырая", "Брокколи сырая","Брокколи варёная", "Кабачок сырой", "Баклажан сырой", "Перец болгарский свежий", "Лук репчатый сырой", "Фасоль стручковая сырая","Фасоль стручковая варёная", "Редис свежий", "Салат листовой, зелень свежие", "Грибы (шампиньоны) сырые", "Борщ", "Щи", "Суп куриный с лапшой", "Суп гороховый", "Солянка мясная", "Рассольник", "Окрошка на квасе", "Винегрет", "Салат оливье", "Салат из свежих овощей", "Пельмени", "Вареники с картошкой", "Вареники с творогом", "Голубцы", "Плов", "Шаурма", "Гамбургер", "Чебурек", "Тыква сырая", "Мандарин", "Лимон", "Черешня", "Хурма", "Гранат (зёрна)", "Инжир свежий", "Авокадо", "Малина", "Смородина чёрная", "Крыжовник", "Брусника", "Клюква", "Грецкий орех", "Миндаль", "Фундук", "Семечки подсолнечника", "Молоко 2,5%", "Кефир", "Ряженка", "Йогурт питьевой сладкий", "Творог 5%", "Сырок творожный глазированный", "Сметана 15%", "Мороженое эскимо", "Колбаса варёная", "Котлета (с хлебом в фарше)", "Крабовые палочки", "Конфета шоколадная", "Карамель, леденцы", "Мармелад", "Пастила", "Халва", "Печенье сахарное", "Вафли", "Пряник", "Торт (в среднем)", "Пирожное эклер", "Морс", "Компот", "Энергетик", "Квас", "Пиво светлое", "Кетчуп", "Соус соевый", "Рис круглозёрный", "Рис пропаренный", "Ячневая крупа", "Манная крупа", "Вермишель, лапша"]);
-
-// Углеводы ориентировочные: готовые блюда и выпечка, у которых состав сильно зависит от рецепта или марки.
-const CARB_EST = new Set(["Оладьи", "Сырники", "Пирожок печёный с капустой", "Пирожок жареный с мясом", "Драники", "Картофель запечённый",
-  "Картофель в мундире", "Крекер", "Круассан", "Котлета (с хлебом в фарше)", "Торт (в среднем)", "Компот",
-  "Пряник", "Йогурт фруктовый"]);
-// Разброс углеводов у варёных круп, макарон и бобовых по разным справочникам: зависит от того, сколько воды впиталось.
-const COOKED_RANGE = {
-  "Гречка (ядрица)": "15–25", "Рис белый": "25–28", "Рис круглозёрный": "20–28", "Рис пропаренный": "21–26", "Рис бурый": "22–24",
-  "Овсяные хлопья (геркулес)": "10–15", "Овсяные хлопья быстрого приготовления": "10–15", "Пшено": "17–26", "Манная крупа": "14–17",
-  "Перловка": "22–24", "Ячневая крупа": "16–24", "Кукурузная крупа": "13–17", "Булгур": "14–19", "Кускус": "21–23", "Киноа": "18–21",
-  "Макароны (твёрдые сорта)": "23–31", "Спагетти": "23–31", "Вермишель, лапша": "23–31", "Лапша рисовая": "21–25", "Лапша гречневая (соба)": "21–24",
-  "Чечевица красная": "17–20", "Чечевица зелёная": "12–20", "Нут": "18–20", "Фасоль красная": "16–22", "Фасоль белая": "16–22",
-  "Горох колотый": "13–19", "Маш": "12–17"
-};
-
-const ADJ = { f: ["сухая", "варёная"], m: ["сухой", "варёный"], n: ["сухое", "варёное"], p: ["сухие", "варёные"] };
-const parsePor = s => (s || "").split("|").filter(Boolean).map(p => { const i = p.lastIndexOf(":"); return [p.slice(0, i), Number(p.slice(i + 1))]; }).filter(p => p[0] && p[1] > 0);
-
-function buildBase() {
-  const out = [];
-  for (const cat of CATS) {
-    for (const r of DB[cat] || []) out.push({ n: r[0], c: cat, k: r[1], gi: r[2], giEst: APPROX.has(r[0]), kEst: CARB_EST.has(r[0]) || cat === "Супы и готовые блюда", por: parsePor(r[3]) });
-    for (const g of (GRAINS[cat] || [])) {
-      const [name, dryK, cookK, gi, form, cookName, cookPor, dryPor] = g;
-      const a = ADJ[form];
-      out.push({ n: `${name} — ${a[0]}`, c: cat, k: dryK, gi, giEst: APPROX.has(name), por: parsePor(dryPor || "столовая ложка:20|стакан 200 мл:170"), state: "dry", grain: name, range: RANGE[name] });
-      out.push({ n: cookName || `${name} — ${a[1]}`, c: cat, k: cookK, gi, giEst: APPROX.has(name), por: parsePor(cookPor || "порция:150"), state: "cooked", grain: name, dryK, cookRange: COOKED_RANGE[name] });
-    }
-    if (cat === "Бобовые") for (const r of READY_LEGUMES) out.push({ n: r[0], c: cat, k: r[1], gi: r[2], giEst: false, por: parsePor(r[3]) });
-  }
-  return out;
-}
-// Другие слова, по которым продукт должен находиться в поиске (разговорные названия).
-const ALIASES = [
-  [/^(Макароны|Спагетти|Вермишель)/, "макароны паста"],
-  [/^Лапша/, "макароны"],
-  [/^Картоф|^Драники|^Чипсы/, "картошка"],
-  [/^Овсян/, "овсянка геркулес"],
-  [/^Манн/, "манка"],
-  [/^Гречка|^Лапша гречневая/, "гречка"],
-  [/^Хлеб белый/, "булка"],
-  [/^Курица/, "кура курятина"],
-  [/^Свёкла/, "буряк"]
-];
-const BASE = buildBase().map(f => ({ ...f, alias: ALIASES.filter(([re]) => re.test(f.n)).map(a => a[1]).join(" ") }));
-
-// ================= Хранилище =================
-const LS = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-};
-
+// ================= Утилиты =================
 const $ = id => document.getElementById(id);
 const parseNum = s => { if (s == null) return null; const t = String(s).trim().replace(",", "."); if (t === "") return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
 const fmt = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString().replace(".", ",");
 const norm = s => s.toLowerCase().replace(/ё/g, "е");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+function normCustom(list) {
+  return (Array.isArray(list) ? list : []).filter(c => c && c.n && Number.isFinite(Number(c.k))).map(c => ({ id: c.id || ("c" + Math.random().toString(36).slice(2)), n: String(c.n), k: Number(c.k), gi: c.gi == null ? null : Number(c.gi), cat: c.cat || "Мои продукты", pl: c.pl || "", pg: c.pg || null }));
+}
 
-let custom = LS.get("xe.custom", []).map(c => ({ id: c.id || ("c" + Math.random().toString(36).slice(2)), n: c.n, k: c.k, gi: c.gi ?? null, cat: c.cat || "Мои продукты", pl: c.pl || "", pg: c.pg || null }));
-let settings = LS.get("xe.settings", { xe: 12, morning: null, day: null, evening: null, target: null, isf: null, step: 1, max: null });
+// ================= Состояние =================
+let settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, LS.get("xe.settings", {}));
+let custom = normCustom(LS.get("xe.custom", []));
+let overrides = LS.get("xe.overrides", {});
 let recent = LS.get("xe.recent", []);
 let pots = LS.get("xe.pots", {});
-let overrides = LS.get("xe.overrides", {}); // свои значения для продуктов из базы: { название: { k, gi } }
+let hintSeen = LS.get("xe.hintK", false);
+let savedAt = Number(LS.get("xe.savedAt", 0)) || 0;
+let plateAt = Number(LS.get("xe.plateAt", 0)) || 0;
+let plate = [];
+let uid = 1;
+let period = autoPeriod();
+let activeCat = "all";
+let editingId = null, editingOverride = null;
+loadPlate(LS.get("xe.plate", []));
+
+function autoPeriod() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : "evening"; }
 
 // ================= Хранение =================
-// Только в этом телефоне, в двух местах сразу:
-//  * localStorage — быстрая память, из неё страница рисуется мгновенно;
-//  * IndexedDB — надёжнее на iPhone: запись подтверждается сразу и не теряется, если тут же закрыть приложение
-//    (у приложений с экрана «Домой» localStorage пишется на диск с задержкой).
-// При запуске берём то, что сохранено позже (поле savedAt).
-let savedAt = Number(LS.get("xe.savedAt", 0)) || 0;
-const IDB = { db: null, ok: false, persisted: null };
+// Только в этом телефоне, в двух местах: localStorage (быстро, страница рисуется сразу) и IndexedDB
+// (надёжно на iPhone: запись подтверждается сразу). При запуске берём то, что сохранено позже.
+const IDB = { db: null, ok: false };
 function idbOpen() {
   return new Promise(res => {
     try {
       const rq = indexedDB.open("kalkulyator-xe", 1);
       rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
       rq.onsuccess = () => { IDB.db = rq.result; IDB.ok = true; res(true); };
-      rq.onerror = () => res(false);
-      rq.onblocked = () => res(false);
+      rq.onerror = () => res(false); rq.onblocked = () => res(false);
     } catch (e) { res(false); }
   });
 }
-function idbGet(key) {
-  return new Promise(res => {
-    try { const rq = IDB.db.transaction("kv", "readonly").objectStore("kv").get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); }
-    catch (e) { res(undefined); }
-  });
-}
-function idbPut(key, val) {
-  return new Promise(res => {
-    try {
-      const tx = IDB.db.transaction("kv", "readwrite");
-      tx.objectStore("kv").put(val, key);
-      tx.oncomplete = () => res(true);
-      tx.onerror = tx.onabort = () => res(false);
-    } catch (e) { res(false); }
-  });
-}
-function snapshot() { return JSON.parse(JSON.stringify({ settings, custom, overrides, savedAt })); }
+function idbGet(key) { return new Promise(res => { try { const rq = IDB.db.transaction("kv", "readonly").objectStore("kv").get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); } catch (e) { res(undefined); } }); }
+function idbPut(key, val) { return new Promise(res => { try { const tx = IDB.db.transaction("kv", "readwrite"); tx.objectStore("kv").put(val, key); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } }); }
+function stateSnap() { return JSON.parse(JSON.stringify({ settings, custom, overrides, savedAt })); }
+
 function persist() {
   savedAt = Date.now();
-  const okLocal = LS.set("xe.settings", settings) && LS.set("xe.custom", custom) && LS.set("xe.overrides", overrides) && LS.set("xe.savedAt", savedAt);
-  if (IDB.ok) idbPut("state", snapshot()).then(ok => { IDB.lastWrite = ok; renderDiag(); });
-  return okLocal || IDB.ok;
+  const ok = LS.set("xe.settings", settings) && LS.set("xe.custom", custom) && LS.set("xe.overrides", overrides) && LS.set("xe.savedAt", savedAt);
+  if (IDB.ok) idbPut("state", stateSnap()).then(renderDiag);
+  return ok || IDB.ok;
 }
+
+// Тарелка хранится, пока её не очистят.
+const PLATE_FIELDS = ["n", "k", "k0", "gi", "giEst", "g", "por", "state", "grain", "dryK", "range", "cookRange", "kEst", "ov", "cat", "free"];
+function plateSnap() { return plate.map(it => { const o = {}; for (const f of PLATE_FIELDS) o[f] = it[f]; return o; }); }
+function loadPlate(items) {
+  plate = (Array.isArray(items) ? items : []).filter(it => it && it.n).map(it => ({ ...it, id: uid++, por: Array.isArray(it.por) ? it.por : [], potOpen: false }));
+}
+let plateTimer = null;
+function savePlate() {
+  clearTimeout(plateTimer); plateTimer = null;
+  plateAt = Date.now();
+  const items = plateSnap();
+  LS.set("xe.plate", items); LS.set("xe.plateAt", plateAt);
+  if (IDB.ok) idbPut("plate", { items, at: plateAt });
+}
+function savePlateSoon() { clearTimeout(plateTimer); plateTimer = setTimeout(savePlate, 400); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && plateTimer) savePlate(); });
+window.addEventListener("pagehide", () => { if (plateTimer) savePlate(); });
+
 const storageReady = (async () => {
   if (await idbOpen()) {
     const st = await idbGet("state");
     const stAt = st ? Number(st.savedAt) || 0 : 0;
     if (st && stAt > savedAt) {
-      if (st.settings && typeof st.settings === "object") settings = st.settings;
-      if (Array.isArray(st.custom)) custom = st.custom;
+      if (st.settings && typeof st.settings === "object") settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, st.settings);
+      if (Array.isArray(st.custom)) custom = normCustom(st.custom);
       if (st.overrides && typeof st.overrides === "object") overrides = st.overrides;
       savedAt = stAt;
       LS.set("xe.settings", settings); LS.set("xe.custom", custom); LS.set("xe.overrides", overrides); LS.set("xe.savedAt", savedAt);
-      IDB.restored = true;
-      loadSettingsForm(); renderChips(); renderResults(); updateNumbers();
-    } else if (savedAt > 0) {
-      await idbPut("state", snapshot()); // в IndexedDB ещё нет или старее — дописываем
-    }
+    } else if (savedAt > 0) await idbPut("state", stateSnap());
+    const pl = await idbGet("plate");
+    const plAt = pl ? Number(pl.at) || 0 : 0;
+    if (pl && plAt > plateAt) { loadPlate(pl.items); plateAt = plAt; LS.set("xe.plate", plateSnap()); LS.set("xe.plateAt", plateAt); }
+    else if (plateAt > 0) await idbPut("plate", { items: plateSnap(), at: plateAt });
   }
-  try { if (navigator.storage && navigator.storage.persist) IDB.persisted = await navigator.storage.persist(); } catch (e) {}
-  renderDiag();
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  renderAll();
 })();
+
 async function renderDiag() {
-  const el = document.getElementById("diag"); if (!el) return;
+  const el = $("diag"); if (!el) return;
   let ls = false;
   try { localStorage.setItem("xe.test", "1"); ls = localStorage.getItem("xe.test") === "1"; localStorage.removeItem("xe.test"); } catch (e) {}
   const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
   const when = savedAt ? new Date(savedAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "ещё не было";
-  el.textContent = `Проверка хранения: быстрая память — ${ls ? "работает" : "НЕ работает"}; надёжная память — ${IDB.ok ? "работает" : "НЕ работает"}; открыто ${standalone ? "как приложение с иконки" : "в Safari"}; последнее сохранение: ${when}.`;
+  el.textContent = `Хранятся только в этом телефоне. Проверка: быстрая память — ${ls ? "работает" : "НЕ работает"}; надёжная память — ${IDB.ok ? "работает" : "НЕ работает"}; открыто ${standalone ? "как приложение с иконки" : "в Safari"}; последнее сохранение: ${when}.`;
 }
-let editingOverride = null;
-let plate = [];
-let period = autoPeriod();
-let activeCat = "all";
-let editingId = null;
-let uid = 1;
 
-function autoPeriod() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : "evening"; }
+// ================= Единицы и коэффициенты =================
+function isXE() { return settings.unit !== "g"; }
+function xeSize() { return Number(settings.xe) || 12; }
+function carbsText(c) { return isXE() ? `${fmt(c)} г углеводов · ${fmt(c / xeSize())} ХЕ` : `${fmt(c)} г углеводов`; }
+function coefKey(p, unit = settings.unit) { return unit === "g" ? "g" + p[0].toUpperCase() + p.slice(1) : p; }
+function coefFor(p) { const v = parseNum(settings[coefKey(p)]); return v != null && v > 0 ? v : null; }
+function hasCoefs() { return ["morning", "day", "evening"].some(p => coefFor(p) != null); }
+const PERIOD_NAMES = { morning: "утро", day: "день", evening: "вечер" };
+
+// ================= Продукты =================
 function customToFood(c) { return { n: c.n, c: c.cat, k: c.k, gi: c.gi, por: c.pg ? [[c.pl || "порция", c.pg]] : [], mine: true, id: c.id }; }
 function applyOverride(f) {
   const o = overrides[f.n];
-  return o ? { ...f, k: o.k, gi: o.gi === undefined ? f.gi : o.gi, giEst: o.gi === undefined ? f.giEst : false, kTable: f.k, ov: true } : f;
+  return o ? { ...f, k: o.k, gi: o.gi === undefined ? f.gi : o.gi, giEst: o.gi === undefined ? f.giEst : false, kEst: false, kTable: f.k, ov: true } : f;
 }
 function allFoods() { return [...custom.map(customToFood), ...BASE.map(applyOverride)]; }
 function giWord(gi) { return gi >= 70 ? "высокий" : gi > 55 ? "средний" : "низкий"; }
 
-// ================= Поиск и категории =================
+function foodRow(f) {
+  const row = document.createElement("div"); row.className = "food-row"; row.setAttribute("role", "listitem");
+  const b = document.createElement("button"); b.type = "button"; b.className = "food";
+  const left = document.createElement("span"); left.textContent = f.n;
+  const tag = (t, cls) => { const s = document.createElement("span"); s.className = "tag" + (cls ? " " + cls : ""); s.textContent = t; left.appendChild(s); };
+  if (f.mine) tag("свой");
+  if (f.state === "dry") tag("до варки", "dry");
+  if (f.ov) tag("ваше значение");
+  const right = document.createElement("span"); right.className = "k num";
+  right.textContent = (f.kEst ? "≈" : "") + fmt(f.k) + " г" + (f.gi != null ? " · ГИ " + (f.giEst ? "≈" : "") + f.gi : "");
+  b.append(left, right);
+  b.addEventListener("click", () => addToPlate(f));
+  row.appendChild(b);
+  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "✎"; e.setAttribute("aria-label", "Изменить " + f.n);
+  e.addEventListener("click", () => f.mine ? startEdit(f.id) : startOverride(f.n));
+  row.appendChild(e);
+  return row;
+}
+
+// Поиск: сначала продукты, у которых слово есть в названии (ближе к началу — выше), потом совпавшие только по разделу.
+function searchFoods(query, cat) {
+  const words = norm(query.trim()).split(/\s+/).filter(Boolean);
+  const foods = allFoods().filter(f => cat === "all" || f.c === cat);
+  if (!words.length) return { byName: [], rest: foods };
+  const hay = f => norm(f.n + " " + (f.alias || ""));
+  const byName = foods.filter(f => words.every(w => hay(f).includes(w)));
+  const w0 = words[0];
+  const score = f => { const n = norm(f.n); return n.startsWith(w0) ? 0 : n.split(/[\s(),—-]+/).some(t => t.startsWith(w0)) ? 1 : 2; };
+  const ranked = byName.map((f, i) => [score(f), i, f]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  const rest = foods.filter(f => !byName.includes(f) && words.every(w => norm(f.n + " " + f.c + " " + (f.alias || "")).includes(w)));
+  return { byName: ranked, rest };
+}
+
+// Поиск на пустой тарелке: короткий список лучших совпадений.
+function renderInline() {
+  const q = $("q0").value;
+  const box = $("results0");
+  box.innerHTML = "";
+  if (!q.trim()) { box.hidden = true; renderRecent0(); return; }
+  $("recent0").innerHTML = "";
+  const { byName, rest } = searchFoods(q, "all");
+  const list = [...byName, ...rest].slice(0, 8);
+  box.hidden = false;
+  if (!list.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Попробуйте другое слово или «Продукт без базы».</div>'; return; }
+  for (const f of list) box.appendChild(foodRow(f));
+  if (byName.length + rest.length > 8) {
+    const more = document.createElement("button"); more.type = "button"; more.className = "link"; more.style.padding = "10px 12px";
+    more.textContent = `Показать все (${byName.length + rest.length})`;
+    more.addEventListener("click", () => openAdd(q));
+    box.appendChild(more);
+  }
+}
+function renderRecent0() {
+  const box = $("recent0"); box.innerHTML = "";
+  const foods = allFoods();
+  const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean).slice(0, 6);
+  if (!rec.length) return;
+  const t = document.createElement("p"); t.className = "note"; t.textContent = "Недавние"; t.style.marginBottom = "6px";
+  const row = document.createElement("div"); row.className = "chips"; row.style.flexWrap = "wrap";
+  for (const f of rec) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = f.n; b.addEventListener("click", () => addToPlate(f)); row.appendChild(b); }
+  box.append(t, row);
+}
+
+// Полный поиск в окне «Добавить продукт».
 function renderChips() {
   const box = $("chips"); box.innerHTML = "";
   const cats = ["all", ...(custom.some(c => c.cat === "Мои продукты") ? ["Мои продукты"] : []), ...CATS];
@@ -778,53 +629,27 @@ function renderChips() {
     box.appendChild(b);
   }
 }
-function matches(f, words) { const n = norm(f.n + " " + f.c + " " + (f.alias || "")); return words.every(w => n.includes(w)); }
-function foodRow(f) {
-  const row = document.createElement("div"); row.className = "food-row"; row.setAttribute("role", "listitem");
-  const b = document.createElement("button"); b.type = "button"; b.className = "food";
-  const left = document.createElement("span"); left.textContent = f.n;
-  if (f.mine) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "свой"; left.appendChild(t); }
-  if (f.state === "dry") { const t = document.createElement("span"); t.className = "tag dry"; t.textContent = "до варки"; left.appendChild(t); }
-  if (f.ov) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "ваше значение"; left.appendChild(t); }
-  const right = document.createElement("span"); right.className = "k num"; right.textContent = (f.kEst ? "≈" : "") + fmt(f.k) + " г" + (f.gi != null ? " · ГИ " + (f.giEst ? "≈" : "") + f.gi : "");
-  b.append(left, right);
-  b.addEventListener("click", () => addToPlate(f));
-  row.appendChild(b);
-  const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "✎"; e.setAttribute("aria-label", "Изменить " + f.n);
-  e.addEventListener("click", () => f.mine ? startEdit(f.id) : startOverride(f.n));
-  row.appendChild(e);
-  return row;
-}
 function renderResults() {
-  const words = norm($("q").value.trim()).split(/\s+/).filter(Boolean);
+  const q = $("q").value;
   const box = $("results"); box.innerHTML = "";
-  const foods = allFoods();
-  let list = foods.filter(f => (activeCat === "all" || f.c === activeCat) && matches(f, words));
-  const groups = [];
-  if (!words.length && activeCat === "all" && recent.length) {
-    const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
-    if (rec.length) groups.push(["Недавние", rec]);
-  }
   const order = ["Мои продукты", ...CATS];
-  if (words.length) {
-    // Сначала продукты, у которых слово есть в самом названии, отсортированные по близости совпадения.
-    // Продукты, которые совпали только по названию раздела, идут ниже, по разделам.
-    const w0 = words[0];
-    const score = f => { const n = norm(f.n); return n.startsWith(w0) ? 0 : n.split(/[\s(),—-]+/).some(t => t.startsWith(w0)) ? 1 : 2; };
-    const byName = list.filter(f => words.every(w => norm(f.n + " " + (f.alias || "")).includes(w)));
-    const ranked = byName.map((f, i) => [score(f), i, f]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]);
-    if (ranked.length) groups.push(["Найдено", ranked]);
-    const rest = list.filter(f => !byName.includes(f));
+  const groups = [];
+  const { byName, rest } = searchFoods(q, activeCat);
+  if (q.trim()) {
+    if (byName.length) groups.push(["Найдено", byName]);
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([`Ещё в разделе «${c}»`, items]); }
   } else {
-    for (const c of order) { const items = list.filter(f => f.c === c); if (items.length) groups.push([c, items]); }
+    if (activeCat === "all" && recent.length) {
+      const foods = allFoods(); const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
+      if (rec.length) groups.push(["Недавние", rec]);
+    }
+    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([c, items]); }
   }
-  if (!groups.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Добавьте продукт сами в разделе «Добавить свой продукт» ниже.</div>'; return; }
+  if (!groups.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>'; return; }
   for (const [title, items] of groups) {
     const h = document.createElement("div"); h.className = "cat"; h.textContent = title; box.appendChild(h);
     for (const f of items) box.appendChild(foodRow(f));
   }
-  box.scrollTop = 0;
 }
 
 // ================= Тарелка =================
@@ -832,44 +657,42 @@ function addToPlate(f) {
   const g = f.g || (f.por && f.por.length ? f.por[0][1] : 100);
   let dryK = f.dryK || null;
   if (f.state === "cooked") { const dry = allFoods().find(x => x.grain === f.grain && x.state === "dry"); if (dry) dryK = dry.k; }
-  const item = { id: uid++, n: f.n, k: f.k, k0: f.k, gi: f.gi, giEst: !!f.giEst, g, por: f.por || [], state: f.state || null, grain: f.grain || null, dryK, range: f.range || null, cookRange: f.cookRange || null, kEst: !!f.kEst, ov: !!f.ov, cat: f.c, free: !!f.free, potOpen: false };
+  const item = { id: uid++, n: f.n, k: f.k, k0: f.k, gi: f.gi, giEst: !!f.giEst, g, por: f.por || [], state: f.state || null, grain: f.grain || null,
+    dryK, range: f.range || null, cookRange: f.cookRange || null, kEst: !!f.kEst, ov: !!f.ov, cat: f.c, free: !!f.free, potOpen: false };
   plate.push(item);
-  if (!f.free) {
-    recent = [f.n, ...recent.filter(n => n !== f.n)].slice(0, 8);
-    LS.set("xe.recent", recent);
-  }
+  if (!f.free) { recent = [f.n, ...recent.filter(n => n !== f.n)].slice(0, 8); LS.set("xe.recent", recent); }
+  savePlate();
+  closeDialog("add-dlg");
+  $("q0").value = ""; $("results0").hidden = true;
   renderPlate();
-  renderResults();
-  // Прокрутить к только что добавленному продукту, чтобы сразу видеть его в тарелке и поправить вес.
+  // Прокрутить к новому продукту и выделить поле веса.
   const inp = document.querySelector(`[data-g="${item.id}"]`);
   const row = inp && inp.closest(".item");
   if (row) {
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.classList.add("just-added");
-    setTimeout(() => row.classList.remove("just-added"), 1600);
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.classList.add("just-added"); setTimeout(() => row.classList.remove("just-added"), 1600);
     inp.focus({ preventScroll: true }); inp.select();
-    // Прокрутка чуть позже: к этому моменту страница уже перерисована и ничто не сбивает её.
-    setTimeout(() => row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }), 50);
+    setTimeout(() => row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }), 60);
   }
 }
 function itemK(it) { const k = parseNum(it.k); return k != null && k >= 0 && k <= 100 ? k : null; }
 function itemCarbs(it) { const g = parseNum(it.g), k = itemK(it); return g && g > 0 && k != null ? g * k / 100 : 0; }
-
-function setK(it, val) {
-  it.k = val;
-  const kin = document.querySelector(`[data-k="${it.id}"]`);
-  if (kin) kin.value = String(val).replace(".", ",");
-}
-
+function totalCarbs() { return plate.reduce((s, it) => s + itemCarbs(it), 0); }
+function setK(it, val) { it.k = val; const kin = document.querySelector(`[data-k="${it.id}"]`); if (kin) kin.value = String(val).replace(".", ","); }
 function wrapEdit(input) { const w = document.createElement("span"); w.className = "editable"; w.appendChild(input); return w; }
-let hintSeen = LS.get("xe.hintK", false);
+
 function renderPlate() {
+  const empty = plate.length === 0;
+  $("empty-plate").hidden = !empty;
+  $("plate-card").hidden = empty;
+  $("bar").hidden = empty;
+  $("view-plate").classList.toggle("has-bar", !empty);
+  if (empty) { renderRecent0(); $("gi-sum").hidden = true; return; }
   const box = $("plate"); box.innerHTML = "";
-  if (!plate.length) box.innerHTML = '<div class="empty" style="padding:4px 0">Тарелка пуста. Выберите продукты в списке выше.</div>';
-  if (plate.length && !hintSeen) {
-    const h = document.createElement("div"); h.className = "alert info hint";
+  if (!hintSeen) {
+    const h = document.createElement("div"); h.className = "alert info hint"; h.style.marginBottom = "8px";
     const t = document.createElement("span");
-    t.innerHTML = "Поля с карандашом ✎ можно менять: <b>вес</b> и <b>углеводы на 100 г</b>. Например, вписать цифру со своей упаковки. Это изменит только эту тарелку, база останется прежней.";
+    t.innerHTML = "Поля с карандашом ✎ можно менять: <b>вес</b> и <b>углеводы на 100 г</b>, например по своей упаковке. Это меняет только тарелку, база остаётся прежней.";
     const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Понятно";
     ok.addEventListener("click", () => { hintSeen = true; LS.set("xe.hintK", true); h.remove(); });
     h.append(t, ok); box.appendChild(h);
@@ -881,25 +704,25 @@ function renderPlate() {
     const m = document.createElement("div"); m.className = "meta num"; m.dataset.m = it.id;
     nm.append(t, m);
     const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Убрать " + it.n);
-    x.addEventListener("click", () => { plate = plate.filter(p => p !== it); renderPlate(); });
+    x.addEventListener("click", () => { plate = plate.filter(p => p !== it); savePlate(); renderPlate(); });
 
     const fields = document.createElement("div"); fields.className = "fields";
     const lg = document.createElement("label"); lg.textContent = it.state === "dry" ? "Вес сухой крупы, г" : "Вес, г";
     const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.value = String(it.g).replace(".", ",");
     inp.dataset.g = it.id; inp.id = "g-" + it.id;
-    inp.addEventListener("input", () => { it.g = inp.value; updateNumbers(); });
+    inp.addEventListener("input", () => { it.g = inp.value; savePlateSoon(); updateNumbers(); });
     lg.appendChild(wrapEdit(inp));
     const lk = document.createElement("label"); lk.textContent = "Углеводов на 100 г";
     const kin = document.createElement("input"); kin.type = "text"; kin.inputMode = "decimal"; kin.value = String(it.k).replace(".", ",");
     kin.dataset.k = it.id; kin.id = "k-" + it.id;
-    kin.addEventListener("input", () => { it.k = kin.value; updateNumbers(); });
+    kin.addEventListener("input", () => { it.k = kin.value; savePlateSoon(); updateNumbers(); });
     lk.appendChild(wrapEdit(kin));
     fields.append(lg, lk);
 
     const extra = document.createElement("div"); extra.className = "extra";
     for (const [pl, pg] of it.por) {
       const b = document.createElement("button"); b.type = "button"; b.className = "por num"; b.textContent = `+ ${pl} (${fmt(pg, 0)} г)`;
-      b.addEventListener("click", () => { const cur = parseNum(it.g) || 0; it.g = Math.round((cur + pg) * 10) / 10; inp.value = String(it.g).replace(".", ","); updateNumbers(); });
+      b.addEventListener("click", () => { const cur = parseNum(it.g) || 0; it.g = Math.round((cur + pg) * 10) / 10; inp.value = String(it.g).replace(".", ","); savePlate(); updateNumbers(); });
       extra.appendChild(b);
     }
     if (it.state === "cooked" && it.dryK) {
@@ -920,19 +743,18 @@ function renderPlate() {
   updateNumbers();
 }
 
-// Каша разваривается по-разному, поэтому самый точный способ — посчитать по своей кастрюле:
-// углеводы на 100 г каши = углеводы сухой крупы × вес сухой крупы / вес готовой каши.
+// Каша разваривается по-разному: углеводы на 100 г каши = углеводы сухой крупы × сухой вес / вес готовой каши.
 function potBox(it) {
   const saved = pots[it.grain];
   const fresh = saved && Date.now() - saved.t < 3 * 24 * 3600 * 1000 ? saved : null;
   const box = document.createElement("div"); box.className = "pot";
-  box.innerHTML = `<p>Взвесьте сухую крупу до варки и готовую кашу целиком (без кастрюли). Тогда углеводы на 100 г будут точными именно для вашей каши, как бы она ни разварилась.</p>`;
+  box.innerHTML = `<p>Взвесьте сухую крупу до варки и готовую кашу целиком (без кастрюли). Тогда углеводы на 100 г будут точными для вашей каши.</p>`;
   const f = document.createElement("div"); f.className = "fields";
   const l1 = document.createElement("label"); l1.textContent = "Сухой крупы, г";
-  const d = document.createElement("input"); d.type = "text"; d.inputMode = "decimal"; d.id = "pd-" + it.id; d.value = fresh ? String(fresh.dry).replace(".", ",") : "";
+  const d = document.createElement("input"); d.type = "text"; d.inputMode = "decimal"; d.value = fresh ? String(fresh.dry).replace(".", ",") : "";
   l1.appendChild(d);
   const l2 = document.createElement("label"); l2.textContent = "Готовой каши всего, г";
-  const c = document.createElement("input"); c.type = "text"; c.inputMode = "decimal"; c.id = "pc-" + it.id; c.value = fresh ? String(fresh.cooked).replace(".", ",") : "";
+  const c = document.createElement("input"); c.type = "text"; c.inputMode = "decimal"; c.value = fresh ? String(fresh.cooked).replace(".", ",") : "";
   l2.appendChild(c);
   f.append(l1, l2);
   const res = document.createElement("p"); res.className = "num";
@@ -942,25 +764,21 @@ function potBox(it) {
     if (cooked < dry) { res.textContent = "Готовая каша не может весить меньше сухой крупы. Проверьте числа."; return; }
     const k = Math.round(it.dryK * dry / cooked * 10) / 10;
     setK(it, k);
-    pots[it.grain] = { dry, cooked, t: Date.now() };
-    LS.set("xe.pots", pots);
-    res.innerHTML = `${fmt(it.dryK)} г × ${fmt(dry, 0)} ÷ ${fmt(cooked, 0)} = <b>${fmt(k)} г углеводов на 100 г</b> вашей каши (по таблице для варёной было ${fmt(it.k0)}).`;
-    updateNumbers();
+    pots[it.grain] = { dry, cooked, t: Date.now() }; LS.set("xe.pots", pots);
+    res.innerHTML = `${fmt(it.dryK)} г × ${fmt(dry, 0)} ÷ ${fmt(cooked, 0)} = <b>${fmt(k)} г углеводов на 100 г</b> вашей каши (по таблице было ${fmt(it.k0)}).`;
+    savePlateSoon(); updateNumbers();
   };
   d.addEventListener("input", apply); c.addEventListener("input", apply);
   box.append(f, res);
   if (fresh) setTimeout(apply, 0); else res.textContent = "Впишите оба веса.";
-  const hint = document.createElement("p"); hint.className = "note";
-  hint.textContent = "Если варили на молоке, добавьте молоко в тарелку отдельно. Числа кастрюли запоминаются на 3 дня.";
+  const hint = document.createElement("p"); hint.className = "note"; hint.textContent = "Если варили на молоке, добавьте молоко в тарелку отдельно. Числа кастрюли запоминаются на 3 дня.";
   box.appendChild(hint);
   return box;
 }
 
 function updateNumbers() {
-  const xe = Number(settings.xe) || 12;
-  let total = 0;
   for (const it of plate) {
-    const c = itemCarbs(it); total += c;
+    const c = itemCarbs(it);
     const m = document.querySelector(`[data-m="${it.id}"]`);
     const k = itemK(it);
     const changed = k != null && Math.abs(k - it.k0) > 1e-9;
@@ -971,25 +789,39 @@ function updateNumbers() {
     if (!m) continue;
     m.textContent = "";
     if (k == null) { m.textContent = "Углеводы на 100 г: введите число от 0 до 100"; continue; }
-    m.textContent = `${fmt(c)} г углеводов · ${fmt(c / xe)} ХЕ` + (it.gi != null ? ` · ГИ ${it.giEst ? "≈" : ""}${it.gi}` : "") + (it.state === "dry" ? " · вес до варки" : "") + (it.ov ? " · ваше значение" : "") + (it.free ? " · не из базы" : "");
+    m.textContent = carbsText(c) + (it.gi != null ? ` · ГИ ${it.giEst ? "≈" : ""}${it.gi}` : "") + (it.state === "dry" ? " · вес до варки" : "") + (it.ov ? " · ваше значение" : "") + (it.free ? " · не из базы" : "");
     if (it.state === "dry" && it.range && !it.ov && !changed) m.append(` · на упаковках бывает ${it.range} г: сверьте со своей`);
-    if (it.state === "cooked" && it.cookRange && !changed) m.append(` · у готовой бывает ${it.cookRange} г на 100 г, смотря сколько воды впиталось: точнее взвесить сухую или посчитать по кастрюле`);
-    if (it.kEst && !changed) m.append(" · углеводы примерные: состав бывает разным, по упаковке или рецепту точнее");
+    if (it.state === "cooked" && it.cookRange && !changed) m.append(` · у готовой бывает ${it.cookRange} г на 100 г: точнее взвесить сухую или посчитать по кастрюле`);
+    if (it.kEst && !changed) m.append(" · углеводы примерные: состав бывает разным");
     if (changed) {
       m.append(` · изменено только здесь, в базе ${fmt(it.k0)} г `);
       const r = document.createElement("button"); r.type = "button"; r.className = "link reset"; r.textContent = "вернуть";
-      r.addEventListener("click", () => { setK(it, it.k0); updateNumbers(); });
+      r.addEventListener("click", () => { setK(it, it.k0); savePlate(); updateNumbers(); });
       m.appendChild(r);
     }
   }
-  $("tot").textContent = `${fmt(total)} г углеводов · ${fmt(total / xe)} ХЕ`;
-  renderGI();
-  renderDose(total);
+  renderBar();
+  renderGISummary();
+  if ($("calc-dlg").open) renderCalc();
 }
 
+// ================= Плавающее меню =================
+function renderBar() {
+  const c = totalCarbs();
+  $("bar-total").innerHTML = isXE()
+    ? `<b>${fmt(c / xeSize())} ХЕ</b><span>${fmt(c)} г углев.</span>`
+    : `<b>${fmt(c)} г</b><span>углеводов</span>`;
+  const btn = $("bar-dose");
+  if (!hasCoefs() || coefFor(period) == null) { btn.innerHTML = `<b style="font-size:1rem">Настроить</b><span>коэффициенты</span>`; return; }
+  const d = computeDose();
+  btn.innerHTML = d ? `<b>${fmt(d.r.total, 1)}</b><span>ед. инсулина ›</span>` : `<b>—</b><span>ед.</span>`;
+}
+$("bar-dose").addEventListener("click", () => {
+  if (!hasCoefs() || coefFor(period) == null) { goSettings(); return; }
+  openCalc();
+});
+
 // ================= Скорость подъёма сахара =================
-// ГИ блюда = среднее ГИ продуктов, взвешенное по граммам углеводов каждого.
-// Гликемическая нагрузка (ГН) = сумма ГИ × углеводы / 100: показывает, насколько сильным будет подъём.
 function mealGI(items) {
   let cKnown = 0, giSum = 0, gl = 0, cUnknown = 0, cEst = 0, top = null;
   for (const it of items) {
@@ -1003,9 +835,7 @@ function mealGI(items) {
   }
   return { gi: cKnown > 0 ? giSum / cKnown : null, gl, cKnown, cUnknown, cEst, top };
 }
-// ГИ сам по себе не зависит от количества еды: ложка мёда и банка мёда имеют один ГИ.
-// Поэтому вывод строится по двум осям: скорость (ГИ) и сила (нагрузка, зависит от граммов).
-// Границы — стандартные: ГИ ≤55 низкий, 56–69 средний, ≥70 высокий; ГН <10 низкая, 10–19 средняя, ≥20 высокая.
+// Границы стандартные: ГИ ≤55 низкий, 56–69 средний, ≥70 высокий; ГН <10 низкая, 10–19 средняя, ≥20 высокая.
 function glWord(gl) { return gl >= 40 ? "очень высокая" : gl >= 20 ? "высокая" : gl >= 10 ? "средняя" : "низкая"; }
 function giVerdict(gi, gl) {
   const fast = gi >= 70, mid = gi > 55 && gi < 70;
@@ -1020,41 +850,44 @@ function giVerdict(gi, gl) {
   }
   return { cls: "lo", t: fast ? "Быстро, но слабо" : "Слабо", d: "Нагрузка низкая: углеводов немного." + (fast ? " ГИ высокий, поэтому подъём будет быстрым, но небольшим." : "") };
 }
+function renderGISummary() {
+  const btn = $("gi-sum");
+  const r = mealGI(plate);
+  if (!plate.length || r.gi == null) { btn.hidden = true; return; }
+  const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
+  btn.hidden = false;
+  btn.innerHTML = `<span><span class="gi-pill ${v.cls}">${v.t}</span><span class="note" style="display:block">Подъём сахара · ГИ ≈ ${gi} · нагрузка ${gl}</span></span><span class="note">Подробнее ›</span>`;
+}
+$("gi-sum").addEventListener("click", () => openCalc(true));
+
 function renderGI() {
   const box = $("gi");
   const r = mealGI(plate);
-  if (r.gi == null) {
-    box.innerHTML = `<p class="note">${plate.length ? "В тарелке нет продуктов с известным ГИ и углеводами." : "Положите продукты в тарелку, и здесь появится оценка, как быстро и насколько сильно поднимется сахар."}</p>`;
-    return;
-  }
-  // Вывод и подписи считаются по одним и тем же округлённым числам, которые видит пользователь.
-  const gi = Math.round(r.gi), gl = Math.round(r.gl);
-  const v = giVerdict(gi, gl);
-  const giPos = Math.min(100, Math.max(0, gi));
-  const glPos = Math.min(100, gl / 40 * 100);
-  const xeSize = Number(settings.xe) || 12;
-  const totalXE = plate.reduce((s, it) => s + itemCarbs(it), 0) / xeSize;
-  let html = `<div class="gi-head"><span class="gi-pill ${v.cls}">${v.t}</span></div>
-    <p class="gi-desc">${v.d}</p>
-    <div class="gi-row"><span>Скорость: ГИ блюда ≈ <b class="num">${gi}</b> (${giWord(gi)})</span></div>
+  if (r.gi == null) { box.innerHTML = `<p class="note">${plate.length ? "В тарелке нет продуктов с известным ГИ и углеводами." : "Положите продукты в тарелку."}</p>`; return; }
+  const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
+  const giPos = Math.min(100, Math.max(0, gi)), glPos = Math.min(100, gl / 40 * 100);
+  const totalXE = totalCarbs() / xeSize();
+  let html = `<div><span class="gi-pill ${v.cls}">${v.t}</span></div>
+    <p style="font-size:.92rem">${v.d}</p>
+    <div class="gi-row">Скорость: ГИ блюда ≈ <b class="num">${gi}</b> (${giWord(gi)})</div>
     <div class="gi-scale" role="img" aria-label="Скорость, ГИ ${gi}"><i style="left:${giPos}%"></i></div>
     <div class="gi-ticks num"><span>0</span><span style="left:55%">55</span><span style="left:70%">70</span><span>100</span></div>
-    <div class="gi-row"><span>Сила: гликемическая нагрузка <b class="num">${gl}</b> (${glWord(gl)})</span></div>
+    <div class="gi-row">Сила: гликемическая нагрузка <b class="num">${gl}</b> (${glWord(gl)})</div>
     <div class="gi-scale gl" role="img" aria-label="Сила, нагрузка ${gl}"><i style="left:${glPos}%"></i></div>
     <div class="gi-ticks num"><span>0</span><span style="left:25%">10</span><span style="left:50%">20</span><span>40+</span></div>`;
-  if (totalXE > 7) html += `<div class="alert danger">${fmt(totalXE)} ХЕ за один приём. Обычно советуют не больше 7 ХЕ за раз: от такого количества сахар поднимется резко и надолго, и ошибка в дозе обойдётся дороже. Проверьте вес.</div>`;
+  if (totalXE > 7) html += `<div class="alert danger">${isXE() ? fmt(totalXE) + " ХЕ" : fmt(totalCarbs()) + " г углеводов"} за один приём. Обычно советуют не больше 7 ХЕ за раз: сахар поднимется сильно и надолго, а ошибка в дозе обойдётся дороже. Проверьте вес.</div>`;
   if (r.top && plate.filter(p => itemCarbs(p) > 0).length > 1) html += `<ul class="steps"><li><span>Больше всего влияет</span><span class="wrap">${esc(r.top.n)}</span></li></ul>`;
-  if (r.cEst > 0) html += `<p class="note">Для части продуктов (${fmt(r.cEst)} г углеводов) табличного ГИ нет, у них стоит оценка по похожему продукту, помеченная «≈».</p>`;
-  if (r.cUnknown > 0) html += `<p class="note">У ${fmt(r.cUnknown)} г углеводов ГИ неизвестен (свои продукты без ГИ), они в оценку не вошли.</p>`;
-  html += `<p class="note">Это ориентир. Жир, белок и клетчатка в той же еде замедляют подъём; жирная еда может поднимать сахар позже, через 3–5 часов. Разваренная каша поднимает сахар быстрее, чем крупа «на зубок». Когда колоть при быстрых и медленных блюдах, обсудите с врачом.</p>`;
+  if (r.cEst > 0) html += `<p class="note">Для части продуктов (${fmt(r.cEst)} г углеводов) табличного ГИ нет, у них стоит оценка, помеченная «≈».</p>`;
+  if (r.cUnknown > 0) html += `<p class="note">У ${fmt(r.cUnknown)} г углеводов ГИ неизвестен, они в оценку не вошли.</p>`;
+  html += `<p class="note">Это ориентир. Жир, белок и клетчатка замедляют подъём; жирная еда может поднимать сахар позже, через 3–5 часов. Разваренная каша поднимает сахар быстрее, чем крупа «на зубок». Когда колоть при быстрых и медленных блюдах, обсудите с врачом.</p>`;
   box.innerHTML = html;
 }
 
 // ================= Расчёт дозы =================
-// Чистая функция: все входы явные, ничего не подставляется по умолчанию.
-function calcDose({ carbs, xeSize, coef, bg, target, isf, recent, step, round = "nearest" }) {
+// Чистая функция: все входы явные. unit "xe": coef — единиц на 1 ХЕ; unit "g": coef — граммов углеводов на 1 ед.
+function calcDose({ carbs, unit, xeSize, coef, bg, target, isf, recent, step, round = "nearest" }) {
   const xe = carbs / xeSize;
-  const food = xe * coef;
+  const food = unit === "g" ? carbs / coef : xe * coef;
   let corr = 0, corrNote = null;
   if (bg == null) corrNote = "Сахар не введён: доза посчитана только на еду.";
   else if (target == null || !isf) corrNote = "Не заданы целевой сахар или чувствительность: подколка не посчитана.";
@@ -1069,97 +902,162 @@ function calcDose({ carbs, xeSize, coef, bg, target, isf, recent, step, round = 
   const lo = Math.max(0, Math.floor(units + 1e-9) * step), hi = Math.ceil(units - 1e-9) * step;
   return { xe, food, corr, raw: Math.max(0, raw), rawSigned: raw, total, lo, hi, corrNote, corrUsed: corrNote == null };
 }
-
-function renderDose(carbs) {
-  const box = $("dose");
-  const coef = parseNum(settings[period]);
-  const names = { morning: "утро", day: "день", evening: "вечер" };
+function computeDose() {
+  const coef = coefFor(period);
+  if (coef == null) return null;
   const bg = parseNum($("bg").value);
-  const parts = [];
-
-  if (bg != null && bg < 3.9) {
-    parts.push(`<div class="alert danger">Сахар ${fmt(bg)} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>`);
-  }
-  if (coef == null || !(coef > 0)) {
-    parts.push(`<div class="alert info">Не задан коэффициент на ${names[period]}. <button class="link" type="button" data-open-settings>Настроить коэффициенты</button></div>`);
-    box.innerHTML = parts.join(""); return;
-  }
-  if (!plate.length && bg == null) {
-    parts.push(`<p class="note">Положите продукты в тарелку и введите сахар, здесь появится доза.</p>`);
-    box.innerHTML = parts.join(""); return;
-  }
   const step = Number(settings.step) || 1;
   const round = settings.round === "down" ? "down" : "nearest";
-  const r = calcDose({ carbs, xeSize: Number(settings.xe) || 12, coef, bg, target: parseNum(settings.target), isf: parseNum(settings.isf), recent: $("recent").checked, step, round });
+  const r = calcDose({ carbs: totalCarbs(), unit: isXE() ? "xe" : "g", xeSize: xeSize(), coef, bg, target: parseNum(settings.target), isf: parseNum(settings.isf), recent: $("recent").checked, step, round });
+  return { r, coef, bg, step, round };
+}
+function renderCalc() {
+  const c = totalCarbs();
+  $("calc-total").innerHTML = `На тарелке: <b>${carbsText(c)}</b>`;
+  renderPeriodButtons();
+  renderGI();
+  const box = $("dose");
+  const parts = [];
+  const bg = parseNum($("bg").value);
+  if (bg != null && bg < 3.9) parts.push(`<div class="alert danger">Сахар ${fmt(bg)} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>`);
+  const d = computeDose();
+  if (!d) {
+    parts.push(`<div class="alert info">Не задан коэффициент на ${PERIOD_NAMES[period]}. <button class="link" type="button" data-go-settings>Открыть настройки</button></div>`);
+    box.innerHTML = parts.join(""); return;
+  }
+  const { r, coef, step, round } = d;
   const sign = r.corr >= 0 ? "+" : "−";
   const roundedUp = r.total > r.raw + 1e-9;
   parts.push(`<div class="big"><b>${fmt(r.total, 1)}</b><span>ед. набрать на ручке</span></div>`);
-  parts.push(`<p class="note" style="margin:0">Точный расчёт: <b class="num">${fmt(r.raw, 2)} ед.</b>${r.lo !== r.hi ? ` Между ${fmt(r.lo, 1)} и ${fmt(r.hi, 1)} ед., ${round === "down" ? "округлено вниз" : "выбрано ближайшее"}.` : ""}</p>`);
-  let rows = `<li><span>На еду: ${fmt(r.xe)} ХЕ × ${fmt(coef, 2)} ед. (${names[period]})</span><span>${fmt(r.food, 2)} ед.</span></li>`;
+  parts.push(`<p class="note">Точный расчёт: <b class="num">${fmt(r.raw, 2)} ед.</b>${r.lo !== r.hi ? ` Между ${fmt(r.lo, 1)} и ${fmt(r.hi, 1)} ед., ${round === "down" ? "округлено вниз" : "выбрано ближайшее"}.` : ""}</p>`);
+  let rows = isXE()
+    ? `<li><span>На еду: ${fmt(r.xe)} ХЕ × ${fmt(coef, 2)} ед. (${PERIOD_NAMES[period]})</span><span>${fmt(r.food, 2)} ед.</span></li>`
+    : `<li><span>На еду: ${fmt(c)} г ÷ ${fmt(coef, 1)} г на 1 ед. (${PERIOD_NAMES[period]})</span><span>${fmt(r.food, 2)} ед.</span></li>`;
   if (r.corrUsed) rows += `<li><span>Подколка: (${fmt(bg)} − ${fmt(parseNum(settings.target))}) ÷ ${fmt(parseNum(settings.isf), 2)}</span><span>${sign}${fmt(Math.abs(r.corr), 2)} ед.</span></li>`;
   rows += `<li><span>Точная доза</span><span>${fmt(r.raw, 2)} ед.</span></li>
     <li><span>${round === "down" ? "Округлено вниз" : "Округлено до ближайшего"}, шаг ${fmt(step)} ед.</span><span><b>${fmt(r.total, 1)} ед.</b></span></li>`;
   parts.push(`<ul class="steps">${rows}</ul>`);
   if (r.corrNote) parts.push(`<div class="alert info">${r.corrNote}</div>`);
-  if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) parts.push(`<div class="alert warn">Округление меняет дозу на ${fmt(Math.abs(r.total - r.raw), 2)} ед. (${roundedUp ? "больше" : "меньше"} расчёта). Если есть ручка с шагом 0,5 ед., доза будет точнее.</div>`);
+  if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) parts.push(`<div class="alert warn">Округление меняет дозу на ${fmt(Math.abs(r.total - r.raw), 2)} ед. (${roundedUp ? "больше" : "меньше"} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>`);
   if (r.rawSigned < 0) parts.push(`<div class="alert warn">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>`);
   if (bg != null && bg >= 13.9) parts.push(`<div class="alert warn">Сахар ${fmt(bg)} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>`);
   const max = parseNum(settings.max);
   if (max != null && r.total > max) parts.push(`<div class="alert danger">Доза больше ${fmt(max)} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>`);
   box.innerHTML = parts.join("");
 }
+function renderPeriodButtons() { document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === period))); }
+document.querySelectorAll("#period button").forEach(b => b.addEventListener("click", () => { period = b.dataset.p; renderCalc(); renderBar(); }));
+$("bg").addEventListener("input", () => { renderCalc(); renderBar(); });
+$("recent").addEventListener("change", () => { renderCalc(); renderBar(); });
 
-// ================= Время суток =================
-function renderPeriod() { document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === period))); }
-document.querySelectorAll("#period button").forEach(b => b.addEventListener("click", () => { period = b.dataset.p; renderPeriod(); updateNumbers(); }));
+// ================= Окна и разделы =================
+function showDialog(id) { const d = $(id); if (typeof d.showModal === "function") { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); }
+function closeDialog(id) { const d = $(id); if (!d.open) return; if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); }
+document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => closeDialog(b.closest("dialog").id)));
+function openAdd(query) {
+  $("q").value = query || "";
+  activeCat = "all";
+  renderChips(); renderResults();
+  $("free-form").hidden = true;
+  showDialog("add-dlg");
+  $("results").parentElement.scrollTop = 0;
+  setTimeout(() => $("q").focus(), 50);
+}
+function openFree() { openAdd(""); $("free-form").hidden = false; $("f-msg").textContent = ""; setTimeout(() => { $("free-form").scrollIntoView({ block: "center" }); $("f-g").focus(); }, 80); }
+function openCalc(toGI) {
+  period = period || autoPeriod();
+  renderCalc();
+  showDialog("calc-dlg");
+  if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
+}
+function goSettings() { closeDialog("add-dlg"); closeDialog("calc-dlg"); if (location.hash !== "#settings") location.hash = "settings"; else showView(); }
+function goPlate() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); showView(); }
+function showView() {
+  const s = location.hash === "#settings";
+  $("view-settings").hidden = !s; $("view-plate").hidden = s;
+  $("bar").hidden = s || plate.length === 0;
+  if (s) { loadSettingsForm(); renderOwn(); renderDiag(); window.scrollTo(0, 0); }
+  else renderAll();
+}
+window.addEventListener("hashchange", showView);
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-open-add],[data-open-free],[data-go-settings]");
+  if (!t) return;
+  if (t.hasAttribute("data-open-add")) openAdd("");
+  else if (t.hasAttribute("data-open-free")) openFree();
+  else goSettings();
+});
+$("open-settings").addEventListener("click", goSettings);
+$("back").addEventListener("click", () => { if (history.length > 1 && location.hash === "#settings") history.back(); else goPlate(); });
+$("clear").addEventListener("click", () => {
+  const b = $("clear");
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно очистить? Нажмите ещё раз"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Очистить тарелку"; }, 4000); return; }
+  b.dataset.armed = ""; b.textContent = "Очистить тарелку";
+  plate = []; $("bg").value = ""; $("recent").checked = false; savePlate(); renderPlate(); window.scrollTo(0, 0);
+});
+$("q0").addEventListener("input", renderInline);
+$("q").addEventListener("input", renderResults);
 
 // ================= Настройки =================
+function renderUnitSeg() {
+  document.querySelectorAll("#s-unit button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.u === (formUnit || settings.unit))));
+  const g = (formUnit || settings.unit) === "g";
+  $("coef-xe").hidden = g; $("coef-g").hidden = !g; $("s-xe-wrap").hidden = g;
+  $("unit-note").textContent = g
+    ? "Везде показываются граммы углеводов. Коэффициент: сколько граммов углеводов покрывает 1 единица инсулина (например, 1 ед. на 10 г)."
+    : "Везде показываются хлебные единицы и граммы. Коэффициент: сколько единиц инсулина нужно на 1 ХЕ.";
+}
+let formUnit = null;
+document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => { formUnit = b.dataset.u; renderUnitSeg(); }));
 function loadSettingsForm() {
+  formUnit = settings.unit === "g" ? "g" : "xe";
   $("s-xe").value = String(settings.xe || 12);
-  for (const k of ["morning", "day", "evening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : String(settings[k]).replace(".", ",");
+  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : String(settings[k]).replace(".", ",");
   $("s-step").value = String(settings.step || 1);
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
-  updateSettingsSummary();
+  renderUnitSeg();
 }
-function hasCoefs() { return ["morning", "day", "evening"].some(k => parseNum(settings[k]) != null); }
-function updateSettingsSummary() {
-  const f = v => parseNum(v) == null ? "—" : fmt(parseNum(v), 2);
-  const has = hasCoefs();
-  $("settings-card").classList.toggle("empty", !has);
-  $("s-title").textContent = has ? "Мои коэффициенты" : "Шаг 1. Мои коэффициенты";
-  $("s-sub").textContent = has
-    ? `На 1 ХЕ: утро ${f(settings.morning)} · день ${f(settings.day)} · вечер ${f(settings.evening)} ед.` + (parseNum(settings.target) != null ? ` · цель ${fmt(parseNum(settings.target))}` : "")
-    : "Впишите числа от врача: без них доза не считается";
-  $("open-settings").textContent = has ? "Изменить" : "Настроить";
-}
-function openSettings() {
-  renderDiag();
-  loadSettingsForm(); // каждый раз показываем сохранённые числа: несохранённые правки после «Отмена» не остаются
-  const d = $("settings-dlg");
-  if (typeof d.showModal === "function") { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
-  setTimeout(() => $("s-morning").focus(), 50);
-}
-function closeSettings() {
-  const d = $("settings-dlg");
-  if (typeof d.close === "function") d.close(); else d.removeAttribute("open");
-}
-document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-open-settings]")) openSettings(); });
-$("dlg-close").addEventListener("click", closeSettings);
-$("dlg-cancel").addEventListener("click", closeSettings);
-$("settings-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) closeSettings(); }); // клик по затемнению
 $("save").addEventListener("click", () => {
-  const s = { xe: Number($("s-xe").value), step: Number($("s-step").value), round: $("s-round").value };
-  for (const k of ["morning", "day", "evening", "target", "isf", "max"]) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
+  const s = { unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value), step: Number($("s-step").value), round: $("s-round").value };
+  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
   settings = s;
   const ok = persist();
   loadSettingsForm();
   $("saved").textContent = ok ? "Сохранено в телефоне" : "Не удалось сохранить: числа действуют до закрытия приложения";
-  closeSettings();
   $("saved").hidden = false; setTimeout(() => { $("saved").hidden = true; }, 3000);
-  updateNumbers();
+  renderDiag();
 });
+function renderUnitsSub() {
+  const f = p => { const v = coefFor(p); return v == null ? "—" : fmt(v, 2); };
+  $("units-sub").textContent = !hasCoefs() ? "Коэффициенты не заданы"
+    : isXE() ? `Считаю в ХЕ (1 ХЕ = ${xeSize()} г) · на 1 ХЕ: ${f("morning")} / ${f("day")} / ${f("evening")} ед.`
+    : `Считаю в граммах · 1 ед. на ${f("morning")} / ${f("day")} / ${f("evening")} г`;
+  $("setup-banner").hidden = hasCoefs();
+}
 
-// ================= Свои продукты =================
+// ---- Мои продукты и свои значения ----
+function renderOwn() {
+  const box = $("own-list"); box.innerHTML = "";
+  if (!custom.length) box.innerHTML = '<p class="note">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>';
+  for (const c of custom) {
+    const r = document.createElement("div"); r.className = "set-item";
+    const t = document.createElement("span"); t.textContent = `${c.n} · ${fmt(c.k)} г на 100 г`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Изменить";
+    b.addEventListener("click", () => startEdit(c.id));
+    r.append(t, b); box.appendChild(r);
+  }
+  const names = Object.keys(overrides);
+  $("ov-wrap").hidden = !names.length;
+  const ob = $("ov-list"); ob.innerHTML = "";
+  for (const n of names) {
+    const base = BASE.find(b => b.n === n);
+    const r = document.createElement("div"); r.className = "set-item";
+    const t = document.createElement("span"); t.textContent = `${n} · ${fmt(overrides[n].k)} г` + (base ? ` (в таблице ${fmt(base.k)})` : "");
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Изменить";
+    b.addEventListener("click", () => startOverride(n));
+    r.append(t, b); ob.appendChild(r);
+  }
+}
 function fillCatSelect() {
   const sel = $("c-cat"); sel.innerHTML = "";
   for (const c of ["Мои продукты", ...CATS]) { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); }
@@ -1169,7 +1067,30 @@ function setOverrideMode(on) {
   for (const id of ["c-cat-wrap", "c-por-wrap"]) $(id).hidden = on;
   $("c-intro").textContent = on
     ? "Впишите углеводы на 100 г с вашей упаковки. Значение заменит табличное для этого продукта везде, пока вы его не вернёте."
-    : "Всё нужное есть на упаковке, в строке «углеводы» на 100 г. Ваши продукты сохраняются на этом устройстве и появляются в списке с пометкой «свой».";
+    : "Всё нужное есть на упаковке, в строке «углеводы» на 100 г. Ваши продукты хранятся в этом телефоне и появляются в поиске с пометкой «свой».";
+}
+function resetForm() {
+  editingId = null; editingOverride = null; setOverrideMode(false);
+  for (const id of ["c-name", "c-k", "c-gi", "c-pl", "c-pg"]) $(id).value = "";
+  $("c-cat").value = "Мои продукты";
+  $("c-title").textContent = "Новый продукт"; $("c-add").textContent = "Сохранить продукт";
+  $("c-del").hidden = true; $("c-del").dataset.armed = ""; $("c-del").textContent = "Удалить";
+}
+function openForm() {
+  goSettings();
+  $("custom-panel").hidden = false;
+  setTimeout(() => { $("custom-panel").scrollIntoView({ behavior: "smooth", block: "start" }); if (!$("c-name").disabled) $("c-name").focus(); else $("c-k").focus(); }, 120);
+}
+function startNew() { resetForm(); $("c-msg").textContent = ""; openForm(); }
+function startEdit(id) {
+  const c = custom.find(x => x.id === id); if (!c) return;
+  resetForm(); editingId = id;
+  $("c-name").value = c.n; $("c-k").value = String(c.k).replace(".", ",");
+  $("c-gi").value = c.gi == null ? "" : String(c.gi); $("c-cat").value = c.cat;
+  $("c-pl").value = c.pl || ""; $("c-pg").value = c.pg ? String(c.pg).replace(".", ",") : "";
+  $("c-title").textContent = "Изменить продукт"; $("c-add").textContent = "Сохранить изменения";
+  $("c-del").hidden = false; $("c-msg").textContent = "";
+  openForm();
 }
 function startOverride(name) {
   const base = BASE.find(b => b.n === name); if (!base) return;
@@ -1179,33 +1100,9 @@ function startOverride(name) {
   $("c-k").value = String(o ? o.k : base.k).replace(".", ",");
   const gi = o && o.gi !== undefined ? o.gi : base.gi;
   $("c-gi").value = gi == null ? "" : String(gi);
-  $("c-title").textContent = "Своё значение для продукта";
-  $("c-add").textContent = "Сохранить значение";
-  $("c-cancel").hidden = false;
+  $("c-title").textContent = "Своё значение для продукта"; $("c-add").textContent = "Сохранить значение";
   if (o) { $("c-del").hidden = false; $("c-del").textContent = `Вернуть табличное (${fmt(base.k)} г)`; }
   $("c-msg").textContent = `В таблице: ${fmt(base.k)} г углеводов на 100 г${base.range ? `, на упаковках бывает ${base.range} г` : ""}.`;
-  openForm();
-}
-function resetForm() {
-  editingId = null; editingOverride = null; setOverrideMode(false);
-  for (const id of ["c-name", "c-k", "c-gi", "c-pl", "c-pg"]) $(id).value = "";
-  $("c-cat").value = "Мои продукты";
-  $("c-title").textContent = "Добавить свой продукт";
-  $("c-add").textContent = "Сохранить продукт";
-  $("c-cancel").hidden = true; $("c-del").hidden = true; $("c-del").dataset.armed = "";
-  $("c-del").textContent = "Удалить";
-}
-function openForm() { $("custom").open = true; $("custom").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("c-name").focus(), 300); }
-function startEdit(id) {
-  const c = custom.find(x => x.id === id); if (!c) return;
-  resetForm(); editingId = id;
-  $("c-name").value = c.n; $("c-k").value = String(c.k).replace(".", ",");
-  $("c-gi").value = c.gi == null ? "" : String(c.gi); $("c-cat").value = c.cat;
-  $("c-pl").value = c.pl || ""; $("c-pg").value = c.pg ? String(c.pg).replace(".", ",") : "";
-  $("c-title").textContent = "Изменить продукт";
-  $("c-add").textContent = "Сохранить изменения";
-  $("c-cancel").hidden = false; $("c-del").hidden = false;
-  $("c-msg").textContent = "";
   openForm();
 }
 function prefillFromPlate(it) {
@@ -1218,59 +1115,68 @@ function prefillFromPlate(it) {
   $("c-msg").textContent = "Проверьте название и нажмите «Сохранить продукт».";
   openForm();
 }
+$("own-new").addEventListener("click", startNew);
+$("own-from-add").addEventListener("click", startNew);
+$("c-close").addEventListener("click", () => { resetForm(); $("c-msg").textContent = ""; $("custom-panel").hidden = true; });
 $("c-add").addEventListener("click", () => {
-  if (editingOverride) {
-    const name = editingOverride, k = parseNum($("c-k").value);
-    if (k == null || k < 0 || k > 100) { $("c-msg").textContent = "Углеводы на 100 г: число от 0 до 100."; return; }
-    const giRaw = $("c-gi").value.trim(), gi = parseNum(giRaw);
-    if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("c-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
-    overrides[name] = { k, gi: giRaw === "" ? null : Math.round(gi) };
-    const ok = persist();
-    resetForm();
-    $("c-msg").textContent = `«${name}»: теперь ${fmt(k)} г на 100 г. Уже лежащее в тарелке не меняется, добавьте продукт заново.` + (ok ? "" : " Внимание: на устройстве сохранить не удалось.");
-    renderResults(); return;
-  }
-  const n = $("c-name").value.trim(); const k = parseNum($("c-k").value);
-  if (!n) { $("c-msg").textContent = "Впишите название."; return; }
+  const giRaw = $("c-gi").value.trim(), gi = parseNum(giRaw);
+  const k = parseNum($("c-k").value);
   if (k == null || k < 0 || k > 100) { $("c-msg").textContent = "Углеводы на 100 г: число от 0 до 100."; return; }
-  const giRaw = $("c-gi").value.trim(); const gi = parseNum(giRaw);
   if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("c-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
-  const pgRaw = $("c-pg").value.trim(); const pg = parseNum(pgRaw);
-  if (pgRaw !== "" && !(pg > 0)) { $("c-msg").textContent = "Вес порции: число больше 0 или оставьте пустым."; return; }
-  if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) {
-    $("c-msg").textContent = "Продукт с таким названием уже есть. Добавьте уточнение, например марку."; return;
+  if (editingOverride) {
+    const name = editingOverride;
+    overrides[name] = { k, gi: giRaw === "" ? null : Math.round(gi) };
+    const ok = persist(); resetForm(); renderOwn();
+    $("c-msg").textContent = `«${name}»: теперь ${fmt(k)} г на 100 г. Уже лежащее в тарелке не меняется, добавьте продукт заново.` + (ok ? "" : " Внимание: сохранить не удалось.");
+    return;
   }
+  const n = $("c-name").value.trim();
+  if (!n) { $("c-msg").textContent = "Впишите название."; return; }
+  const pgRaw = $("c-pg").value.trim(), pg = parseNum(pgRaw);
+  if (pgRaw !== "" && !(pg > 0)) { $("c-msg").textContent = "Вес порции: число больше 0 или оставьте пустым."; return; }
+  if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { $("c-msg").textContent = "Продукт с таким названием уже есть. Добавьте уточнение, например марку."; return; }
   const rec = { id: editingId || ("c" + Date.now().toString(36)), n, k, gi: gi == null ? null : Math.round(gi), cat: $("c-cat").value, pl: $("c-pl").value.trim(), pg: pg || null };
   const wasEdit = !!editingId;
   custom = wasEdit ? custom.map(c => c.id === editingId ? rec : c) : [rec, ...custom];
-  const ok = persist();
-  resetForm();
-  $("c-msg").textContent = (wasEdit ? `«${n}» изменён.` : `«${n}» добавлен в раздел «${rec.cat}».`) + (ok ? "" : " Внимание: на устройстве сохранить не удалось.");
-  renderChips(); renderResults();
+  const ok = persist(); resetForm(); renderOwn();
+  $("c-msg").textContent = (wasEdit ? `«${n}» изменён.` : `«${n}» добавлен в раздел «${rec.cat}».`) + (ok ? "" : " Внимание: сохранить не удалось.");
 });
-$("c-cancel").addEventListener("click", () => { resetForm(); $("c-msg").textContent = ""; });
 $("c-del").addEventListener("click", () => {
   const b = $("c-del");
-  if (editingOverride) {
-    const name = editingOverride; delete overrides[name]; persist();
-    resetForm(); $("c-msg").textContent = `«${name}»: снова табличное значение.`; renderResults(); return;
-  }
+  if (editingOverride) { const name = editingOverride; delete overrides[name]; persist(); resetForm(); renderOwn(); $("c-msg").textContent = `«${name}»: снова табличное значение.`; return; }
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить? Нажмите ещё раз"; return; }
   const c = custom.find(x => x.id === editingId);
   custom = custom.filter(x => x.id !== editingId);
-  persist();
-  resetForm();
+  persist(); resetForm(); renderOwn();
   $("c-msg").textContent = c ? `«${c.n}» удалён.` : "";
-  renderChips(); renderResults();
 });
 
-// ================= Резервная копия =================
+// ---- Резервная копия ----
+function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 3, settings, custom, overrides }, null, 1); }
 $("b-copy").addEventListener("click", () => {
-  const text = JSON.stringify({ app: "kalkulyator-xe", v: 2, settings, custom, overrides });
+  const text = backupJson();
   $("b-text").value = text;
   const done = () => { $("b-msg").textContent = "Скопировано. Вставьте в «Заметки» или отправьте себе."; };
-  const fallback = () => { $("b-text").focus(); $("b-text").select(); $("b-msg").textContent = "Текст выделен в поле ниже: скопируйте его вручную."; };
+  const fallback = () => { $("b-text").focus(); $("b-text").select(); $("b-msg").textContent = "Текст выделен в поле: скопируйте его вручную."; };
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+});
+$("b-save").addEventListener("click", async () => {
+  const name = "kalkulyator-xe-" + new Date().toISOString().slice(0, 10) + ".json";
+  const blob = new Blob([backupJson()], { type: "application/json" });
+  try {
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Копия калькулятора ХЕ" }); $("b-msg").textContent = "Готово. Выберите «Сохранить в Файлы», чтобы копия не потерялась."; return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $("b-msg").textContent = "Файл копии сохранён: " + name;
+});
+$("b-file").addEventListener("change", () => {
+  const f = $("b-file").files && $("b-file").files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => { $("b-text").value = String(reader.result || ""); $("b-msg").textContent = "Файл открыт. Проверьте и нажмите «Восстановить из текста»."; $("b-file").value = ""; };
+  reader.onerror = () => { $("b-msg").textContent = "Не получилось прочитать файл."; };
+  reader.readAsText(f);
 });
 $("b-restore").addEventListener("click", () => {
   const b = $("b-restore");
@@ -1279,63 +1185,16 @@ $("b-restore").addEventListener("click", () => {
   if (!data || data.app !== "kalkulyator-xe" || !Array.isArray(data.custom) || typeof data.settings !== "object") { $("b-msg").textContent = "Это не похоже на копию из этого калькулятора."; return; }
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Заменить текущие данные? Нажмите ещё раз"; return; }
   b.dataset.armed = ""; b.textContent = "Восстановить из текста";
-  custom = data.custom.filter(c => c && c.n && Number.isFinite(Number(c.k))).map(c => ({ id: c.id || ("c" + Math.random().toString(36).slice(2)), n: String(c.n), k: Number(c.k), gi: c.gi == null ? null : Number(c.gi), cat: c.cat || "Мои продукты", pl: c.pl || "", pg: c.pg || null }));
-  settings = data.settings;
+  custom = normCustom(data.custom);
+  settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, data.settings);
   if (data.overrides && typeof data.overrides === "object") overrides = data.overrides;
-  persist();
-  loadSettingsForm(); renderChips(); renderResults(); updateNumbers();
+  persist(); loadSettingsForm(); renderOwn(); renderDiag();
   $("b-msg").textContent = `Восстановлено: ${custom.length} своих продуктов, ${Object.keys(overrides).length} своих значений и коэффициенты.`;
 });
 
-// ================= Резервная копия файлом =================
-function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 2, settings, custom, overrides }, null, 1); }
-$("b-save").addEventListener("click", async () => {
-  const name = "kalkulyator-xe-" + new Date().toISOString().slice(0, 10) + ".json";
-  const blob = new Blob([backupJson()], { type: "application/json" });
-  try {
-    const file = new File([blob], name, { type: "application/json" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Копия калькулятора ХЕ" });
-      $("b-msg").textContent = "Готово. Выберите «Сохранить в Файлы», чтобы копия не потерялась.";
-      return;
-    }
-  } catch (e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  $("b-msg").textContent = "Файл копии сохранён: " + name;
-});
-$("b-file").addEventListener("change", () => {
-  const f = $("b-file").files && $("b-file").files[0];
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    $("b-text").value = String(reader.result || "");
-    $("b-msg").textContent = "Файл открыт. Проверьте и нажмите «Восстановить из текста».";
-    $("b-file").value = "";
-  };
-  reader.onerror = () => { $("b-msg").textContent = "Не получилось прочитать файл."; };
-  reader.readAsText(f);
-});
-
-// ================= Старт =================
-$("q").addEventListener("input", renderResults);
-$("bg").addEventListener("input", updateNumbers);
-$("recent").addEventListener("change", updateNumbers);
-$("clear").addEventListener("click", () => { plate = []; renderPlate(); });
-
-// ================= Продукт без базы =================
-function toggleFree(open) {
-  $("free-form").hidden = !open;
-  $("free-toggle").setAttribute("aria-expanded", String(open));
-  $("free-toggle").hidden = open;
-  if (open) { $("f-msg").textContent = ""; setTimeout(() => $("f-g").focus(), 0); }
-  else for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
-}
+// ---- Продукт без базы ----
 let freeCount = 0;
-$("free-toggle").addEventListener("click", () => toggleFree(true));
-$("f-cancel").addEventListener("click", () => toggleFree(false));
+$("free-toggle").addEventListener("click", () => { $("free-form").hidden = !$("free-form").hidden; if (!$("free-form").hidden) setTimeout(() => $("f-g").focus(), 30); });
 $("f-add").addEventListener("click", () => {
   const g = parseNum($("f-g").value), k = parseNum($("f-k").value);
   const giRaw = $("f-gi").value.trim(), gi = parseNum(giRaw);
@@ -1343,23 +1202,18 @@ $("f-add").addEventListener("click", () => {
   if (k == null || k < 0 || k > 100) { $("f-msg").textContent = "Углеводы на 100 г: число от 0 до 100."; return; }
   if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("f-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
   const n = $("f-name").value.trim() || `Продукт без базы ${++freeCount}`;
-  toggleFree(false);
+  for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
+  $("free-form").hidden = true;
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });
 });
 
+// ================= Старт =================
+function renderAll() { renderUnitsSub(); renderPlate(); if (!plate.length) renderInline(); }
 fillCatSelect();
 resetForm();
-loadSettingsForm();
-storageReady.then(() => { if (!hasCoefs() && !$("settings-dlg").open) openSettings(); });
-renderPeriod();
-renderChips();
-renderResults();
-renderPlate();
-
-// ================= Офлайн-режим =================
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
-}
+showView();
+storageReady.then(() => { if (location.hash === "#settings") { loadSettingsForm(); renderOwn(); } });
+if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 </script>
 </body>
 </html>
