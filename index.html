@@ -35,6 +35,8 @@
   --ok: #1f7a4d;
   --ok-soft: #e2f4ea;
   --shadow: 0 -6px 24px rgba(22, 32, 44, .10);
+  --plus-bg: #eef1f5;
+  --plus-shadow: rgba(22, 32, 44, .22);
   --font-display: "Onest", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r: 14px;
@@ -45,6 +47,7 @@
     --accent: #7fb2ef; --accent-soft: #1c2d42; --on-accent: #0f141a; --warn: #f0b75a; --warn-soft: #33270f;
     --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
     --shadow: 0 -6px 24px rgba(0, 0, 0, .45);
+    --plus-bg: #121921; --plus-shadow: rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 }
@@ -114,6 +117,22 @@ button.icon { border: 0; background: none; color: var(--muted); font-size: 1.4re
 .tag.dry { color: var(--warn); background: var(--warn-soft); }
 .empty { color: var(--muted); padding: 12px; font-size: .9rem; }
 
+/* Start screen (empty plate) */
+.start { min-height: calc(100dvh - 140px); display: grid; align-content: center; justify-items: center; gap: 30px; text-align: center; padding-block: 24px; }
+.start-title { font-family: var(--font-body); font-weight: 500; font-size: 1.55rem; line-height: 1.3; max-width: 15em; }
+.plus-btn { width: 132px; height: 132px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; padding: 0;
+  background: radial-gradient(circle at 50% 30%, var(--surface), var(--plus-bg) 85%);
+  box-shadow: 0 22px 44px var(--plus-shadow), 0 2px 0 var(--surface) inset; color: var(--fg); transition: transform .12s ease, box-shadow .12s ease; }
+.plus-btn span { font-size: 4.2rem; font-weight: 300; line-height: 1; margin-top: -6px; }
+.plus-btn:active { transform: scale(.96); box-shadow: 0 10px 24px var(--plus-shadow); }
+.start-recent { display: grid; gap: 12px; justify-items: center; max-width: 420px; }
+.start-recent .note { font-size: .95rem; color: var(--fg); }
+.start-recent .chips { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 8px; }
+.start-recent .chip { font-size: .95rem; padding: 8px 16px; box-shadow: 0 2px 6px rgba(22, 32, 44, .06); }
+.gear { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; padding: 0; color: var(--muted); box-shadow: 0 2px 6px rgba(22, 32, 44, .06); flex: none; margin-left: auto; }
+.alt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.alt { padding: 11px 10px; font-weight: 500; }
+.alt[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 /* Empty plate */
 .hero-empty { text-align: left; }
 .plate-mark { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 1.4rem; }
@@ -205,11 +224,11 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
 <!-- ======================= Главная: тарелка ======================= -->
 <main class="wrap view" id="view-plate">
   <div class="topbar">
-    <div>
+    <div id="plate-title">
       <h1>Тарелка</h1>
       <p class="sub" id="units-sub"></p>
     </div>
-    <button type="button" id="open-settings" style="white-space:nowrap;flex:none">⚙︎ Настройки</button>
+    <button type="button" class="gear" id="open-settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
   </div>
 
   <div class="alert info row between" id="setup-banner" hidden>
@@ -217,22 +236,12 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <button class="primary" type="button" data-go-settings>Настроить</button>
   </div>
 
-  <!-- Пустая тарелка -->
-  <section class="panel hero-empty" id="empty-plate" aria-labelledby="h-empty">
-    <div class="row" style="gap:14px;flex-wrap:nowrap">
-      <div class="plate-mark" aria-hidden="true" style="flex:none">○</div>
-      <div>
-        <h2 id="h-empty">Тарелка пуста</h2>
-        <p class="note">Найдите первый продукт и положите его в тарелку.</p>
-      </div>
-    </div>
-    <input class="search" id="q0" type="search" placeholder="Найти: гречка, банан, хлеб…" autocomplete="off" aria-label="Поиск продукта">
-    <div class="results" id="results0" hidden></div>
-    <div id="recent0"></div>
-    <div class="row" style="gap:6px 18px">
-      <button class="link" type="button" data-open-add>Все продукты по разделам</button>
-      <button class="link" type="button" data-open-free>Продукт без базы</button>
-    </div>
+  <!-- Пустая тарелка: стартовый экран -->
+  <section class="start" id="empty-plate" aria-labelledby="h-empty">
+    <h2 class="start-title" id="h-empty">Добавьте первый продукт на тарелку</h2>
+    <button class="plus-btn" type="button" data-open-add aria-label="Добавить продукт"><span aria-hidden="true">+</span></button>
+    <div class="start-recent" id="recent0"></div>
+    <button class="link" type="button" data-go-settings id="start-setup" hidden>Сначала настройте коэффициенты от врача</button>
   </section>
 
   <!-- Тарелка с продуктами -->
@@ -356,7 +365,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p>Сборка 3 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p>Сборка 4 · 30.11.2026 · работает без интернета после первого открытия</p>
   </section>
 </main>
 
@@ -368,30 +377,26 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
       <button class="icon" type="button" data-close aria-label="Закрыть">×</button>
     </div>
     <div class="sheet-body">
-      <input class="search" id="q" type="search" placeholder="Найти: гречка, банан, хлеб…" autocomplete="off" aria-label="Поиск продукта">
-      <div class="chips" id="chips" role="group" aria-label="Разделы"></div>
+      <input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
+      <div class="alt-row">
+        <button type="button" class="alt" id="cat-btn" aria-pressed="false"><span aria-hidden="true">☰</span> Каталог</button>
+        <button type="button" class="alt" id="free-toggle" aria-pressed="false"><span aria-hidden="true">✎</span> Без базы</button>
+      </div>
+      <div id="free-form" class="pot" hidden>
+        <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
+        <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
+        <div class="grid2">
+          <label>Вес, г<input id="f-g" type="text" inputmode="decimal" placeholder="например, 40"></label>
+          <label>Углеводов на 100 г<input id="f-k" type="text" inputmode="decimal" placeholder="например, 55"></label>
+        </div>
+        <label>ГИ, если знаете<input id="f-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
+        <div class="row"><button class="primary" id="f-add" type="button">Положить в тарелку</button></div>
+        <p class="note" id="f-msg" aria-live="polite"></p>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Разделы" hidden></div>
       <div class="results" id="results" role="list"></div>
       <p class="note">Справа: углеводы на 100 г и ГИ. Крупы, макароны и бобовые есть сухие (взвешиваете до варки — точнее всего) и варёные. ✎ — вписать свою цифру с упаковки.</p>
-      <div class="panel">
-        <div class="row between">
-          <h3>Нет нужного продукта?</h3>
-        </div>
-        <div class="row">
-          <button type="button" id="free-toggle">Добавить без базы</button>
-          <button type="button" id="own-from-add">Создать свой продукт</button>
-        </div>
-        <div id="free-form" class="pot" hidden>
-          <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
-          <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
-          <div class="grid2">
-            <label>Вес, г<input id="f-g" type="text" inputmode="decimal" placeholder="например, 40"></label>
-            <label>Углеводов на 100 г<input id="f-k" type="text" inputmode="decimal" placeholder="например, 55"></label>
-          </div>
-          <label>ГИ, если знаете<input id="f-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
-          <div class="row"><button class="primary" id="f-add" type="button">Положить в тарелку</button></div>
-          <p class="note" id="f-msg" aria-live="polite"></p>
-        </div>
-      </div>
+      <button class="link" type="button" id="own-from-add">+ Создать свой продукт в базе</button>
     </div>
   </div>
 </dialog>
@@ -431,7 +436,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </div>
 </dialog>
 
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
@@ -588,32 +593,14 @@ function searchFoods(query, cat) {
   return { byName: ranked, rest };
 }
 
-// Поиск на пустой тарелке: короткий список лучших совпадений.
-function renderInline() {
-  const q = $("q0").value;
-  const box = $("results0");
-  box.innerHTML = "";
-  if (!q.trim()) { box.hidden = true; renderRecent0(); return; }
-  $("recent0").innerHTML = "";
-  const { byName, rest } = searchFoods(q, "all");
-  const list = [...byName, ...rest].slice(0, 8);
-  box.hidden = false;
-  if (!list.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Попробуйте другое слово или «Продукт без базы».</div>'; return; }
-  for (const f of list) box.appendChild(foodRow(f));
-  if (byName.length + rest.length > 8) {
-    const more = document.createElement("button"); more.type = "button"; more.className = "link"; more.style.padding = "10px 12px";
-    more.textContent = `Показать все (${byName.length + rest.length})`;
-    more.addEventListener("click", () => openAdd(q));
-    box.appendChild(more);
-  }
-}
+// Стартовый экран: недавние продукты кнопками.
 function renderRecent0() {
   const box = $("recent0"); box.innerHTML = "";
   const foods = allFoods();
   const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean).slice(0, 6);
   if (!rec.length) return;
-  const t = document.createElement("p"); t.className = "note"; t.textContent = "Недавние"; t.style.marginBottom = "6px";
-  const row = document.createElement("div"); row.className = "chips"; row.style.flexWrap = "wrap";
+  const t = document.createElement("p"); t.className = "note"; t.textContent = "Недавние";
+  const row = document.createElement("div"); row.className = "chips";
   for (const f of rec) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = f.n; b.addEventListener("click", () => addToPlate(f)); row.appendChild(b); }
   box.append(t, row);
 }
@@ -629,20 +616,25 @@ function renderChips() {
     box.appendChild(b);
   }
 }
+// Окно «Добавить»: пока поле пустое — недавние; кнопка «Каталог» показывает все продукты по разделам.
+let catalogMode = false;
 function renderResults() {
   const q = $("q").value;
   const box = $("results"); box.innerHTML = "";
   const order = ["Мои продукты", ...CATS];
   const groups = [];
-  const { byName, rest } = searchFoods(q, activeCat);
-  if (q.trim()) {
+  const showCatalog = catalogMode && !q.trim();
+  $("chips").hidden = !showCatalog;
+  $("cat-btn").setAttribute("aria-pressed", String(catalogMode));
+  const { byName, rest } = searchFoods(q, showCatalog ? activeCat : "all");
+  if (!q.trim() && !catalogMode) {
+    const foods = allFoods(); const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
+    if (rec.length) groups.push(["Недавние", rec]);
+    else { box.innerHTML = '<div class="empty">Начните вводить название или откройте каталог.</div>'; return; }
+  } else if (q.trim()) {
     if (byName.length) groups.push(["Найдено", byName]);
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([`Ещё в разделе «${c}»`, items]); }
   } else {
-    if (activeCat === "all" && recent.length) {
-      const foods = allFoods(); const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
-      if (rec.length) groups.push(["Недавние", rec]);
-    }
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([c, items]); }
   }
   if (!groups.length) { box.innerHTML = '<div class="empty">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>'; return; }
@@ -663,7 +655,6 @@ function addToPlate(f) {
   if (!f.free) { recent = [f.n, ...recent.filter(n => n !== f.n)].slice(0, 8); LS.set("xe.recent", recent); }
   savePlate();
   closeDialog("add-dlg");
-  $("q0").value = ""; $("results0").hidden = true;
   renderPlate();
   // Прокрутить к новому продукту и выделить поле веса.
   const inp = document.querySelector(`[data-g="${item.id}"]`);
@@ -687,6 +678,7 @@ function renderPlate() {
   $("plate-card").hidden = empty;
   $("bar").hidden = empty;
   $("view-plate").classList.toggle("has-bar", !empty);
+  renderUnitsSub();
   if (empty) { renderRecent0(); $("gi-sum").hidden = true; return; }
   const box = $("plate"); box.innerHTML = "";
   if (!hintSeen) {
@@ -956,14 +948,16 @@ function closeDialog(id) { const d = $(id); if (!d.open) return; if (typeof d.cl
 document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => closeDialog(b.closest("dialog").id)));
 function openAdd(query) {
   $("q").value = query || "";
-  activeCat = "all";
+  activeCat = "all"; catalogMode = false;
   renderChips(); renderResults();
-  $("free-form").hidden = true;
+  setFree(false);
   showDialog("add-dlg");
   $("results").parentElement.scrollTop = 0;
-  setTimeout(() => $("q").focus(), 50);
+  $("q").focus(); // сразу, в том же нажатии: так iPhone поднимает клавиатуру
 }
-function openFree() { openAdd(""); $("free-form").hidden = false; $("f-msg").textContent = ""; setTimeout(() => { $("free-form").scrollIntoView({ block: "center" }); $("f-g").focus(); }, 80); }
+function setFree(open) { $("free-form").hidden = !open; $("free-toggle").setAttribute("aria-pressed", String(open)); if (open) $("f-msg").textContent = ""; }
+function openFree() { openAdd(""); setFree(true); $("f-g").focus(); }
+$("cat-btn").addEventListener("click", () => { catalogMode = !catalogMode; if (catalogMode) { $("q").value = ""; setFree(false); } activeCat = "all"; renderChips(); renderResults(); });
 function openCalc(toGI) {
   period = period || autoPeriod();
   renderCalc();
@@ -995,7 +989,6 @@ $("clear").addEventListener("click", () => {
   b.dataset.armed = ""; b.textContent = "Очистить тарелку";
   plate = []; $("bg").value = ""; $("recent").checked = false; savePlate(); renderPlate(); window.scrollTo(0, 0);
 });
-$("q0").addEventListener("input", renderInline);
 $("q").addEventListener("input", renderResults);
 
 // ================= Настройки =================
@@ -1032,7 +1025,10 @@ function renderUnitsSub() {
   $("units-sub").textContent = !hasCoefs() ? "Коэффициенты не заданы"
     : isXE() ? `Считаю в ХЕ (1 ХЕ = ${xeSize()} г) · на 1 ХЕ: ${f("morning")} / ${f("day")} / ${f("evening")} ед.`
     : `Считаю в граммах · 1 ед. на ${f("morning")} / ${f("day")} / ${f("evening")} г`;
-  $("setup-banner").hidden = hasCoefs();
+  const empty = plate.length === 0;
+  $("setup-banner").hidden = hasCoefs() || empty;
+  $("start-setup").hidden = hasCoefs() || !empty;
+  $("plate-title").hidden = empty;
 }
 
 // ---- Мои продукты и свои значения ----
@@ -1194,7 +1190,7 @@ $("b-restore").addEventListener("click", () => {
 
 // ---- Продукт без базы ----
 let freeCount = 0;
-$("free-toggle").addEventListener("click", () => { $("free-form").hidden = !$("free-form").hidden; if (!$("free-form").hidden) setTimeout(() => $("f-g").focus(), 30); });
+$("free-toggle").addEventListener("click", () => { const open = $("free-form").hidden; setFree(open); if (open) { catalogMode = false; renderResults(); $("f-g").focus(); } });
 $("f-add").addEventListener("click", () => {
   const g = parseNum($("f-g").value), k = parseNum($("f-k").value);
   const giRaw = $("f-gi").value.trim(), gi = parseNum(giRaw);
@@ -1203,12 +1199,12 @@ $("f-add").addEventListener("click", () => {
   if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("f-msg").textContent = "ГИ: число от 0 до 110 или оставьте пустым."; return; }
   const n = $("f-name").value.trim() || `Продукт без базы ${++freeCount}`;
   for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
-  $("free-form").hidden = true;
+  setFree(false);
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });
 });
 
 // ================= Старт =================
-function renderAll() { renderUnitsSub(); renderPlate(); if (!plate.length) renderInline(); }
+function renderAll() { renderUnitsSub(); renderPlate(); }
 fillCatSelect();
 resetForm();
 showView();
