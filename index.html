@@ -218,6 +218,7 @@ details > div { display: grid; gap: 12px; margin-top: 12px; }
       <div class="dlg-body">
         <p class="note">Возьмите эти числа у вашего эндокринолога. Без них калькулятор дозу не считает.</p>
         <p class="note sync">Хранятся только в этом телефоне, никуда не отправляются. Если удалить приложение с экрана «Домой», они удалятся вместе с ним: делайте резервную копию.</p>
+        <p class="note" id="diag"></p>
         <label>Сколько граммов углеводов в 1 ХЕ
           <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option></select>
         </label>
@@ -351,7 +352,7 @@ details > div { display: grid; gap: 12px; margin-top: 12px; }
   <footer class="fine">
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь. Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ взят из международных таблиц ГИ (Atkinson и соавт., 2008), значения с «≈» — оценка по похожему продукту. Значения углеводов и ГИ в базе усреднённые: у конкретной марки и способа приготовления они могут отличаться, проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (в настройках можно выбрать «всегда вниз»). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p class="build">Сборка 1 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p class="build">Сборка 2 · 30.11.2026 · работает без интернета после первого открытия</p>
   </footer>
 </div>
 
@@ -682,14 +683,74 @@ let pots = LS.get("xe.pots", {});
 let overrides = LS.get("xe.overrides", {}); // свои значения для продуктов из базы: { название: { k, gi } }
 
 // ================= Хранение =================
-// Коэффициенты, свои продукты и свои значения хранятся только в этом телефоне (localStorage).
-// Приложение, добавленное на экран «Домой», получает своё постоянное хранилище; просим браузер его не очищать.
+// Только в этом телефоне, в двух местах сразу:
+//  * localStorage — быстрая память, из неё страница рисуется мгновенно;
+//  * IndexedDB — надёжнее на iPhone: запись подтверждается сразу и не теряется, если тут же закрыть приложение
+//    (у приложений с экрана «Домой» localStorage пишется на диск с задержкой).
+// При запуске берём то, что сохранено позже (поле savedAt).
 let savedAt = Number(LS.get("xe.savedAt", 0)) || 0;
+const IDB = { db: null, ok: false, persisted: null };
+function idbOpen() {
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open("kalkulyator-xe", 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+      rq.onsuccess = () => { IDB.db = rq.result; IDB.ok = true; res(true); };
+      rq.onerror = () => res(false);
+      rq.onblocked = () => res(false);
+    } catch (e) { res(false); }
+  });
+}
+function idbGet(key) {
+  return new Promise(res => {
+    try { const rq = IDB.db.transaction("kv", "readonly").objectStore("kv").get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); }
+    catch (e) { res(undefined); }
+  });
+}
+function idbPut(key, val) {
+  return new Promise(res => {
+    try {
+      const tx = IDB.db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(false);
+    } catch (e) { res(false); }
+  });
+}
+function snapshot() { return JSON.parse(JSON.stringify({ settings, custom, overrides, savedAt })); }
 function persist() {
   savedAt = Date.now();
-  return LS.set("xe.settings", settings) && LS.set("xe.custom", custom) && LS.set("xe.overrides", overrides) && LS.set("xe.savedAt", savedAt);
+  const okLocal = LS.set("xe.settings", settings) && LS.set("xe.custom", custom) && LS.set("xe.overrides", overrides) && LS.set("xe.savedAt", savedAt);
+  if (IDB.ok) idbPut("state", snapshot()).then(ok => { IDB.lastWrite = ok; renderDiag(); });
+  return okLocal || IDB.ok;
 }
-try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+const storageReady = (async () => {
+  if (await idbOpen()) {
+    const st = await idbGet("state");
+    const stAt = st ? Number(st.savedAt) || 0 : 0;
+    if (st && stAt > savedAt) {
+      if (st.settings && typeof st.settings === "object") settings = st.settings;
+      if (Array.isArray(st.custom)) custom = st.custom;
+      if (st.overrides && typeof st.overrides === "object") overrides = st.overrides;
+      savedAt = stAt;
+      LS.set("xe.settings", settings); LS.set("xe.custom", custom); LS.set("xe.overrides", overrides); LS.set("xe.savedAt", savedAt);
+      IDB.restored = true;
+      loadSettingsForm(); renderChips(); renderResults(); updateNumbers();
+    } else if (savedAt > 0) {
+      await idbPut("state", snapshot()); // в IndexedDB ещё нет или старее — дописываем
+    }
+  }
+  try { if (navigator.storage && navigator.storage.persist) IDB.persisted = await navigator.storage.persist(); } catch (e) {}
+  renderDiag();
+})();
+async function renderDiag() {
+  const el = document.getElementById("diag"); if (!el) return;
+  let ls = false;
+  try { localStorage.setItem("xe.test", "1"); ls = localStorage.getItem("xe.test") === "1"; localStorage.removeItem("xe.test"); } catch (e) {}
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const when = savedAt ? new Date(savedAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "ещё не было";
+  el.textContent = `Проверка хранения: быстрая память — ${ls ? "работает" : "НЕ работает"}; надёжная память — ${IDB.ok ? "работает" : "НЕ работает"}; открыто ${standalone ? "как приложение с иконки" : "в Safari"}; последнее сохранение: ${when}.`;
+}
 let editingOverride = null;
 let plate = [];
 let period = autoPeriod();
@@ -1072,6 +1133,7 @@ function updateSettingsSummary() {
   $("open-settings").textContent = has ? "Изменить" : "Настроить";
 }
 function openSettings() {
+  renderDiag();
   loadSettingsForm(); // каждый раз показываем сохранённые числа: несохранённые правки после «Отмена» не остаются
   const d = $("settings-dlg");
   if (typeof d.showModal === "function") { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
@@ -1288,7 +1350,7 @@ $("f-add").addEventListener("click", () => {
 fillCatSelect();
 resetForm();
 loadSettingsForm();
-if (!hasCoefs()) openSettings();
+storageReady.then(() => { if (!hasCoefs() && !$("settings-dlg").open) openSettings(); });
 renderPeriod();
 renderChips();
 renderResults();
