@@ -211,11 +211,19 @@ button:disabled { cursor: default; }
 .fav-toggle { border: 0; background: none; padding: 4px 8px; color: var(--fg); font-size: .95rem; box-shadow: none; }
 
 /* Add sheet: alt buttons sit on the blue */
-.alt-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
-.alt { padding: 12px 16px; font-weight: 600; font-size: .95rem; color: #fff; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px;
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); white-space: nowrap; }
-.alt[aria-pressed=true] { background: var(--surface); color: var(--accent-deep); border-color: transparent; box-shadow: 0 6px 18px rgba(0, 50, 120, .18); }
-@media (prefers-color-scheme: dark) { .alt[aria-pressed=true] { color: var(--accent-2); } }
+/* Add sheet: four views (search, catalogue, favourites, custom item) as a glass switcher on the blue */
+.add-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.add-tabs button { border: 0; background: transparent; color: #fff; border-radius: 18px; padding: 9px 0 8px; display: grid; justify-items: center; gap: 4px;
+  font-size: .67rem; font-weight: 600; line-height: 1.1; min-width: 0; letter-spacing: -0.01em; }
+.add-tabs button span:last-child { max-width: 100%; white-space: nowrap; }
+.add-tabs .i-pen { width: 20px; height: 20px; }
+.add-tabs button[aria-selected=true] { background: var(--surface); color: var(--accent-deep); box-shadow: 0 6px 18px rgba(0, 50, 120, .2); }
+@media (prefers-color-scheme: dark) { .add-tabs button[aria-selected=true] { color: var(--accent-2); } }
+.fav-star { color: #e3a008; margin-right: 5px; }
+.sheet-in { position: relative; }
+.sheet-body.has-float { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+#own-float .j-save { box-shadow: var(--glow); }
 
 /* Start screen (empty plate): glass orb + two-tone title */
 .start { min-height: calc(100dvh - 150px); display: grid; align-content: start; justify-items: center; gap: 22px; text-align: center; padding-top: 4vh; }
@@ -519,8 +527,8 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
   button.danger-fill:not(:disabled):hover { filter: brightness(1.08); background-color: var(--danger); }
   button.link:not(:disabled):hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
   button.icon:hover { background: none; color: var(--fg); }
-  .gear:hover, .glass:hover, .clear-top:hover, .alt:not([aria-pressed=true]):hover, .sheet-head .icon:hover { background: rgba(255, 255, 255, .32) !important; border-color: rgba(255, 255, 255, .7) !important; }
-  .alt[aria-pressed=true]:hover { background: var(--surface); }
+  .gear:hover, .glass:hover, .clear-top:hover, .add-tabs button:not([aria-selected=true]):hover, .sheet-head .icon:hover { background: rgba(255, 255, 255, .32) !important; border-color: rgba(255, 255, 255, .7) !important; }
+  .add-tabs button[aria-selected=true]:hover { background: var(--surface); }
   .chip:not([aria-pressed=true]):hover { background: var(--accent-soft); color: var(--accent-deep); }
   .chip[aria-pressed=true]:hover { background: var(--ink); filter: brightness(1.15); }
   .deck-chips .chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
@@ -561,7 +569,7 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .deck-row:active { transform: scale(.98); background: rgba(255, 255, 255, .3); }
 .fab:active { transform: scale(.92); filter: brightness(.95); }
 .plus-btn:active { animation-play-state: paused; filter: brightness(.95); }
-.gear:active, .glass:active, .clear-top:active, .alt:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
+.gear:active, .glass:active, .clear-top:active, .add-tabs button:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
 .gi-sum:active { transform: scale(.985); }
 summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
@@ -831,13 +839,15 @@ summary { cursor: pointer; }
       <button class="icon" type="button" data-close aria-label="Закрыть">×</button>
     </div>
     <div class="sheet-body">
-      <input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
-      <div class="alt-row">
-        <button type="button" class="alt" id="cat-btn" aria-pressed="false"><span aria-hidden="true">☰</span> Каталог</button>
-        <button type="button" class="alt" id="free-toggle" aria-pressed="false"><span class="i-pen" aria-hidden="true"></span> Произвольный продукт</button>
+      <div class="add-tabs" id="add-tabs" role="tablist" aria-label="Как добавить">
+        <button type="button" role="tab" data-mode="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Поиск</span></button>
+        <button type="button" role="tab" data-mode="catalog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="17.5" r=".8"/></svg><span>Каталог</span></button>
+        <button type="button" role="tab" data-mode="fav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6-5.38-2.83-5.38 2.83 1.03-6L3.3 9.6l6-.9z"/></svg><span>Избранное</span></button>
+        <button type="button" role="tab" data-mode="free"><span class="i-pen" aria-hidden="true"></span><span>Произвольный</span></button>
       </div>
-      <div id="free-form" class="pot" hidden>
-        <p>Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
+      <input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
+      <div id="free-form" class="panel" hidden>
+        <p class="note">Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
         <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
         <div class="grid2">
           <label>Вес, г<input id="f-g" type="text" inputmode="decimal" placeholder="например, 40"></label>
@@ -849,7 +859,9 @@ summary { cursor: pointer; }
       </div>
       <div class="chips" id="chips" role="group" aria-label="Разделы" hidden></div>
       <div class="results" id="results" role="list"></div>
-      <button class="link" type="button" id="own-from-add">+ Создать свой продукт в базе</button>
+    </div>
+    <div class="sheet-float" id="own-float" hidden>
+      <button type="button" class="primary j-save" id="own-from-add">+ Создать свой продукт</button>
     </div>
   </div>
 </dialog>
@@ -893,11 +905,11 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=20"></script>
-<script src="i18n.js?v=20"></script>
+<script src="data.js?v=22"></script>
+<script src="i18n.js?v=22"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "20", BUILT = "30.11.2026";
+const BUILD = "22", BUILT = "30.11.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -946,7 +958,6 @@ let catMove = isObj(LS.get("xe.catMove", {})) ? LS.get("xe.catMove", {}) : {};
 let templates = normTemplates(LS.get("xe.templates", []));
 let journal = normJournal(LS.get("xe.journal", []));
 let recent = LS.get("xe.recent", []);
-let favCollapsed = !!LS.get("xe.favCollapsed", false);
 let pots = LS.get("xe.pots", {});
 let hintSeen = LS.get("xe.hintK", false);
 let savedAt = Number(LS.get("xe.savedAt", 0)) || 0;
@@ -1112,9 +1123,10 @@ function foodRow(f) {
   const b = document.createElement("button"); b.type = "button"; b.className = "food";
   // Три колонки: название | углеводы на 100 г | ГИ
   const left = document.createElement("span"); left.className = "fn";
-  const nm = document.createElement("span"); nm.textContent = tn(f.n); left.appendChild(nm);
+  const nm = document.createElement("span"); nm.textContent = tn(f.n);
+  if (f.fav) { const st = document.createElement("span"); st.className = "fav-star"; st.textContent = "★"; st.setAttribute("aria-label", T("Избранное")); nm.prepend(st); }
+  left.appendChild(nm);
   const tags = [];
-  if (f.fav) tags.push([T("★ избранное"), "fav"]);
   if (f.mine) tags.push([T("свой"), ""]);
   if (f.state === "dry") tags.push([T("до варки"), "dry"]);
   if (f.ov) tags.push([T("ваше значение"), ""]);
@@ -1216,7 +1228,7 @@ function renderRecent0() {
 function renderChips() {
   const box = $("chips"); box.innerHTML = "";
   const foods = allFoods();
-  const cats = ["all", ...(foods.some(f => f.fav) ? ["fav"] : []), ...sectionOrder().filter(c => foods.some(f => f.c === c))];
+  const cats = ["all", ...sectionOrder().filter(c => foods.some(f => f.c === c))];
   if (!cats.includes(activeCat)) activeCat = "all";
   for (const c of cats) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
@@ -1233,65 +1245,47 @@ function catHead(title) {
   t.className = "fn";
   h.append(t, u, g); return h;
 }
-// Сворачиваемое избранное: одна настройка на весь телефон (стартовый экран и окно «Добавить»).
-function favToggle(title, n, after, asCatHead) {
-  const b = document.createElement("button"); b.type = "button";
-  b.className = asCatHead ? "cat cat-toggle" : "fav-toggle";
-  b.setAttribute("aria-expanded", String(!favCollapsed));
-  const t = document.createElement("span"); t.className = "fn";
-  t.innerHTML = `${esc(title)} <span class="cnt">${n}</span><span class="chev" aria-hidden="true"></span>`;
-  b.appendChild(t);
-  if (asCatHead) {
-    const u = document.createElement("span"); u.className = "fk per"; u.textContent = T("г/100 г");
-    const g = document.createElement("span"); g.className = "fg per"; g.textContent = T("ГИ");
-    b.append(u, g);
-  }
-  b.addEventListener("click", () => {
-    favCollapsed = !favCollapsed; LS.set("xe.favCollapsed", favCollapsed);
-    document.querySelectorAll(".cat-toggle, .fav-toggle").forEach(x => x.setAttribute("aria-expanded", String(!favCollapsed)));
-    document.querySelectorAll(".collapsible").forEach(x => x.classList.toggle("collapsed", favCollapsed));
-  });
-  return b;
+// Окно «Добавить» — четыре вида: поиск, каталог по разделам, избранное, произвольный продукт.
+let addMode = "search";
+function setMode(m) {
+  addMode = m;
+  document.querySelectorAll("#add-tabs [data-mode]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
+  $("q").hidden = m !== "search";
+  $("free-form").hidden = m !== "free";
+  $("chips").hidden = m !== "catalog";
+  $("own-float").hidden = m !== "catalog";
+  $("add-dlg").querySelector(".sheet-body").classList.toggle("has-float", m === "catalog");
+  if (m === "free") $("f-msg").textContent = "";
+  if (m === "catalog") { activeCat = "all"; renderChips(); }
+  renderResults();
+  replay($("results"));
+  $("add-dlg").querySelector(".sheet-body").scrollTop = 0;
 }
-function collapseWrap(inner) {
-  const w = document.createElement("div"); w.className = "collapsible" + (favCollapsed ? " collapsed" : "");
-  inner.classList.add("collapsible-in");
-  w.appendChild(inner); return w;
-}
-// Окно «Добавить»: пока поле пустое — недавние; кнопка «Каталог» показывает все продукты по разделам.
-let catalogMode = false;
 function renderResults() {
   const q = $("q").value;
   const box = $("results"); box.innerHTML = ""; box.hidden = false;
   const order = sectionOrder();
   const groups = [];
-  const showCatalog = catalogMode && !q.trim();
-  $("chips").hidden = !showCatalog;
-  $("cat-btn").setAttribute("aria-pressed", String(catalogMode));
-  const { byName, rest } = searchFoods(q, showCatalog ? activeCat : "all");
-  if (!q.trim() && !catalogMode) {
-    const foods = allFoods();
+  const foods = allFoods();
+  if (addMode === "free") { box.hidden = true; return; }
+  if (addMode === "fav") {
     const fav = foods.filter(f => f.fav);
-    const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav);
-    if (fav.length) groups.push([T("★ Избранное"), fav]);
+    if (!fav.length) { box.innerHTML = T("<div class=\"empty\">Пока пусто. В каталоге нажмите ⋯ рядом с продуктом → «Добавить в избранное».</div>"); return; }
+    groups.push([T("Избранное"), fav]);
+  } else if (addMode === "catalog") {
+    const { rest } = searchFoods("", activeCat);
+    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([tc(c), items]); }
+  } else if (!q.trim()) {
+    const rec = recent.map(n => foods.find(f => f.n === n)).filter(Boolean);
     if (rec.length) groups.push([T("Недавние"), rec]);
     if (!groups.length) { box.hidden = true; return; }
-  } else if (q.trim()) {
+  } else {
+    const { byName, rest } = searchFoods(q, "all");
     if (byName.length) groups.push([T("Найдено"), byName]);
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([T("Ещё в разделе «{0}»", tc(c)), items]); }
-  } else {
-    if (activeCat === "all") { const fav = rest.filter(f => f.fav); if (fav.length) groups.push([T("★ Избранное"), fav]); }
-    for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([tc(c), items]); }
   }
   if (!groups.length) { box.innerHTML = T("<div class=\"empty\">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>"); return; }
   for (const [title, items] of groups) {
-    if (title === T("★ Избранное")) {
-      const head = favToggle(title, items.length, null, true);
-      const inner = document.createElement("div");
-      for (const f of items) inner.appendChild(foodRow(f));
-      box.append(head, collapseWrap(inner));
-      continue;
-    }
     box.appendChild(catHead(title));
     for (const f of items) box.appendChild(foodRow(f));
   }
@@ -1642,17 +1636,19 @@ function closeDialog(id) { const d = $(id); if (!d.open) return; if (typeof d.cl
 document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => closeDialog(b.closest("dialog").id)));
 function openAdd(query) {
   $("q").value = query || "";
-  activeCat = "all"; catalogMode = false;
-  renderChips(); renderResults();
-  setFree(false);
+  activeCat = "all";
+  setMode("search");
   showDialog("add-dlg");
   $("results").parentElement.scrollTop = 0;
   $("q").focus(); // сразу, в том же нажатии: так iPhone поднимает клавиатуру
 }
-function setFree(open) { $("free-form").hidden = !open; $("free-toggle").setAttribute("aria-pressed", String(open)); if (open) $("f-msg").textContent = ""; }
-function openFree() { openAdd(""); setFree(true); $("f-g").focus(); }
+function openFree() { openAdd(""); setMode("free"); $("f-g").focus(); }
 function replay(el) { el.classList.remove("replay"); void el.offsetWidth; el.classList.add("replay"); }
-$("cat-btn").addEventListener("click", () => { catalogMode = !catalogMode; if (catalogMode) { $("q").value = ""; setFree(false); } activeCat = "all"; renderChips(); renderResults(); replay($("results")); });
+document.querySelectorAll("#add-tabs [data-mode]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.mode === addMode) return;
+  setMode(b.dataset.mode);
+  if (addMode === "search") $("q").focus(); else if (addMode === "free") $("f-g").focus(); else document.activeElement && document.activeElement.blur();
+}));
 function openCalc(toGI) {
   refreshPeriod();
   renderCalc();
@@ -1945,7 +1941,7 @@ function openFoodDlg(f) {
 }
 function renderFdFav() { $("fd-fav").textContent = fdFood.fav ? T("★ Убрать из избранного") : T("☆ Добавить в избранное"); }
 function refreshCatalog() {
-  if ($("add-dlg").open) { renderChips(); renderResults(); }
+  if ($("add-dlg").open) { if (addMode === "catalog") renderChips(); renderResults(); }
   if (curView() === "plate" && !plate.length) renderRecent0();
   if (curView() === "foods") renderFoodsView();
 }
@@ -2276,7 +2272,6 @@ $("db-reset").addEventListener("click", async () => {
 
 // ---- Произвольный продукт (без базы) ----
 let freeCount = 0;
-$("free-toggle").addEventListener("click", () => { const open = $("free-form").hidden; setFree(open); if (open) { catalogMode = false; renderResults(); $("f-g").focus(); } });
 $("f-add").addEventListener("click", () => {
   const g = parseNum($("f-g").value), k = parseNum($("f-k").value);
   const giRaw = $("f-gi").value.trim(), gi = parseNum(giRaw);
@@ -2285,7 +2280,6 @@ $("f-add").addEventListener("click", () => {
   if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { $("f-msg").textContent = T("ГИ: число от 0 до 110 или оставьте пустым."); return; }
   const n = $("f-name").value.trim() || T("Продукт без базы {0}", ++freeCount);
   for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
-  setFree(false);
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });
 });
 
