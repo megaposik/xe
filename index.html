@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#0e4fa0" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Считалка">
 <meta name="description" content="Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам">
 <title>Считалка углеводов</title>
@@ -73,13 +72,15 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; background: linear-gradient(var(--hero-1) 0 50%, var(--bg) 50% 100%); background-color: var(--hero-1); }
 /* Status bar area: a solid strip in the header colour. iOS then tints the status bar with it instead of blurring the page under it. */
-.status-tint { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--hero-1); z-index: 40; pointer-events: none; }
+/* Solid strip in the header colour, fixed at the very top. Installed iOS web apps take the status bar colour
+   from a full-width opaque fixed element at the top, and then don't blur the top of the page. */
+.status-tint { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top, 0px) + 12px); background-color: var(--hero-1); z-index: 40; }
 body {
   margin: 0; color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45; min-height: 100vh;
   background-color: var(--bg);
   background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-2) calc(env(safe-area-inset-top, 0px) + 90px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 260px), var(--bg) calc(env(safe-area-inset-top, 0px) + 400px));
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 400px);
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
   -webkit-tap-highlight-color: transparent;
 }
 .wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -375,6 +376,9 @@ dialog.confirm[open] { animation: pop .32s var(--spring); }
 /* Full-screen sheets: same blue top as the screens */
 dialog.sheet {
   width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; color: var(--fg);
+  background-color: var(--hero-1);
+}
+.sheet-in {
   background-color: var(--bg);
   background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-2) calc(env(safe-area-inset-top, 0px) + 110px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 300px), var(--bg) calc(env(safe-area-inset-top, 0px) + 440px));
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 440px);
@@ -382,7 +386,7 @@ dialog.sheet {
 dialog.sheet[open] { animation: sheet-up .45s var(--ease); }
 @keyframes sheet-up { from { opacity: 0; transform: translateY(40px); } }
 @media (min-width: 640px) { dialog.sheet { width: min(560px, 100% - 32px); height: min(900px, 100% - 32px); margin: auto; border-radius: 30px; } }
-.sheet-in { display: flex; flex-direction: column; height: 100%; }
+.sheet-in { display: flex; flex-direction: column; height: 100%; border-radius: inherit; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff;
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
 .sheet-head h2 { font-size: 1.4rem; font-weight: 700; color: #fff; }
@@ -720,11 +724,14 @@ summary { cursor: pointer; }
   <section class="panel" aria-labelledby="h-lang">
     <h2 id="h-lang">Язык · Language · Idioma</h2>
     <div class="seg" id="s-lang" role="group" aria-label="Язык · Language · Idioma">
+      <button type="button" data-lang="auto">Авто</button>
       <button type="button" data-lang="ru">Русский</button>
       <button type="button" data-lang="en">English</button>
       <button type="button" data-lang="es">Español</button>
     </div>
+    <p class="note" id="lang-note"></p>
   </section>
+
 
   <section class="panel" aria-labelledby="h-dose">
     <div class="row between"><h2 id="h-dose">Доза</h2><span class="saved" id="saved2" hidden></span></div>
@@ -887,20 +894,26 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=17"></script>
-<script src="i18n.js?v=17"></script>
+<script src="data.js?v=19"></script>
+<script src="i18n.js?v=19"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "17", BUILT = "30.11.2026";
+const BUILD = "19", BUILT = "30.11.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
 translateDOM(document.body);
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
 document.getElementById("menu-build").textContent = T("Сборка {0} · данные хранятся только в этом телефоне", BUILD);
+// Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
+document.getElementById("lang-note").textContent = T("«Авто» — как в телефоне, сейчас: {0}.", { ru: "Русский", en: "English", es: "Español" }[systemLang()]);
 document.querySelectorAll("#s-lang button").forEach(b => {
-  b.setAttribute("aria-pressed", String(b.dataset.lang === LANG));
-  b.addEventListener("click", () => { if (b.dataset.lang === LANG) return; try { localStorage.setItem("xe.lang", JSON.stringify(b.dataset.lang)); } catch (e) {} location.reload(); });
+  b.setAttribute("aria-pressed", String(b.dataset.lang === LANG_PICK));
+  b.addEventListener("click", () => {
+    if (b.dataset.lang === LANG_PICK) return;
+    try { if (b.dataset.lang === "auto") localStorage.removeItem("xe.lang"); else localStorage.setItem("xe.lang", JSON.stringify(b.dataset.lang)); } catch (e) {}
+    location.reload();
+  });
 });
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
