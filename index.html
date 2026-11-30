@@ -106,17 +106,21 @@ button.icon { border: 0; background: none; color: var(--muted); font-size: 1.4re
 .chip { flex: none; font-size: .85rem; padding: 6px 12px; border-radius: 999px; background: var(--surface); }
 .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .results { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.cat { display: flex; justify-content: space-between; gap: 10px; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 46px 4px 12px; background: var(--surface); }
+/* Catalog rows: name | carbs per 100 g | GI — same three columns in the section header */
+.cat, .food { display: grid; grid-template-columns: minmax(0, 1fr) 58px 40px; column-gap: 10px; align-items: center; }
+.cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 12px 52px 6px 12px; background: var(--surface); }
 .cat .per { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.fk, .fg { text-align: right; white-space: nowrap; }
 .food-row { display: flex; border-top: 1px solid var(--line); }
 .cat + .food-row, .results > .food-row:first-child { border-top: 0; }
-.food { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; text-align: left; padding: 11px 12px; background: var(--surface); }
+.food { flex: 1; min-width: 0; border: 0; border-radius: 0; text-align: left; padding: 12px; background: var(--surface); min-height: 52px; }
+.food .fn { display: grid; gap: 3px; min-width: 0; }
+.food .fk { font-weight: 600; color: var(--fg); }
+.food .fg { color: var(--muted); font-size: .92rem; }
+.food .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .food:hover, .food:active { background: var(--accent-soft); }
-.food .k { display: grid; justify-items: end; align-content: start; gap: 1px; text-align: right; flex: none; }
-.food .k b { font-weight: 600; font-size: .98rem; color: var(--fg); white-space: nowrap; }
-.food .k small { font-size: .72rem; color: var(--muted); white-space: nowrap; }
-.edit { border: 0; border-radius: 0; background: var(--surface); color: var(--muted); padding: 0 12px; }
-.tag { font-size: .7rem; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+.edit { border: 0; border-radius: 0; background: var(--surface); color: var(--muted); padding: 0 12px; width: 40px; flex: none; }
+.tag { font-size: .7rem; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 .tag.dry { color: var(--warn); background: var(--warn-soft); }
 .empty { color: var(--muted); padding: 12px; font-size: .9rem; }
 
@@ -392,7 +396,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p>Сборка 8 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p>Сборка 9 · 30.11.2026 · работает без интернета после первого открытия</p>
   </section>
 </main>
 
@@ -476,7 +480,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </div>
 </dialog>
 
-<script src="data.js?v=8"></script>
+<script src="data.js?v=9"></script>
 <script>
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
@@ -617,16 +621,22 @@ function giWord(gi) { return gi >= 70 ? "высокий" : gi > 55 ? "средн
 function foodRow(f) {
   const row = document.createElement("div"); row.className = "food-row"; row.setAttribute("role", "listitem");
   const b = document.createElement("button"); b.type = "button"; b.className = "food";
-  const left = document.createElement("span"); left.textContent = f.n;
-  const tag = (t, cls) => { const s = document.createElement("span"); s.className = "tag" + (cls ? " " + cls : ""); s.textContent = t; left.appendChild(s); };
-  if (f.mine) tag("свой");
-  if (f.state === "dry") tag("до варки", "dry");
-  if (f.ov) tag("ваше значение");
-  const right = document.createElement("span"); right.className = "k num";
-  const kv = document.createElement("b"); kv.textContent = (f.kEst ? "≈" : "") + fmt(f.k) + " г";
-  right.appendChild(kv);
-  if (f.gi != null) { const ks = document.createElement("small"); ks.textContent = "ГИ " + (f.giEst ? "≈" : "") + f.gi; right.appendChild(ks); }
-  b.append(left, right);
+  // Три колонки: название | углеводы на 100 г | ГИ
+  const left = document.createElement("span"); left.className = "fn";
+  const nm = document.createElement("span"); nm.textContent = f.n; left.appendChild(nm);
+  const tags = [];
+  if (f.mine) tags.push(["свой", ""]);
+  if (f.state === "dry") tags.push(["до варки", "dry"]);
+  if (f.ov) tags.push(["ваше значение", ""]);
+  if (tags.length) {
+    const tw = document.createElement("span"); tw.className = "tags";
+    for (const [t, cls] of tags) { const sp = document.createElement("span"); sp.className = "tag" + (cls ? " " + cls : ""); sp.textContent = t; tw.appendChild(sp); }
+    left.appendChild(tw);
+  }
+  const kc = document.createElement("span"); kc.className = "fk num"; kc.textContent = (f.kEst ? "≈" : "") + fmt(f.k);
+  const gc = document.createElement("span"); gc.className = "fg num"; gc.textContent = f.gi == null ? "—" : (f.giEst ? "≈" : "") + f.gi;
+  b.setAttribute("aria-label", `${f.n}: ${fmt(f.k)} г углеводов на 100 г` + (f.gi != null ? `, ГИ ${f.gi}` : ""));
+  b.append(left, kc, gc);
   b.addEventListener("click", () => addToPlate(f));
   row.appendChild(b);
   const e = document.createElement("button"); e.type = "button"; e.className = "edit"; e.textContent = "✎"; e.setAttribute("aria-label", "Изменить " + f.n);
@@ -675,8 +685,10 @@ function renderChips() {
 function catHead(title) {
   const h = document.createElement("div"); h.className = "cat";
   const t = document.createElement("span"); t.textContent = title;
-  const u = document.createElement("span"); u.className = "per"; u.textContent = "на 100 г";
-  h.append(t, u); return h;
+  const u = document.createElement("span"); u.className = "fk per"; u.textContent = "г/100 г";
+  const g = document.createElement("span"); g.className = "fg per"; g.textContent = "ГИ";
+  t.className = "fn";
+  h.append(t, u, g); return h;
 }
 // Окно «Добавить»: пока поле пустое — недавние; кнопка «Каталог» показывает все продукты по разделам.
 let catalogMode = false;
