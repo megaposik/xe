@@ -60,7 +60,7 @@ body {
 }
 .wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .view { display: grid; gap: 14px; padding-block: 12px 32px; }
-.view.has-bar { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+.view.has-bar { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
 h2 { font-size: 1.1rem; font-weight: 600; }
@@ -142,6 +142,10 @@ button.icon { border: 0; background: none; color: var(--muted); font-size: 1.4re
 
 /* Plate: each product is its own numbered card */
 .plate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.clear-top { margin-left: auto; white-space: nowrap; font-size: 1rem; }
+#plate-title { font-size: 1.5rem; }
+.topbar #plate-title + .clear-top + .gear { margin-left: 4px; }
+.bar-coef { max-width: 560px; margin: 8px auto 0; text-align: center; font-size: .78rem; color: var(--muted); }
 .plate-head .count { font-family: var(--font-body); font-weight: 400; font-size: .9rem; color: var(--muted); margin-left: 6px; white-space: nowrap; }
 .plate-list { display: grid; gap: 12px; }
 .item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px 12px; align-items: start; }
@@ -252,10 +256,8 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
 <!-- ======================= Главная: тарелка ======================= -->
 <main class="wrap view" id="view-plate">
   <div class="topbar">
-    <div id="plate-title">
-      <h1>Тарелка</h1>
-      <p class="sub" id="units-sub"></p>
-    </div>
+    <h1 id="plate-title" class="num"></h1>
+    <button class="link clear-top" id="clear" type="button" hidden>Очистить</button>
     <button type="button" class="gear" id="open-settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
   </div>
 
@@ -273,11 +275,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </section>
 
   <!-- Тарелка с продуктами -->
-  <section id="plate-card" aria-labelledby="h-plate" style="display:grid;gap:12px" hidden>
-    <div class="plate-head">
-      <h2 id="h-plate">На тарелке <span class="count" id="plate-count"></span></h2>
-      <button class="link" id="clear" type="button" style="white-space:nowrap">Очистить</button>
-    </div>
+  <section id="plate-card" aria-labelledby="plate-title" style="display:grid;gap:12px" hidden>
     <div class="plate-list" id="plate"></div>
   </section>
 
@@ -291,6 +289,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <div class="fab-slot"><button class="fab" type="button" data-open-add aria-label="Добавить продукт"><span aria-hidden="true">+</span></button></div>
     <button class="primary bar-dose num" type="button" id="bar-dose"></button>
   </div>
+  <p class="bar-coef num" id="units-sub"></p>
 </nav>
 
 <!-- ======================= Настройки ======================= -->
@@ -393,7 +392,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p>Сборка 7 · 30.11.2026 · работает без интернета после первого открытия</p>
+    <p>Сборка 8 · 30.11.2026 · работает без интернета после первого открытия</p>
   </section>
 </main>
 
@@ -477,7 +476,7 @@ dialog.sheet::backdrop { background: rgba(10, 15, 25, .5); }
   </div>
 </dialog>
 
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <script>
 // ================= Утилиты =================
 const $ = id => document.getElementById(id);
@@ -748,7 +747,7 @@ function renderPlate() {
   renderUnitsSub();
   if (empty) { renderRecent0(); $("gi-sum").hidden = true; return; }
   const box = $("plate"); box.innerHTML = "";
-  $("plate-count").textContent = `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")}`;
+  $("plate-title").textContent = `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")}`;
   if (!hintSeen) {
     const h = document.createElement("div"); h.className = "alert info hint";
     const t = document.createElement("span");
@@ -1106,17 +1105,19 @@ $("save").addEventListener("click", () => {
   $("saved").hidden = false; setTimeout(() => { $("saved").hidden = true; }, 3000);
   renderDiag();
 });
+const PERIOD_ADJ = { morning: "утренний", day: "дневной", evening: "вечерний" };
 function renderUnitsSub() {
   const v = coefFor(period);
-  const when = "Сейчас " + PERIOD_NAMES[period] + (periodManualAt ? " (выбрано вручную)" : "");
+  const which = PERIOD_ADJ[period] + " коэф." + (periodManualAt ? " (вручную)" : "");
   $("units-sub").textContent = !hasCoefs() ? "Коэффициенты не заданы"
-    : v == null ? `${when} · коэффициент на ${PERIOD_NAMES[period]} не задан`
-    : isXE() ? `${when} · ${fmt(v, 2)} ед. на 1 ХЕ (${xeSize()} г)`
-    : `${when} · 1 ед. на ${fmt(v, 1)} г углеводов`;
+    : v == null ? `${PERIOD_ADJ[period][0].toUpperCase() + PERIOD_ADJ[period].slice(1)} коэффициент не задан`
+    : isXE() ? `${fmt(v, 2)} ед. инсулина на 1 ХЕ · ${which}`
+    : `1 ед. инсулина на ${fmt(v, 1)} г углеводов · ${which}`;
   const empty = plate.length === 0;
   $("setup-banner").hidden = hasCoefs() || empty;
   $("start-setup").hidden = hasCoefs() || !empty;
   $("plate-title").hidden = empty;
+  $("clear").hidden = empty;
 }
 
 // ---- Мои продукты и свои значения ----
