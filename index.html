@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a84ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e4fa0" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0f3c7c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Считалка">
@@ -59,7 +59,7 @@
     --bg: #0b1220; --surface: #141d2e; --surface-2: #1a2539; --fg: #e9f0fa; --muted: #95a5bb; --line: #243249;
     --accent: #4da6ff; --accent-2: #6bb6ff; --accent-deep: #1f7ae0; --accent-soft: #15294a; --on-accent: #ffffff;
     --ink: #e9f0fa; --on-ink: #0b1220;
-    --hero-1: #0e4fa0; --hero-2: #0c3d7d; --hero-3: #12284a;
+    --hero-1: #0f3c7c; --hero-2: #0d3166; --hero-3: #0e2140;
     --glass: rgba(255, 255, 255, .12); --glass-line: rgba(255, 255, 255, .22);
     --bar-bg: rgba(20, 29, 46, .86); --ring: #141d2e;
     --warn: #f0b75a; --warn-soft: #33270f; --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
@@ -78,7 +78,7 @@ html { font-size: 15px; -webkit-text-size-adjust: 100%; background: linear-gradi
 body {
   margin: 0; color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; min-height: 100vh;
   background-color: var(--bg);
-  background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-2) calc(env(safe-area-inset-top, 0px) + 90px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 260px), var(--bg) calc(env(safe-area-inset-top, 0px) + 400px));
+  background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-1) calc(env(safe-area-inset-top, 0px) + 50px), var(--hero-2) calc(env(safe-area-inset-top, 0px) + 130px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 260px), var(--bg) calc(env(safe-area-inset-top, 0px) + 400px));
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 400px);
   padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
   -webkit-tap-highlight-color: transparent;
@@ -393,7 +393,7 @@ dialog.sheet {
 }
 .sheet-in {
   background-color: var(--bg);
-  background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-2) calc(env(safe-area-inset-top, 0px) + 110px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 300px), var(--bg) calc(env(safe-area-inset-top, 0px) + 440px));
+  background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-1) calc(env(safe-area-inset-top, 0px) + 50px), var(--hero-2) calc(env(safe-area-inset-top, 0px) + 140px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 300px), var(--bg) calc(env(safe-area-inset-top, 0px) + 440px));
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 440px);
 }
 dialog.sheet[open] { animation: sheet-up .45s var(--ease); }
@@ -593,9 +593,11 @@ summary { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .tabbar button:not([aria-current=page]):hover { color: var(--fg); background: var(--surface-2); } }
 .back-btn { margin-left: -4px !important; }
 /* Home dashboard */
-.home-hero { display: grid; justify-items: center; gap: 22px; text-align: center; padding: 9vh 0 10px; }
-#view-home .plus-btn { width: 176px; height: 176px; }
-#view-home .plus-btn span { font-size: 4.8rem; }
+/* Home: content sits at the bottom of the screen, above the tab bar — easy to reach with the thumb */
+#view-home { display: flex; flex-direction: column; gap: 12px; min-height: 100dvh; }
+.home-hero { display: grid; justify-items: center; gap: 18px; text-align: center; margin: auto 0; padding: 16px 0 24px; }
+#view-home .plus-btn { width: 158px; height: 158px; }
+#view-home .plus-btn span { font-size: 4.3rem; }
 #view-home .start-title { font-size: 1.9rem; max-width: 12em; }
 .home-sub { color: var(--accent-deep); font-weight: 600; font-size: .95rem; margin-top: -8px; }
 @media (prefers-color-scheme: dark) { .home-sub { color: var(--accent-2); } }
@@ -613,7 +615,7 @@ summary { cursor: pointer; }
 .ht-stats > span { background: var(--surface-2); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 2px; }
 .ht-stats b { font-family: var(--font-display); font-size: 1.25rem; }
 .ht-stats small { color: var(--muted); font-size: .72rem; }
-#view-home .start-recent { margin-top: 4px; max-width: none; }
+#view-home .start-recent { margin-top: 2px; max-width: none; }
 .view.enter .home-hero > * { animation: rise .6s var(--ease) both; }
 .view.enter .home-hero > :nth-child(2) { animation-delay: .08s; }
 @media (prefers-reduced-motion: reduce) {
@@ -954,11 +956,11 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=25"></script>
-<script src="i18n.js?v=25"></script>
+<script src="data.js?v=27"></script>
+<script src="i18n.js?v=27"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "25", BUILT = "03.12.2026";
+const BUILD = "27", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1238,7 +1240,6 @@ function renderRecent0() {
   if (rec.length) cards.push({ key: "rec", title: T("Недавние"), sub: T("что вы добавляли последним"), n: rec.length });
   if (!cards.length) return;
   if (!cards.some(c => c.key === deckOpen) && deckOpen !== "") deckOpen = cards[0].key;
-  const label = document.createElement("p"); label.className = "deck-label"; label.textContent = T("Быстро положить");
   const deck = document.createElement("div"); deck.className = "deck";
   cards.forEach((c, i) => {
     const open = c.key === deckOpen;
@@ -1277,7 +1278,7 @@ function renderRecent0() {
     });
     card.append(head, body); deck.appendChild(card);
   });
-  box.append(label, deck);
+  box.append(deck);
 }
 
 // Полный поиск в окне «Добавить продукт».

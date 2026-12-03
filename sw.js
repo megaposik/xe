@@ -1,8 +1,8 @@
-// Офлайн-режим «Считалки углеводов», сборка 25.
+// Офлайн-режим «Считалки углеводов», сборка 27.
 // Страница: сначала сеть (новая сборка приходит сразу), без сети — сохранённая копия.
 // Остальные файлы и шрифты: сначала сохранённая копия.
-const CACHE = "xe-build-25";
-const FILES = ["./", "./index.html", "./data.js?v=25", "./i18n.js?v=25", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "xe-build-27";
+const FILES = ["./", "./index.html", "./data.js?v=27", "./i18n.js?v=27", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
