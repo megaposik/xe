@@ -370,7 +370,7 @@ button:disabled { cursor: default; }
 .bar-coef { max-width: 560px; margin: 5px auto 0; text-align: center; font-size: .76rem; color: var(--muted); }
 
 /* Dialogs */
-dialog::backdrop { background: rgba(8, 20, 40, .45); }
+dialog::backdrop { background: rgba(8, 18, 36, .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 dialog[open]::backdrop { animation: fade .3s ease-out; }
 @keyframes fade { from { opacity: 0; } }
 dialog.confirm { width: min(390px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 28px; background: var(--surface); color: var(--fg); box-shadow: 0 30px 80px rgba(0, 30, 80, .3); }
@@ -577,6 +577,41 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .gear:active, .glass:active, .clear-top:active, .add-tabs button:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
 .gi-sum:active { transform: scale(.985); }
 summary { cursor: pointer; }
+/* Bottom navigation (all screens except the plate) */
+.view.has-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 6px max(2px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(2px, env(safe-area-inset-left, 0px));
+  background: var(--bar-bg); border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 -8px 30px rgba(16, 70, 150, .10); }
+.tabbar button { border: 0; background: none; box-shadow: none; color: var(--muted); display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px; border-radius: 14px; min-width: 0;
+  font-size: .6rem; font-weight: 600; letter-spacing: -0.02em; }
+.tabbar button span { white-space: nowrap; }
+.tabbar button[aria-current=page] { color: var(--accent); }
+.tabbar button[aria-current=page] svg { animation: tab-pop .35s var(--spring); }
+@keyframes tab-pop { 40% { transform: scale(1.18); } }
+@media (hover: hover) and (pointer: fine) { .tabbar button:not([aria-current=page]):hover { color: var(--fg); background: var(--surface-2); } }
+.back-btn { margin-left: -4px !important; }
+/* Home dashboard */
+.home-hero { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 3vh 0 6px; }
+.home-sub { color: var(--accent-deep); font-weight: 600; font-size: .95rem; margin-top: -8px; }
+@media (prefers-color-scheme: dark) { .home-sub { color: var(--accent-2); } }
+.home-card { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; }
+.home-card b { display: block; font-weight: 650; }
+.home-card small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.hc-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.home-today { display: grid; gap: 10px; text-align: left; width: 100%; }
+.home-today > small { color: var(--muted); font-size: .84rem; }
+.ht-head { display: flex; align-items: baseline; gap: 8px; }
+.ht-head b { font-family: var(--font-display); font-size: 1.05rem; }
+.ht-head small { color: var(--muted); font-size: .8rem; }
+.ht-head .gi-arrow { margin-left: auto; }
+.ht-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ht-stats > span { background: var(--surface-2); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 2px; }
+.ht-stats b { font-family: var(--font-display); font-size: 1.25rem; }
+.ht-stats small { color: var(--muted); font-size: .72rem; }
+#view-home .start-recent { margin-top: 4px; max-width: none; }
+.view.enter .home-hero > * { animation: rise .6s var(--ease) both; }
+.view.enter .home-hero > :nth-child(2) { animation-delay: .08s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important; }
 }
@@ -586,13 +621,28 @@ summary { cursor: pointer; }
 <div class="status-tint" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<!-- ======================= Главная: тарелка ======================= -->
-<main class="wrap view" id="view-plate">
+<!-- ======================= Главная (дашборд) ======================= -->
+<main class="wrap view has-nav" id="view-home">
+  <div class="topbar"><h1 class="view-title">Считалка углеводов</h1></div>
+  <section class="home-hero" aria-labelledby="home-title">
+    <button class="plus-btn" type="button" id="home-go" aria-label="Новая тарелка"><span aria-hidden="true">+</span></button>
+    <h2 class="start-title" id="home-title"></h2>
+    <p class="home-sub num" id="home-sub" hidden></p>
+  </section>
+  <button class="panel home-card" type="button" id="home-setup" data-go="coef" hidden>
+    <span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span><b>Настроить углеводные коэффициенты</b><small>Чтобы считать дозу, впишите коэффициенты от врача.</small></span><span class="gi-arrow" aria-hidden="true">›</span>
+  </button>
+  <button class="panel home-today" type="button" id="home-today" data-go="journal"></button>
+  <div class="start-recent" id="recent0"></div>
+</main>
+
+<!-- ======================= Тарелка ======================= -->
+<main class="wrap view" id="view-plate" hidden>
   <div class="topbar">
+    <button type="button" class="gear back-btn" id="plate-back" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="plate-title">Тарелка</h1>
     <button class="link clear-top" id="clear" type="button" hidden>Очистить</button>
     <button type="button" class="gear" id="tpl-from-plate" aria-label="Сохранить тарелку как шаблон" title="Сохранить тарелку как шаблон" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6-5.38-2.83-5.38 2.83 1.03-6L3.3 9.6l6-.9z"/></svg></button>
-    <button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
   <div class="alert info row between" id="setup-banner" hidden>
@@ -604,8 +654,6 @@ summary { cursor: pointer; }
   <section class="start" id="empty-plate" aria-labelledby="h-empty">
     <button class="plus-btn" type="button" data-open-add aria-label="Добавить продукт"><span aria-hidden="true">+</span></button>
     <h2 class="start-title" id="h-empty">Добавьте <b>первый продукт</b> на&nbsp;тарелку</h2>
-    <div class="start-recent" id="recent0"></div>
-    <button class="link" type="button" data-go="coef" id="start-setup" hidden>Настроить углеводные коэффициенты</button>
   </section>
 
   <!-- Тарелка с продуктами -->
@@ -627,8 +675,8 @@ summary { cursor: pointer; }
 </nav>
 
 <!-- ======================= Коэффициенты ======================= -->
-<main class="wrap view" id="view-coef" hidden>
-  <div class="topbar"><h1 class="view-title">Коэффициенты</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<main class="wrap view has-nav" id="view-coef" hidden>
+  <div class="topbar"><h1 class="view-title">Коэффициенты</h1></div>
 
   <section class="panel" aria-labelledby="h-units">
     <h2 id="h-units">Что считать</h2>
@@ -671,8 +719,8 @@ summary { cursor: pointer; }
 </main>
 
 <!-- ======================= Журнал и шаблоны ======================= -->
-<main class="wrap view" id="view-journal" hidden>
-  <div class="topbar"><h1 class="view-title">Журнал</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<main class="wrap view has-nav" id="view-journal" hidden>
+  <div class="topbar"><h1 class="view-title">Журнал</h1></div>
   <div class="seg" id="j-tabs" role="group" aria-label="Журнал или шаблоны">
     <button type="button" data-t="journal">Записи</button>
     <button type="button" data-t="templates">Шаблоны</button>
@@ -682,8 +730,8 @@ summary { cursor: pointer; }
 </main>
 
 <!-- ======================= Продукты и разделы ======================= -->
-<main class="wrap view" id="view-foods" hidden>
-  <div class="topbar"><h1 class="view-title">Продукты</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<main class="wrap view has-nav" id="view-foods" hidden>
+  <div class="topbar"><h1 class="view-title">Продукты</h1></div>
 
   <section class="panel" aria-labelledby="h-secs">
     <h2 id="h-secs">Разделы каталога</h2>
@@ -729,8 +777,8 @@ summary { cursor: pointer; }
 </main>
 
 <!-- ======================= Настройки ======================= -->
-<main class="wrap view" id="view-settings" hidden>
-  <div class="topbar"><h1 class="view-title">Настройки</h1><button type="button" class="gear" data-menu aria-label="Меню" title="Меню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<main class="wrap view has-nav" id="view-settings" hidden>
+  <div class="topbar"><h1 class="view-title">Настройки</h1></div>
 
   <section class="panel" aria-labelledby="h-lang">
     <h2 id="h-lang">Язык · Language · Idioma</h2>
@@ -784,18 +832,14 @@ summary { cursor: pointer; }
   </section>
 </main>
 
-<!-- ======================= Меню ======================= -->
-<dialog class="drawer" id="menu-dlg" aria-label="Меню">
-  <nav class="drawer-in">
-    <div class="drawer-head"><h2>Считалка углеводов</h2><button class="icon" type="button" data-close aria-label="Закрыть меню">×</button></div>
-    <button type="button" class="menu-item" data-view="plate"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><b>Тарелка</b><small id="m-plate"></small></button>
-    <button type="button" class="menu-item" data-view="coef"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><b>Коэффициенты</b><small id="m-coef"></small></button>
-    <button type="button" class="menu-item" data-view="journal"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v17H7a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8h5M9 11.5h3.5"/></svg></span><b>Журнал и шаблоны</b><small id="m-journal"></small></button>
-    <button type="button" class="menu-item" data-view="foods"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17.5" r=".6"/></svg></span><b>Продукты и разделы</b><small>избранное, свои разделы и продукты</small></button>
-    <button type="button" class="menu-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Настройки</b><small>округление дозы, резервная копия</small></button>
-    <p class="menu-foot" id="menu-build"></p>
-  </nav>
-</dialog>
+<!-- ======================= Нижняя навигация ======================= -->
+<nav class="tabbar" id="tabbar" aria-label="Разделы">
+  <button type="button" data-view="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M10 20v-5.5h4V20"/></svg><span>Главная</span></button>
+  <button type="button" data-view="journal"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v17H7a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8h5M9 11.5h3.5"/></svg><span>Журнал</span></button>
+  <button type="button" data-view="foods"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".7"/><circle cx="4.5" cy="12" r=".7"/><circle cx="4.5" cy="17.5" r=".7"/></svg><span>Продукты</span></button>
+  <button type="button" data-view="coef"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg><span>Коэффициенты</span></button>
+  <button type="button" data-view="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Настройки</span></button>
+</nav>
 
 <!-- ======================= Вопрос (подтверждение или название) ======================= -->
 <dialog class="confirm" id="ask-dlg" aria-labelledby="ask-title">
@@ -908,17 +952,16 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=23"></script>
-<script src="i18n.js?v=23"></script>
+<script src="data.js?v=24"></script>
+<script src="i18n.js?v=24"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "23", BUILT = "03.12.2026";
+const BUILD = "24", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
 translateDOM(document.body);
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
-document.getElementById("menu-build").textContent = T("Сборка {0} · данные хранятся только в этом телефоне", BUILD);
 // Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
 document.getElementById("lang-note").textContent = T("«Авто» — как в телефоне, сейчас: {0}.", { ru: "Русский", en: "English", es: "Español" }[systemLang()]);
 document.querySelectorAll("#s-lang button").forEach(b => {
@@ -1209,7 +1252,7 @@ function renderRecent0() {
       for (const t of templates.slice(0, 5)) {
         const carbs = itemsCarbs(t.items);
         const b = document.createElement("button"); b.type = "button"; b.className = "deck-row";
-        b.innerHTML = `<span class="dr-name"><b>${esc(t.name)}</b><small>${t.items.length} ${plural(t.items.length, "продукт", "продукта", "продуктов")}</small></span><span class="dr-val num">${isXE() ? fmt(carbs / xeSize()) + " ХЕ" : fmt(carbs) + " г"}</span><span class="dr-plus" aria-hidden="true">+</span>`;
+        b.innerHTML = `<span class="dr-name"><b>${esc(t.name)}</b><small>${t.items.length} ${plural(t.items.length, "продукт", "продукта", "продуктов")}</small></span><span class="dr-val num">${isXE() ? T("{0} ХЕ", fmt(carbs / xeSize())) : T("{0} г", fmt(carbs))}</span><span class="dr-plus" aria-hidden="true">+</span>`;
         b.setAttribute("aria-label", T("Положить шаблон «{0}» в тарелку", t.name));
         b.addEventListener("click", () => loadToPlate(t.items));
         add(b);
@@ -1313,6 +1356,7 @@ function addToPlate(f) {
   if (!f.free) { recent = [f.n, ...recent.filter(n => n !== f.n)].slice(0, 8); LS.set("xe.recent", recent); }
   savePlate();
   closeDialog("add-dlg");
+  if (curView() !== "plate") goView("plate");
   renderPlate();
   // Прокрутить к новому продукту и выделить поле веса.
   const inp = document.querySelector(`[data-g="${item.id}"]`);
@@ -1356,7 +1400,7 @@ function renderPlate() {
   $("tpl-from-plate").hidden = empty;
   $("view-plate").classList.toggle("has-bar", !empty);
   renderUnitsSub();
-  if (empty) { renderRecent0(); $("gi-sum").hidden = true; return; }
+  if (empty) { $("gi-sum").hidden = true; return; }
   const box = $("plate"); box.innerHTML = "";
   if (!hintSeen) {
     const h = document.createElement("div"); h.className = "alert info hint";
@@ -1554,7 +1598,7 @@ function renderGISummary() {
   const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
   btn.hidden = false;
   const speed = gi >= 70 ? T("Быстрый подъём") : gi > 55 ? T("Умеренный подъём") : T("Медленный подъём");
-  btn.innerHTML = `<span class="gi-pill ${v.cls}">${speed}</span><span class="note num">${T("ГИ {0} · нагрузка {1}", gi, gl)}</span><span class="gi-arrow" aria-hidden="true">›</span>`;
+  btn.innerHTML = `<span class="gi-pill ${v.cls}">${speed}</span><span class="note num">${T("ГИ {0} · ГН {1}", gi, gl)}</span><span class="gi-arrow" aria-hidden="true">›</span>`;
 }
 $("gi-sum").addEventListener("click", () => openCalc(true));
 
@@ -1646,6 +1690,7 @@ function showDialog(id) { const d = $(id); if (typeof d.showModal === "function"
 function closeDialog(id) { const d = $(id); if (!d.open) return; if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); }
 document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => closeDialog(b.closest("dialog").id)));
 function openAdd(query) {
+  if (curView() !== "plate") goView("plate");
   $("q").value = query || "";
   activeCat = "all";
   setMode("search");
@@ -1667,14 +1712,14 @@ function openCalc(toGI) {
   if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
-const VIEWS = { plate: "view-plate", coef: "view-coef", journal: "view-journal", foods: "view-foods", settings: "view-settings" };
-function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "plate"; }
+const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", coef: "view-coef", settings: "view-settings" };
+function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
 function goView(v) {
-  for (const id of ["add-dlg", "calc-dlg", "menu-dlg", "food-dlg"]) closeDialog(id);
-  if (v === "plate") { goPlate(); return; }
+  for (const id of ["add-dlg", "calc-dlg", "food-dlg"]) closeDialog(id);
+  if (v === "home") { goHome(); return; }
   if (location.hash !== "#" + v) location.hash = v; else showView();
 }
-function goPlate() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); showView(); }
+function goHome() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); showView(); }
 let enterTimer = null;
 function animateEnter(el) {
   el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter");
@@ -1685,33 +1730,26 @@ function showView() {
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== v;
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
+  $("tabbar").hidden = v === "plate";
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
+  if (v === "home") renderHome();
   if (v === "coef" || v === "settings") { loadSettingsForm(); renderDiag(); }
   if (v === "foods") renderFoodsView();
   if (v === "journal") renderJournalView();
 }
 window.addEventListener("hashchange", showView);
 document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("[data-open-add],[data-open-free],[data-go],[data-menu],[data-view]");
+  const t = e.target.closest && e.target.closest("[data-open-add],[data-open-free],[data-go],[data-view]");
   if (!t) return;
   if (t.hasAttribute("data-open-add")) openAdd("");
   else if (t.hasAttribute("data-open-free")) openFree();
-  else if (t.hasAttribute("data-menu")) openMenu();
   else goView(t.dataset.go || t.dataset.view);
 });
-// Тап по затемнению закрывает меню и маленькие окна.
-document.querySelectorAll("dialog.drawer, dialog.confirm").forEach(d => d.addEventListener("click", e => { if (e.target === d) closeDialog(d.id); }));
+// Тап по затемнению закрывает маленькие окна.
+document.querySelectorAll("dialog.confirm").forEach(d => d.addEventListener("click", e => { if (e.target === d) closeDialog(d.id); }));
 
-function openMenu() {
-  const v = curView();
-  document.querySelectorAll("#menu-dlg [data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  const c = totalCarbs();
-  $("m-plate").textContent = plate.length ? `${plate.length} ${plural(plate.length, "продукт", "продукта", "продуктов")} · ${isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : T("{0} г углеводов", fmt(c))}` : T("пустая");
-  $("m-coef").textContent = coefSummary();
-  $("m-journal").textContent = `${journal.length} ${plural(journal.length, "запись", "записи", "записей")} · ${templates.length} ${plural(templates.length, "шаблон", "шаблона", "шаблонов")}`;
-  showDialog("menu-dlg");
-}
 
 // Небольшое окно с вопросом. buttons: [{ label, value, cls }]; value "input" возвращает введённый текст.
 function ask({ title, text = "", input = null, buttons }) {
@@ -1801,7 +1839,6 @@ function renderUnitsSub() {
   $("units-sub").textContent = coefSummary();
   const empty = plate.length === 0;
   $("setup-banner").hidden = hasCoefs() || empty;
-  $("start-setup").hidden = hasCoefs() || !empty;
   $("clear").hidden = empty;
 }
 
@@ -1952,7 +1989,7 @@ function openFoodDlg(f) {
 function renderFdFav() { $("fd-fav").textContent = fdFood.fav ? T("★ Убрать из избранного") : T("☆ Добавить в избранное"); }
 function refreshCatalog() {
   if ($("add-dlg").open) { if (addMode === "catalog") renderChips(); renderResults(); }
-  if (curView() === "plate" && !plate.length) renderRecent0();
+  if (curView() === "home") renderHome();
   if (curView() === "foods") renderFoodsView();
 }
 function toggleFav(name) {
@@ -2293,12 +2330,46 @@ $("f-add").addEventListener("click", () => {
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });
 });
 
+// ================= Главная =================
+// Шар: новая тарелка (или продолжить начатую), сегодняшняя сводка из журнала, быстрые карточки.
+function renderHome() {
+  const n = plate.length, c = totalCarbs();
+  $("home-title").innerHTML = n ? T("Продолжить <b>тарелку</b>") : T("Начните <b>новую тарелку</b>");
+  $("home-go").setAttribute("aria-label", n ? T("Продолжить тарелку") : T("Новая тарелка"));
+  $("home-sub").hidden = !n;
+  if (n) $("home-sub").textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")} · ${isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : T("{0} г углеводов", fmt(c))}`;
+  $("home-setup").hidden = hasCoefs();
+  const today = journal.filter(e => dayStart(e.at) === dayStart(Date.now()));
+  const g = today.reduce((s, e) => s + e.carbs, 0), xe = today.reduce((s, e) => s + e.carbs / (e.xeSize || 12), 0), dose = today.reduce((s, e) => s + (e.dose ? e.dose.total : 0), 0);
+  const box = $("home-today");
+  if (!today.length) {
+    box.innerHTML = `<span class="ht-head"><b>${T("Сегодня")}</b><span class="gi-arrow" aria-hidden="true">›</span></span><small>${T("Записей пока нет. Посчитайте тарелку и запишите её в журнал.")}</small>`;
+  } else {
+    box.innerHTML = `<span class="ht-head"><b>${T("Сегодня")}</b><small>${T("последняя в {0}", hm(today[0].at))}</small><span class="gi-arrow" aria-hidden="true">›</span></span>
+      <span class="ht-stats num"><span><b>${today.length}</b><small>${plural(today.length, "запись", "записи", "записей")}</small></span>
+      <span><b>${isXE() ? fmt(xe) : fmt(g)}</b><small>${isXE() ? T("ХЕ") : T("г углеводов")}</small></span>
+      <span><b>${fmt(dose, 1)}</b><small>${T("ед. инсулина")}</small></span></span>`;
+  }
+  renderRecent0();
+}
+$("home-go").addEventListener("click", () => { if (plate.length) goView("plate"); else openAdd(""); });
+// «Назад» из тарелки: на главную; если в тарелке что-то есть — с предупреждением, что она очистится.
+$("plate-back").addEventListener("click", async () => {
+  if (!plate.length) { goView("home"); return; }
+  const n = plate.length;
+  const ok = await ask({ title: T("Выйти из тарелки?"), text: T("Тарелка очистится: уберём {0} {1} и введённый сахар.", n, plural(n, "продукт", "продукта", "продуктов")),
+    buttons: [{ label: T("Отмена"), value: false }, { label: T("Очистить и выйти"), value: true, cls: "danger-fill" }] });
+  if (!ok) return;
+  plate = []; $("bg").value = ""; $("recent").checked = false; savePlate();
+  goView("home");
+});
+
 // ================= Старт =================
 function renderAll() { renderUnitsSub(); renderPlate(); }
 fillCatSelect();
 resetForm();
 showView();
-storageReady.then(() => { if (curView() !== "plate") showView(); });
+storageReady.then(showView);
 if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 </script>
 </body>
