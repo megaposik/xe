@@ -578,13 +578,14 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .gi-sum:active { transform: scale(.985); }
 summary { cursor: pointer; }
 /* Bottom navigation (all screens except the plate) */
-.view.has-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.view.has-nav { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
-  padding: 6px max(2px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(2px, env(safe-area-inset-left, 0px));
+  padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
   background: var(--bar-bg); border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 -8px 30px rgba(16, 70, 150, .10); }
-.tabbar button { border: 0; background: none; box-shadow: none; color: var(--muted); display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px; border-radius: 14px; min-width: 0;
-  font-size: .6rem; font-weight: 600; letter-spacing: -0.02em; }
+.tabbar button { border: 0; background: none; box-shadow: none; color: var(--muted); display: grid; justify-items: center; gap: 4px; padding: 8px 0 6px; border-radius: 16px; min-width: 0;
+  font-size: .74rem; font-weight: 600; letter-spacing: -0.01em; }
+.tabbar svg { width: 27px; height: 27px; }
 .tabbar button span { white-space: nowrap; }
 .tabbar button[aria-current=page] { color: var(--accent); }
 .tabbar button[aria-current=page] svg { animation: tab-pop .35s var(--spring); }
@@ -592,7 +593,10 @@ summary { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .tabbar button:not([aria-current=page]):hover { color: var(--fg); background: var(--surface-2); } }
 .back-btn { margin-left: -4px !important; }
 /* Home dashboard */
-.home-hero { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 3vh 0 6px; }
+.home-hero { display: grid; justify-items: center; gap: 22px; text-align: center; padding: 9vh 0 10px; }
+#view-home .plus-btn { width: 176px; height: 176px; }
+#view-home .plus-btn span { font-size: 4.8rem; }
+#view-home .start-title { font-size: 1.9rem; max-width: 12em; }
 .home-sub { color: var(--accent-deep); font-weight: 600; font-size: .95rem; margin-top: -8px; }
 @media (prefers-color-scheme: dark) { .home-sub { color: var(--accent-2); } }
 .home-card { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; }
@@ -623,7 +627,6 @@ summary { cursor: pointer; }
 
 <!-- ======================= Главная (дашборд) ======================= -->
 <main class="wrap view has-nav" id="view-home">
-  <div class="topbar"><h1 class="view-title">Считалка углеводов</h1></div>
   <section class="home-hero" aria-labelledby="home-title">
     <button class="plus-btn" type="button" id="home-go" aria-label="Новая тарелка"><span aria-hidden="true">+</span></button>
     <h2 class="start-title" id="home-title"></h2>
@@ -632,7 +635,6 @@ summary { cursor: pointer; }
   <button class="panel home-card" type="button" id="home-setup" data-go="coef" hidden>
     <span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span><b>Настроить углеводные коэффициенты</b><small>Чтобы считать дозу, впишите коэффициенты от врача.</small></span><span class="gi-arrow" aria-hidden="true">›</span>
   </button>
-  <button class="panel home-today" type="button" id="home-today" data-go="journal"></button>
   <div class="start-recent" id="recent0"></div>
 </main>
 
@@ -834,10 +836,10 @@ summary { cursor: pointer; }
 
 <!-- ======================= Нижняя навигация ======================= -->
 <nav class="tabbar" id="tabbar" aria-label="Разделы">
-  <button type="button" data-view="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M10 20v-5.5h4V20"/></svg><span>Главная</span></button>
+  <button type="button" data-view="home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg><span>Главная</span></button>
   <button type="button" data-view="journal"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v17H7a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8h5M9 11.5h3.5"/></svg><span>Журнал</span></button>
   <button type="button" data-view="foods"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".7"/><circle cx="4.5" cy="12" r=".7"/><circle cx="4.5" cy="17.5" r=".7"/></svg><span>Продукты</span></button>
-  <button type="button" data-view="coef"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg><span>Коэффициенты</span></button>
+  <button type="button" data-view="coef"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg><span>Инсулин</span></button>
   <button type="button" data-view="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Настройки</span></button>
 </nav>
 
@@ -952,11 +954,11 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=24"></script>
-<script src="i18n.js?v=24"></script>
+<script src="data.js?v=25"></script>
+<script src="i18n.js?v=25"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "24", BUILT = "03.12.2026";
+const BUILD = "25", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2339,17 +2341,6 @@ function renderHome() {
   $("home-sub").hidden = !n;
   if (n) $("home-sub").textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")} · ${isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : T("{0} г углеводов", fmt(c))}`;
   $("home-setup").hidden = hasCoefs();
-  const today = journal.filter(e => dayStart(e.at) === dayStart(Date.now()));
-  const g = today.reduce((s, e) => s + e.carbs, 0), xe = today.reduce((s, e) => s + e.carbs / (e.xeSize || 12), 0), dose = today.reduce((s, e) => s + (e.dose ? e.dose.total : 0), 0);
-  const box = $("home-today");
-  if (!today.length) {
-    box.innerHTML = `<span class="ht-head"><b>${T("Сегодня")}</b><span class="gi-arrow" aria-hidden="true">›</span></span><small>${T("Записей пока нет. Посчитайте тарелку и запишите её в журнал.")}</small>`;
-  } else {
-    box.innerHTML = `<span class="ht-head"><b>${T("Сегодня")}</b><small>${T("последняя в {0}", hm(today[0].at))}</small><span class="gi-arrow" aria-hidden="true">›</span></span>
-      <span class="ht-stats num"><span><b>${today.length}</b><small>${plural(today.length, "запись", "записи", "записей")}</small></span>
-      <span><b>${isXE() ? fmt(xe) : fmt(g)}</b><small>${isXE() ? T("ХЕ") : T("г углеводов")}</small></span>
-      <span><b>${fmt(dose, 1)}</b><small>${T("ед. инсулина")}</small></span></span>`;
-  }
   renderRecent0();
 }
 $("home-go").addEventListener("click", () => { if (plate.length) goView("plate"); else openAdd(""); });
