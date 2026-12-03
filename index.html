@@ -82,6 +82,7 @@ body {
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 400px);
   padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
   -webkit-tap-highlight-color: transparent;
+  text-wrap: pretty;
 }
 .wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .view { display: grid; gap: 12px; padding-block: 8px 32px; }
@@ -444,6 +445,12 @@ dialog[open] .sheet-body > *:nth-child(n+5) { animation-delay: .2s; }
 .set-list { display: grid; }
 .set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: .92rem; }
 .set-item:first-child { border-top: 0; }
+.li-text { display: grid; gap: 2px; min-width: 0; }
+.li-name { font-weight: 500; }
+.li-sub { color: var(--muted); font-size: .8rem; }
+.more-link { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
+  padding: 12px 0 2px; color: var(--accent); font-weight: 600; text-align: left; }
+.more-link .gi-arrow { color: var(--accent); }
 .filebtn { display: inline-block; font-size: 1rem; color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; background: var(--surface); cursor: pointer; }
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .fine { font-size: .82rem; color: var(--muted); line-height: 1.5; display: grid; gap: 6px; }
@@ -780,6 +787,15 @@ summary { cursor: pointer; }
   </section>
 </main>
 
+<!-- ======================= Полный список (избранное / мои продукты) ======================= -->
+<main class="wrap view has-nav" id="view-list" hidden>
+  <div class="topbar">
+    <button type="button" class="gear back-btn" data-go="foods" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 class="view-title" id="list-title"></h1>
+  </div>
+  <section class="panel"><div class="set-list" id="list-body"></div></section>
+</main>
+
 <!-- ======================= Настройки ======================= -->
 <main class="wrap view has-nav" id="view-settings" hidden>
   <div class="topbar"><h1 class="view-title">Настройки</h1></div>
@@ -956,11 +972,11 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=27"></script>
-<script src="i18n.js?v=27"></script>
+<script src="data.js?v=29"></script>
+<script src="i18n.js?v=29"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "27", BUILT = "03.12.2026";
+const BUILD = "29", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1715,7 +1731,7 @@ function openCalc(toGI) {
   if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
-const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", coef: "view-coef", settings: "view-settings" };
+const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", settings: "view-settings" };
 function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
 function goView(v) {
   for (const id of ["add-dlg", "calc-dlg", "food-dlg"]) closeDialog(id);
@@ -1734,12 +1750,13 @@ function showView() {
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
   $("tabbar").hidden = v === "plate";
-  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" ? "foods" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
   if (v === "home") renderHome();
   if (v === "coef" || v === "settings") { loadSettingsForm(); renderDiag(); }
   if (v === "foods") renderFoodsView();
+  if (v === "list") renderList();
   if (v === "journal") renderJournalView();
 }
 window.addEventListener("hashchange", showView);
@@ -1846,16 +1863,56 @@ function renderUnitsSub() {
 }
 
 // ---- Мои продукты и свои значения ----
-function renderOwn() {
-  const box = $("own-list"); box.innerHTML = "";
-  if (!custom.length) box.innerHTML = T("<p class=\"note\">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>");
-  for (const c of custom) {
+// Строки списков «Избранное» и «Мои продукты»: название, под ним — углеводы и ГИ.
+const LIST_LIMIT = 5;
+function foodLine(name, k, gi, giEst, missing) {
+  const t = document.createElement("span"); t.className = "li-text";
+  const b = document.createElement("span"); b.className = "li-name"; b.textContent = name;
+  const d = document.createElement("small"); d.className = "li-sub";
+  d.textContent = missing ? T("{0} (продукта больше нет)", "").trim() : T("{0} г углеводов на 100 г", fmt(k)) + (gi != null ? " · " + T("ГИ {0}{1}", giEst ? "≈" : "", gi) : "");
+  t.append(b, d); return t;
+}
+function ownRows(limit) {
+  const out = [];
+  for (const c of custom.slice(0, limit || custom.length)) {
     const r = document.createElement("div"); r.className = "set-item";
-    const t = document.createElement("span"); t.textContent = T("{0} · {1} г на 100 г", c.n, fmt(c.k));
     const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = T("Изменить");
     b.addEventListener("click", () => startEdit(c.id));
-    r.append(t, b); box.appendChild(r);
+    r.append(foodLine(c.n, c.k, c.gi, false), b); out.push(r);
   }
+  return out;
+}
+function favRows(limit, after) {
+  const foods = allFoods(), out = [];
+  for (const name of favs.slice(0, limit || favs.length)) {
+    const f = foods.find(x => x.n === name);
+    const r = document.createElement("div"); r.className = "set-item";
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = T("Убрать");
+    b.addEventListener("click", () => { toggleFav(name); after(); });
+    r.append(foodLine(tn(name), f && f.k, f && f.gi, f && f.giEst, !f), b); out.push(r);
+  }
+  return out;
+}
+function moreLink(n, kind) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "more-link";
+  b.innerHTML = `${T("Показать все ({0})", n)}<span class="gi-arrow" aria-hidden="true">›</span>`;
+  b.addEventListener("click", () => { listKind = kind; goView("list"); });
+  return b;
+}
+function renderOwn() {
+  const box = $("own-list"); box.innerHTML = "";
+  if (!custom.length) { box.innerHTML = T("<p class=\"note\">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>"); return; }
+  box.append(...ownRows(LIST_LIMIT));
+  if (custom.length > LIST_LIMIT) box.appendChild(moreLink(custom.length, "own"));
+}
+// Отдельная страница с полным списком (избранное или мои продукты).
+let listKind = "fav";
+function renderList() {
+  $("list-title").textContent = listKind === "own" ? T("Мои продукты") : T("Избранное");
+  const box = $("list-body"); box.innerHTML = "";
+  const rows = listKind === "own" ? ownRows(0) : favRows(0, renderList);
+  if (!rows.length) { box.innerHTML = `<p class="note">${T("Пусто.")}</p>`; return; }
+  box.append(...rows);
 }
 function fillCatSelect() {
   const sel = $("c-cat"); const cur = sel.value; sel.innerHTML = "";
@@ -1994,6 +2051,7 @@ function refreshCatalog() {
   if ($("add-dlg").open) { if (addMode === "catalog") renderChips(); renderResults(); }
   if (curView() === "home") renderHome();
   if (curView() === "foods") renderFoodsView();
+  if (curView() === "list") renderList();
 }
 function toggleFav(name) {
   favs = favs.includes(name) ? favs.filter(n => n !== name) : [name, ...favs];
@@ -2089,15 +2147,8 @@ async function deleteSection(name) {
 function renderFavs() {
   const box = $("fav-list"); box.innerHTML = "";
   if (!favs.length) { box.innerHTML = T("<p class=\"note\">Пока пусто. В каталоге нажмите ⋯ рядом с продуктом и выберите «Добавить в избранное». Избранное показывается первым при добавлении продукта и на стартовом экране.</p>"); return; }
-  const foods = allFoods();
-  for (const name of favs) {
-    const f = foods.find(x => x.n === name);
-    const r = document.createElement("div"); r.className = "set-item";
-    const t = document.createElement("span"); t.textContent = f ? T("{0} · {1} г на 100 г", tn(name), fmt(f.k)) : T("{0} (продукта больше нет)", tn(name));
-    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = T("Убрать");
-    b.addEventListener("click", () => { toggleFav(name); renderFavs(); });
-    r.append(t, b); box.appendChild(r);
-  }
+  box.append(...favRows(LIST_LIMIT, renderFavs));
+  if (favs.length > LIST_LIMIT) box.appendChild(moreLink(favs.length, "fav"));
 }
 
 // ================= Журнал и шаблоны =================
