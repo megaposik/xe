@@ -691,9 +691,16 @@ summary { cursor: pointer; }
 #view-home .plus-btn { width: min(158px, 20vh); height: min(158px, 20vh); }
 #view-home .plus-btn span { font-size: 4.3rem; }
 #view-home .start-title { font-size: 1.75rem; max-width: 12em; }
-.home-sub { color: var(--accent-deep); font-weight: 600; font-size: .95rem; margin-top: -8px; }
-.home-new { font-size: .95rem; margin-top: -10px; padding: 6px 10px; }
-:root.dark .home-sub { color: var(--accent-2); }
+.home-sub { color: var(--muted); font-weight: 500; font-size: .95rem; margin-top: -10px; }
+/* Continue: the orb shows an arrow instead of the plus */
+.orb-arrow { display: none; filter: drop-shadow(0 4px 12px rgba(0, 40, 120, .35)); }
+.plus-btn.continue .orb-plus { display: none; }
+.plus-btn.continue .orb-arrow { display: block; }
+.home-alt { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }
+.home-or { color: var(--muted); font-size: .82rem; text-transform: lowercase; position: relative; padding: 0 12px; }
+.home-or::before, .home-or::after { content: ""; position: absolute; top: 50%; width: 40px; border-top: 1px solid var(--line); }
+.home-or::before { right: 100%; } .home-or::after { left: 100%; }
+.home-new { border-radius: 999px; padding: 10px 20px; font-weight: 600; background: var(--surface); color: var(--fg); border: 1px solid var(--line); box-shadow: var(--card-shadow); }
 .home-card { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; }
 .home-card b { display: block; font-weight: 650; }
 .home-card small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
@@ -723,10 +730,10 @@ summary { cursor: pointer; }
 <!-- ======================= Главная (дашборд) ======================= -->
 <main class="wrap view has-nav" id="view-home">
   <section class="home-hero" aria-labelledby="home-title">
-    <button class="plus-btn" type="button" id="home-go" aria-label="Новая тарелка"><span aria-hidden="true">+</span></button>
+    <button class="plus-btn" type="button" id="home-go" aria-label="Новая тарелка"><span class="orb-plus" aria-hidden="true">+</span><svg class="orb-arrow" viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     <h2 class="start-title" id="home-title"></h2>
     <p class="home-sub num" id="home-sub" hidden></p>
-    <button class="link home-new" type="button" id="home-new" hidden>Начать новую тарелку</button>
+    <div class="home-alt" id="home-alt" hidden><span class="home-or">или</span><button class="home-new" type="button" id="home-new">Начать новую тарелку</button></div>
   </section>
   <button class="panel home-card" type="button" id="home-setup" data-go="coef" hidden>
     <span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span><b>Настроить углеводные коэффициенты</b><small>Чтобы считать дозу, впишите коэффициенты от врача.</small></span><span class="gi-arrow" aria-hidden="true">›</span>
@@ -1207,10 +1214,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=43"></script>
-<script src="data-us.js?v=43"></script>
-<script src="i18n.js?v=43"></script>
-<script src="calc.js?v=43"></script>
+<script src="data.js?v=44"></script>
+<script src="data-us.js?v=44"></script>
+<script src="i18n.js?v=44"></script>
+<script src="calc.js?v=44"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1226,7 +1233,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "43", BUILT = "03.12.2026";
+const BUILD = "44", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2674,7 +2681,8 @@ function renderHome() {
   $("home-title").innerHTML = n ? T("Продолжить <b>тарелку</b>") : T("Начните <b>новую тарелку</b>");
   $("home-go").setAttribute("aria-label", n ? T("Продолжить тарелку") : T("Новая тарелка"));
   $("home-sub").hidden = !n;
-  $("home-new").hidden = !n;
+  $("home-alt").hidden = !n;
+  $("home-go").classList.toggle("continue", !!n);
   if (n) $("home-sub").textContent = `${n} ${plural(n, "продукт", "продукта", "продуктов")} · ${isXE() ? T("{0} ХЕ", fmt(c / xeSize())) : T("{0} г углеводов", fmt(c))}`;
   $("home-setup").hidden = hasCoefs();
   renderRecent0();
