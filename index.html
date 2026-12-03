@@ -364,9 +364,9 @@ button:disabled { cursor: default; }
 }
 @keyframes bar-in { from { opacity: 0; transform: translateY(40px) scale(.96); } }
 .bar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 64px 1fr; gap: 8px; align-items: stretch; }
-.bar-total, .bar-dose { height: 46px; border-radius: 14px; display: grid; align-content: center; justify-items: center; gap: 1px; padding: 6px 10px; min-width: 0; }
+.bar-total, .bar-dose { height: 54px; border-radius: 14px; display: grid; align-content: center; justify-items: center; gap: 1px; padding: 6px 10px; min-width: 0; }
 .bar-total { background: var(--surface-2); text-align: center; }
-.bar-total b, .bar-dose b { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
+.bar-total b, .bar-dose b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
 .bar-total span, .bar-dose span { font-size: .74rem; white-space: nowrap; }
 .bar-total span { white-space: normal; font-size: .7rem; line-height: 1.15; text-align: center; max-width: 100%; }
 .bar-total span { color: var(--muted); }
@@ -649,6 +649,14 @@ summary { cursor: pointer; }
 .help-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .help-steps li::marker { color: var(--accent); font-weight: 700; }
 .h-res { display: grid; gap: 10px; }
+.h-res h3 { font-size: .95rem; margin-top: 4px; }
+.rule-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.rule-table th, .rule-table td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: right; vertical-align: middle; }
+.rule-table thead th { border-top: 0; color: var(--muted); font-size: .72rem; font-weight: 500; line-height: 1.25; padding-top: 0; }
+.rule-table tbody th { text-align: left; font-weight: 600; }
+.rule-table tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: .74rem; }
+.rule-table td { font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); font-size: 1.05rem; }
+:root.dark .rule-table td { color: var(--accent-2); }
 .h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .h-cards > div { background: var(--accent-soft); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 2px; text-align: center; }
 .h-cards b { font-family: var(--font-display); font-size: 1.35rem; color: var(--accent-deep); }
@@ -832,7 +840,7 @@ summary { cursor: pointer; }
 
   <section class="panel">
     <h2>Калькулятор-ориентир</h2>
-    <p class="note">Стартовые формулы, с которых врачи часто начинают подбор: «правило 500» для углеводного коэффициента и «правило 100» для чувствительности. Нужна суточная доза — весь инсулин за сутки, короткий и длинный вместе.</p>
+    <p class="note">Стартовые формулы, с которых врачи часто начинают подбор. Их несколько: какое правило подходит, зависит от вашего инсулина и врача. Нужна суточная доза — весь инсулин за сутки, короткий и длинный вместе.</p>
     <label>Суточная доза инсулина, ед.<input id="h-tdd" type="text" inputmode="decimal" placeholder="например, 40"></label>
     <div id="h-res" class="h-res"></div>
   </section>
@@ -1173,9 +1181,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=37"></script>
-<script src="data-us.js?v=37"></script>
-<script src="i18n.js?v=37"></script>
+<script src="data.js?v=40"></script>
+<script src="data-us.js?v=40"></script>
+<script src="i18n.js?v=40"></script>
+<script src="calc.js?v=40"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1191,7 +1200,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "37", BUILT = "03.12.2026";
+const BUILD = "40", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1247,7 +1256,6 @@ function toast(text) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
 }
 const $ = id => document.getElementById(id);
-const parseNum = s => { if (s == null) return null; const t = String(s).trim().replace(",", "."); if (t === "") return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
 const fmt = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString().replace(".", DEC);
 const numIn = v => String(v).replace(".", DEC);
 const norm = s => s.toLowerCase().replace(/ё/g, "е");
@@ -1632,8 +1640,6 @@ function addToPlate(f) {
     setTimeout(() => row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }), 60);
   }
 }
-function itemK(it) { const k = parseNum(it.k); return k != null && k >= 0 && k <= 100 ? k : null; }
-function itemCarbs(it) { const g = parseNum(it.g), k = itemK(it); return g && g > 0 && k != null ? g * k / 100 : 0; }
 function totalCarbs() { return plate.reduce((s, it) => s + itemCarbs(it), 0); }
 function setK(it, val) { it.k = val; const kin = document.querySelector(`[data-k="${it.id}"]`); if (kin) { kin.value = numIn(val); syncGhost(kin); } }
 // Поле с карандашом справа. Единица («г») стоит сразу после числа, полупрозрачная.
@@ -1827,33 +1833,21 @@ $("bar-dose").addEventListener("click", () => {
 });
 
 // ================= Скорость подъёма сахара =================
-function mealGI(items) {
-  let cKnown = 0, giSum = 0, gl = 0, cUnknown = 0, cEst = 0, top = null;
-  for (const it of items) {
-    const c = itemCarbs(it);
-    if (c <= 0) continue;
-    if (it.gi == null) { cUnknown += c; continue; }
-    cKnown += c; giSum += it.gi * c; gl += it.gi * c / 100;
-    if (it.giEst) cEst += c;
-    const share = it.gi * c;
-    if (!top || share > top.share) top = { n: it.n, share, gi: it.gi };
-  }
-  return { gi: cKnown > 0 ? giSum / cKnown : null, gl, cKnown, cUnknown, cEst, top };
-}
 // Границы стандартные: ГИ ≤55 низкий, 56–69 средний, ≥70 высокий; ГН <10 низкая, 10–19 средняя, ≥20 высокая.
 function glWord(gl) { return gl >= 40 ? T("очень высокая") : gl >= 20 ? T("высокая") : gl >= 10 ? T("средняя") : T("низкая"); }
+// Тексты к оценке скорости подъёма (сама оценка — giLevel в calc.js).
 function giVerdict(gi, gl) {
-  const fast = gi >= 70, mid = gi > 55 && gi < 70;
-  if (gl >= 20) {
-    if (fast || mid) return { cls: "hi", t: T("Быстро и сильно"), d: T("ГИ средний или высокий, а углеводов много: подъём будет заметным.") };
-    return { cls: "mid", t: T("Медленно, но сильно"), d: T("ГИ низкий, но углеводов много: подъём будет постепенным, но значительным.") };
-  }
-  if (gl >= 10) {
-    if (fast) return { cls: "hi", t: T("Быстро"), d: T("Высокий ГИ: углеводы усваиваются быстро.") };
-    if (mid) return { cls: "mid", t: T("Умеренно"), d: T("Средний ГИ: углеводы усваиваются со средней скоростью.") };
-    return { cls: "lo", t: T("Медленно"), d: T("Низкий ГИ: углеводы усваиваются медленно.") };
-  }
-  return { cls: "lo", t: fast ? T("Быстро, но слабо") : T("Слабо"), d: T("Нагрузка низкая: углеводов немного.") + (fast ? T(" ГИ высокий, поэтому подъём будет быстрым, но небольшим.") : "") };
+  const v = giLevel(gi, gl);
+  const TXT = {
+    "fast-strong": [T("Быстро и сильно"), T("ГИ средний или высокий, а углеводов много: подъём будет заметным.")],
+    "slow-strong": [T("Медленно, но сильно"), T("ГИ низкий, но углеводов много: подъём будет постепенным, но значительным.")],
+    "fast": [T("Быстро"), T("Высокий ГИ: углеводы усваиваются быстро.")],
+    "moderate": [T("Умеренно"), T("Средний ГИ: углеводы усваиваются со средней скоростью.")],
+    "slow": [T("Медленно"), T("Низкий ГИ: углеводы усваиваются медленно.")],
+    "fast-weak": [T("Быстро, но слабо"), T("Нагрузка низкая: углеводов немного.") + T(" ГИ высокий, поэтому подъём будет быстрым, но небольшим.")],
+    "weak": [T("Слабо"), T("Нагрузка низкая: углеводов немного.")]
+  }[v.kind];
+  return { cls: v.cls, t: TXT[0], d: TXT[1] };
 }
 function renderGISummary() {
   const btn = $("gi-sum");
@@ -1883,22 +1877,9 @@ function renderGI(box = $("gi")) {
 
 // ================= Расчёт дозы =================
 // Чистая функция: все входы явные. unit "xe": coef — единиц на 1 ХЕ; unit "g": coef — граммов углеводов на 1 ед.
-function calcDose({ carbs, unit, xeSize, coef, bg, target, isf, recent, step, round = "nearest" }) {
-  const xe = carbs / xeSize;
-  const food = unit === "g" ? carbs / coef : xe * coef;
-  let corr = 0, corrNote = null;
-  if (bg == null) corrNote = T("Сахар не введён: доза посчитана только на еду.");
-  else if (target == null || !isf) corrNote = T("Не заданы целевой сахар или чувствительность: подколка не посчитана.");
-  else {
-    corr = (bg - target) / isf;
-    if (recent && corr > 0) { corr = 0; corrNote = T("Подколка не добавлена: прошлая доза ещё действует."); }
-  }
-  const raw = food + corr;
-  const units = raw / step;
-  const steps = round === "down" ? Math.floor(units + 1e-9) : Math.round(units + 1e-9);
-  const total = Math.max(0, Math.round(steps * step * 10) / 10);
-  const lo = Math.max(0, Math.floor(units + 1e-9) * step), hi = Math.ceil(units - 1e-9) * step;
-  return { xe, food, corr, raw: Math.max(0, raw), rawSigned: raw, total, lo, hi, corrNote, corrUsed: corrNote == null };
+// Тексты к причине, по которой подколка не посчитана (сам расчёт — calcDose в calc.js).
+function corrNoteText(reason) {
+  return { "no-bg": T("Сахар не введён: доза посчитана только на еду."), "no-target": T("Не заданы целевой сахар или чувствительность: подколка не посчитана."), "recent": T("Подколка не добавлена: прошлая доза ещё действует.") }[reason] || null;
 }
 function computeDose() {
   const coef = coefFor(period);
@@ -1918,7 +1899,7 @@ function renderCalc() {
   const box = $("dose");
   const parts = [];
   const bg = parseNum($("bg").value);
-  if (bg != null && bg < 3.9) parts.push(T("<div class=\"alert danger\">Сахар {0} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>", fmt(bg)));
+  if (doseAlerts({ bg }).includes("hypo")) parts.push(T("<div class=\"alert danger\">Сахар {0} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>", fmt(bg)));
   const d = computeDose();
   if (!d) {
     parts.push(T("<div class=\"alert info\">Не задан коэффициент на {0}. <button class=\"link\" type=\"button\" data-go=\"coef\">Открыть коэффициенты</button></div>", PERIOD_NAMES[period]));
@@ -1935,12 +1916,13 @@ function renderCalc() {
   if (r.corrUsed) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", fmt(bg), fmt(parseNum(settings.target)), fmt(parseNum(settings.isf), 2), sign, fmt(Math.abs(r.corr), 2));
   rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>\n    <li><span>{1}, шаг {2} ед.</span><span><b>{3} ед.</b></span></li>", fmt(r.raw, 2), round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(step), fmt(r.total, 1));
   parts.push(`<ul class="steps">${rows}</ul>`);
-  if (r.corrNote) parts.push(`<div class="alert info">${r.corrNote}</div>`);
-  if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) parts.push(T("<div class=\"alert warn\">Округление меняет дозу на {0} ед. ({1} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>", fmt(Math.abs(r.total - r.raw), 2), roundedUp ? T("больше") : T("меньше")));
-  if (r.rawSigned < 0) parts.push(T("<div class=\"alert warn\">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>"));
-  if (bg != null && bg >= 13.9) parts.push(T("<div class=\"alert warn\">Сахар {0} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>", fmt(bg)));
+  if (r.corrReason) parts.push(`<div class="alert info">${corrNoteText(r.corrReason)}</div>`);
+  const al = doseAlerts({ bg, r, step, max: parseNum(settings.max) });
+  if (al.includes("rounding")) parts.push(T("<div class=\"alert warn\">Округление меняет дозу на {0} ед. ({1} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>", fmt(Math.abs(r.total - r.raw), 2), roundedUp ? T("больше") : T("меньше")));
+  if (al.includes("negative")) parts.push(T("<div class=\"alert warn\">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>"));
+  if (al.includes("ketones")) parts.push(T("<div class=\"alert warn\">Сахар {0} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>", fmt(bg)));
   const max = parseNum(settings.max);
-  if (max != null && r.total > max) parts.push(T("<div class=\"alert danger\">Доза больше {0} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>", fmt(max)));
+  if (al.includes("max")) parts.push(T("<div class=\"alert danger\">Доза больше {0} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>", fmt(max)));
   box.innerHTML = parts.join("");
 }
 function renderPeriodButtons() { document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === period))); }
@@ -2423,7 +2405,7 @@ function makeEntry() {
     id: "j" + Date.now().toString(36), at: Date.now(), items: plateSnap(), carbs: r2(c),
     unit: isXE() ? "xe" : "g", xeSize: xeSize(), period, periodManual: !!periodManualAt,
     bg: parseNum($("bg").value), recentInj: $("recent").checked,
-    dose: d ? { total: d.r.total, raw: r2(d.r.raw), food: r2(d.r.food), corr: d.r.corrUsed ? r2(d.r.corr) : null, corrNote: d.r.corrNote,
+    dose: d ? { total: d.r.total, raw: r2(d.r.raw), food: r2(d.r.food), corr: d.r.corrUsed ? r2(d.r.corr) : null, corrNote: corrNoteText(d.r.corrReason),
       coef: d.coef, step: d.step, round: d.round, target: parseNum(settings.target), isf: parseNum(settings.isf) } : null,
     gi: m.gi != null ? Math.round(m.gi) : null, gl: m.gi != null ? Math.round(m.gl) : null
   };
@@ -2636,15 +2618,16 @@ $("f-add").addEventListener("click", () => {
 // ================= Как подобрать коэффициенты: калькулятор-ориентир =================
 // «Правило 500»: граммов углеводов на 1 ед. ≈ 500 / суточная доза; «правило 100»: 1 ед. снижает сахар ≈ на 100 / суточная доза ммоль/л.
 function renderHelpCalc() {
-  const tdd = parseNum($("h-tdd").value), box = $("h-res");
-  if (!(tdd > 0) || tdd > 300) { box.innerHTML = `<p class="note">${T("Впишите суточную дозу, чтобы увидеть ориентир.")}</p>`; return; }
-  const g = 500 / tdd, isf = 100 / tdd, perXE = xeSize() / g;
-  box.innerHTML = `<div class="h-cards num">
-      <div><b>${fmt(g, 1)}</b><small>${T("г углеводов на 1 ед.")}</small></div>
-      <div><b>${fmt(perXE, 1)}</b><small>${T("ед. на 1 ХЕ ({0} г)", xeSize())}</small></div>
-      <div><b>${fmt(isf, 1)}</b><small>${T("ммоль/л снижает 1 ед.")}</small></div>
-    </div>
-    <p class="note">${T("Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.")}</p>`;
+  const tdd = parseNum($("h-tdd").value), box = $("h-res"), est = carbRules(tdd, xeSize());
+  if (!est) { box.innerHTML = `<p class="note">${T("Впишите суточную дозу, чтобы увидеть ориентир.")}</p>`; return; }
+  const hint = { 450: T("человеческий инсулин"), 500: T("ультракороткий аналог"), 550: T("высокая чувствительность"), 83: T("человеческий инсулин"), 100: T("ультракороткий аналог") };
+  const carbRows = est.carb.map(c => `<tr><th scope="row">${T("Правило {0}", c.rule)}<small>${hint[c.rule] || ""}</small></th><td>${fmt(c.g, 1)}</td><td>${fmt(c.perXE, 2)}</td></tr>`).join("");
+  const isfRows = est.isf.map(c => `<tr><th scope="row">${T("Правило {0}", c.mgRule)}<small>${hint[c.rule] || T("промежуточное")}</small></th><td>${fmt(c.isf, 1)}</td></tr>`).join("");
+  box.innerHTML = `<h3>${T("Углеводный коэффициент")}</h3>
+    <table class="rule-table num"><thead><tr><th></th><th>${T("г углеводов на 1 ед.")}</th><th>${T("ед. на 1 ХЕ ({0} г)", xeSize())}</th></tr></thead><tbody>${carbRows}</tbody></table>
+    <h3>${T("Чувствительность к инсулину")}</h3>
+    <table class="rule-table num"><thead><tr><th></th><th>${T("ммоль/л снижает 1 ед.")}</th></tr></thead><tbody>${isfRows}</tbody></table>
+    <p class="note">${T("Правила 1500–1800 придуманы для мг/дл; для ммоль/л они делятся на 18 (83, 94 и 100). Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.")}</p>`;
 }
 document.getElementById("h-tdd").addEventListener("input", renderHelpCalc);
 
