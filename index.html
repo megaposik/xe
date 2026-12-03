@@ -396,6 +396,9 @@ dialog.confirm[open] { animation: pop .32s var(--spring); }
 .confirm-actions button { min-height: 42px; font-weight: 600; border-radius: 16px; }
 #ask-actions.col { grid-template-columns: 1fr; }
 .confirm-in.fd { text-align: left; }
+dialog.gi-dlg { max-height: 86dvh; }
+.gi-in { text-align: left; max-height: 86dvh; overflow-y: auto; gap: 12px; }
+.gi-in > .primary { min-height: 44px; margin-top: 4px; }
 .confirm-in.fd > button { width: 100%; min-height: 42px; font-weight: 500; }
 .confirm-in.fd > button.link { min-height: 40px; }
 .confirm-in.fd .saved:empty { display: none; }
@@ -566,8 +569,8 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
   .menu-item:not([aria-current=page]):hover { background: var(--surface-2); }
   .menu-item:not([aria-current=page]):hover .ico { background: color-mix(in srgb, var(--accent) 16%, var(--accent-soft)); }
   .menu-item[aria-current=page]:hover { background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); filter: brightness(1.06); }
-  .deck-head:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
-  .deck-row:hover { background: rgba(255, 255, 255, .26); border-color: rgba(255, 255, 255, .5); }
+  .deck .deck-head:hover { background: color-mix(in srgb, currentColor 6%, transparent) !important; border-color: transparent !important; color: inherit; }
+  .deck .deck-row:hover { background: rgba(255, 255, 255, .26) !important; border-color: rgba(255, 255, 255, .5) !important; color: #fff; }
   .deck-row:hover .dr-plus { transform: scale(1.08); }
   .dr-plus { transition: transform .2s var(--spring); }
   .item .x:hover, .mini:not(:disabled):hover { background: var(--accent-soft); color: var(--accent); }
@@ -589,9 +592,10 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 button:not(:disabled):active { filter: brightness(.95); }
 button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transform: scale(.97); box-shadow: 0 4px 12px rgba(10, 132, 255, .35); }
 .chip:not(:disabled):active, .por:active, .mini:not(:disabled):active, .item .x:active { transform: scale(.92); }
-.food:active, .food-row:active .edit, .deck-head:active, .cat-toggle:active, .menu-item:active { filter: none; background-color: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)); }
+.food:active, .food-row:active .edit, .cat-toggle:active, .menu-item:active { filter: none; background-color: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)); }
 .menu-item[aria-current=page]:active { filter: brightness(.95); }
-.deck-row:active { transform: scale(.98); background: rgba(255, 255, 255, .3); }
+.deck .deck-row:active { transform: scale(.98); background: rgba(255, 255, 255, .3) !important; color: #fff; }
+.deck .deck-head:active { background: color-mix(in srgb, currentColor 10%, transparent) !important; filter: none; transform: none; }
 .fab:active { transform: scale(.92); filter: brightness(.95); }
 .plus-btn:active { animation-play-state: paused; filter: brightness(.95); }
 .gear:active, .glass:active, .clear-top:active, .add-tabs button:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
@@ -903,6 +907,15 @@ summary { cursor: pointer; }
   <button type="button" data-view="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Настройки</span></button>
 </nav>
 
+<!-- ======================= Как быстро поднимет сахар ======================= -->
+<dialog class="confirm gi-dlg" id="gi-dlg" aria-labelledby="gi-dlg-title">
+  <div class="confirm-in gi-in">
+    <h2 id="gi-dlg-title">Как быстро поднимет сахар</h2>
+    <div id="gi-modal" style="display:grid;gap:10px"></div>
+    <button type="button" class="primary" data-close>Понятно</button>
+  </div>
+</dialog>
+
 <!-- ======================= Вопрос (подтверждение или название) ======================= -->
 <dialog class="confirm" id="ask-dlg" aria-labelledby="ask-title">
   <div class="confirm-in">
@@ -1014,11 +1027,11 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=33"></script>
-<script src="i18n.js?v=33"></script>
+<script src="data.js?v=34"></script>
+<script src="i18n.js?v=34"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "33", BUILT = "03.12.2026";
+const BUILD = "34", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1670,10 +1683,9 @@ function renderGISummary() {
   const speed = gi >= 70 ? T("Быстрый подъём") : gi > 55 ? T("Умеренный подъём") : T("Медленный подъём");
   btn.innerHTML = `<span class="gi-pill ${v.cls}">${speed}</span><span class="note num">${T("ГИ {0} · ГН {1}", gi, gl)}</span><span class="gi-arrow" aria-hidden="true">›</span>`;
 }
-$("gi-sum").addEventListener("click", () => openCalc(true));
+$("gi-sum").addEventListener("click", () => { renderGI($("gi-modal")); showDialog("gi-dlg"); $("gi-modal").parentElement.scrollTop = 0; });
 
-function renderGI() {
-  const box = $("gi");
+function renderGI(box = $("gi")) {
   const r = mealGI(plate);
   if (r.gi == null) { box.innerHTML = `<p class="note">${plate.length ? T("В тарелке нет продуктов с известным ГИ и углеводами.") : T("Положите продукты в тарелку.")}</p>`; return; }
   const gi = Math.round(r.gi), gl = Math.round(r.gl), v = giVerdict(gi, gl);
@@ -1779,7 +1791,7 @@ function openCalc(toGI) {
   refreshPeriod();
   renderCalc();
   showDialog("calc-dlg");
-  if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
+  $("calc-dlg").querySelector(".sheet-body").scrollTop = 0; // расчёт всегда открывается с начала
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
 const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", settings: "view-settings", "set-dose": "view-set-dose", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about" };
