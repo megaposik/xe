@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a84ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f3c7c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="theme-meta" content="#0a84ff">
+<script>
+// Тема: «как в системе» (по умолчанию), светлая или тёмная. Ставится до отрисовки, чтобы не мигало.
+(function () {
+  var t = "auto"; try { t = JSON.parse(localStorage.getItem("xe.theme") || '"auto"'); } catch (e) {}
+  var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function apply() {
+    var d = t === "dark" || (t !== "light" && !!(mq && mq.matches));
+    document.documentElement.classList.toggle("dark", d);
+    document.documentElement.style.colorScheme = d ? "dark" : "light";
+    var m = document.getElementById("theme-meta"); if (m) m.setAttribute("content", d ? "#0f3c7c" : "#0a84ff");
+  }
+  window.THEME = function () { return t; };
+  window.setTheme = function (v) { t = v; try { if (v === "auto") localStorage.removeItem("xe.theme"); else localStorage.setItem("xe.theme", JSON.stringify(v)); } catch (e) {} apply(); };
+  apply();
+  if (mq) (mq.addEventListener ? mq.addEventListener("change", apply) : mq.addListener(apply));
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Считалка">
@@ -54,29 +70,26 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.3, 1.3, .5, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1220; --surface: #141d2e; --surface-2: #1a2539; --fg: #e9f0fa; --muted: #95a5bb; --line: #243249;
-    --accent: #4da6ff; --accent-2: #6bb6ff; --accent-deep: #1f7ae0; --accent-soft: #15294a; --on-accent: #ffffff;
-    --ink: #e9f0fa; --on-ink: #0b1220;
-    --hero-1: #0f3c7c; --hero-2: #0d3166; --hero-3: #0e2140;
-    --glass: rgba(255, 255, 255, .12); --glass-line: rgba(255, 255, 255, .22);
-    --bar-bg: rgba(20, 29, 46, .86); --ring: #141d2e;
-    --warn: #f0b75a; --warn-soft: #33270f; --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
-    --card-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
-    --glow: 0 10px 26px rgba(30, 120, 240, .45);
-    color-scheme: dark;
-  }
+:root.dark {
+  --bg: #0b1220; --surface: #141d2e; --surface-2: #1a2539; --fg: #e9f0fa; --muted: #95a5bb; --line: #243249;
+  --accent: #4da6ff; --accent-2: #6bb6ff; --accent-deep: #1f7ae0; --accent-soft: #15294a; --on-accent: #ffffff;
+  --ink: #e9f0fa; --on-ink: #0b1220;
+  --hero-1: #0f3c7c; --hero-2: #0d3166; --hero-3: #0e2140;
+  --glass: rgba(255, 255, 255, .12); --glass-line: rgba(255, 255, 255, .22);
+  --bar-bg: rgba(20, 29, 46, .86); --ring: #141d2e;
+  --warn: #f0b75a; --warn-soft: #33270f; --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
+  --glow: 0 10px 26px rgba(30, 120, 240, .45);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { font-size: 14px; -webkit-text-size-adjust: 100%; background: linear-gradient(var(--hero-1) 0 50%, var(--bg) 50% 100%); background-color: var(--hero-1); }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; background: linear-gradient(var(--hero-1) 0 50%, var(--bg) 50% 100%); background-color: var(--hero-1); }
 /* Status bar area: a solid strip in the header colour. iOS then tints the status bar with it instead of blurring the page under it. */
 /* Solid strip in the header colour, fixed at the very top. Installed iOS web apps take the status bar colour
    from a full-width opaque fixed element at the top, and then don't blur the top of the page. */
 .status-tint { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top, 0px) + 12px); background-color: var(--hero-1); z-index: 40; }
 body {
-  margin: 0; color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.4; min-height: 100vh;
+  margin: 0; color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.4; min-height: 100vh;
   background-color: var(--bg);
   background-image: linear-gradient(180deg, var(--hero-1) 0, var(--hero-1) calc(env(safe-area-inset-top, 0px) + 50px), var(--hero-2) calc(env(safe-area-inset-top, 0px) + 130px), var(--hero-3) calc(env(safe-area-inset-top, 0px) + 260px), var(--bg) calc(env(safe-area-inset-top, 0px) + 400px));
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 400px);
@@ -93,7 +106,7 @@ h2 { font-size: 1.12rem; font-weight: 650; }
 h3 { font-size: 1rem; font-weight: 600; }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; }
-.note { font-size: .84rem; color: var(--muted); }
+.note { font-size: .86rem; color: var(--muted); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
 .saved { color: var(--ok); font-size: .85rem; font-weight: 500; }
@@ -166,7 +179,7 @@ button:disabled { cursor: default; }
 .alert.warn { background: var(--warn-soft); color: var(--warn); }
 .alert.danger { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
 .alert.info { background: var(--accent-soft); color: var(--accent-deep); }
-@media (prefers-color-scheme: dark) { .alert.info { color: var(--accent-2); } }
+:root.dark .alert.info { color: var(--accent-2); }
 #setup-banner { background: var(--surface); color: var(--fg); box-shadow: var(--card-shadow); border-radius: 20px; padding: 14px 16px; }
 
 /* Search & results */
@@ -181,7 +194,7 @@ button:disabled { cursor: default; }
 .chip { flex: none; font-size: .86rem; padding: 5px 12px; border-radius: 999px; background: var(--surface); border-color: transparent; box-shadow: 0 2px 8px rgba(16, 52, 102, .08); font-weight: 500; }
 .chip[aria-pressed=true] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
 .chip.tpl { background: var(--accent-soft); color: var(--accent-deep); }
-@media (prefers-color-scheme: dark) { .chip.tpl { color: var(--accent-2); } }
+:root.dark .chip.tpl { color: var(--accent-2); }
 .results { overflow: hidden; }
 .cat, .food { display: grid; grid-template-columns: minmax(0, 1fr) 58px 40px; column-gap: 10px; align-items: center; }
 .cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 11px 52px 4px 13px; background: var(--surface); font-weight: 600; }
@@ -198,7 +211,7 @@ button:disabled { cursor: default; }
 @media (hover: hover) { .food:hover { background: var(--accent-soft); } }
 .edit { border: 0; border-radius: 0; background: var(--surface); color: var(--muted); padding: 0 12px; width: 44px; flex: none; font-size: 1.3rem; }
 .tag { font-size: .7rem; color: var(--accent-deep); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; white-space: nowrap; font-weight: 500; }
-@media (prefers-color-scheme: dark) { .tag { color: var(--accent-2); } }
+:root.dark .tag { color: var(--accent-2); }
 .tag.dry, .tag.fav { color: var(--warn); background: var(--warn-soft); }
 .empty { color: var(--muted); padding: 16px; font-size: .9rem; }
 
@@ -225,7 +238,7 @@ button:disabled { cursor: default; }
 .add-tabs button span:last-child { max-width: 100%; white-space: nowrap; }
 .add-tabs .i-pen { width: 20px; height: 20px; }
 .add-tabs button[aria-selected=true] { background: var(--surface); color: var(--accent-deep); box-shadow: 0 6px 18px rgba(0, 50, 120, .2); }
-@media (prefers-color-scheme: dark) { .add-tabs button[aria-selected=true] { color: var(--accent-2); } }
+:root.dark .add-tabs button[aria-selected=true] { color: var(--accent-2); }
 .fav-star { color: #e3a008; margin-right: 5px; }
 .sheet-in { position: relative; }
 .sheet-body.has-float { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
@@ -297,11 +310,11 @@ button:disabled { cursor: default; }
 .item-note { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); line-height: 1.45; }
 .item-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -11px -11px; padding: 7px 11px 8px;
   border-top: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 55%, transparent), var(--accent-soft)); border-radius: 0 0 var(--r) var(--r); }
-.item-total > span:first-child { font-size: .85rem; color: var(--muted); font-weight: 500; }
+.item-total > span:first-child { font-size: .8rem; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .item-total .tv { display: flex; align-items: baseline; gap: 8px; }
 .item-total b { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--fg); }
 .item-total small { font-size: .85rem; color: var(--accent-deep); font-weight: 600; }
-@media (prefers-color-scheme: dark) { .item-total small { color: var(--accent-2); } }
+:root.dark .item-total small { color: var(--accent-2); }
 .item .fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
 .item .fields label { font-size: .78rem; }
 .item .x { border: 0; background: var(--surface-2); color: var(--muted); font-size: 1.1rem; width: 28px; height: 28px; border-radius: 50%; padding: 0; line-height: 1; }
@@ -326,7 +339,7 @@ button:disabled { cursor: default; }
 .item .editable:has(input.changed)::after { background: var(--warn); }
 .i-pen { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; background: currentColor; -webkit-mask: var(--pen) center / contain no-repeat; mask: var(--pen) center / contain no-repeat; }
 .por { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); border-color: transparent; font-weight: 500; }
-@media (prefers-color-scheme: dark) { .por { color: var(--accent-2); } }
+:root.dark .por { color: var(--accent-2); }
 .reset { font-size: .8rem; padding: 0; }
 .pot { grid-column: 1 / -1; background: var(--surface-2); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
 .pot .fields { grid-column: auto; }
@@ -584,6 +597,19 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .gear:active, .glass:active, .clear-top:active, .add-tabs button:active, .sheet-head .icon:active { transform: scale(.92); background: rgba(255, 255, 255, .38) !important; }
 .gi-sum:active { transform: scale(.985); }
 summary { cursor: pointer; }
+/* Settings: iOS-like grouped rows */
+.ios-group { background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.ios-row { position: relative; display: grid; grid-template-columns: 30px 1fr auto 10px; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 14px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; color: var(--fg); font-size: 1rem; cursor: pointer; }
+.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; border-top: 1px solid var(--line); }
+.ios-ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.ios-label { font-weight: 500; }
+.ios-value { color: var(--muted); font-size: .92rem; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios-chev { color: var(--muted); font-size: 1.3rem; line-height: 1; opacity: .7; }
+.ios-row select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.ios-group .ios-row:active { background: var(--surface-2) !important; transform: none !important; filter: none !important; }
+@media (hover: hover) and (pointer: fine) { .ios-group .ios-row:hover { background: var(--surface-2) !important; border-color: transparent !important; } }
+
 /* Bottom navigation (all screens except the plate) */
 .view.has-nav { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -607,7 +633,7 @@ summary { cursor: pointer; }
 #view-home .plus-btn span { font-size: 4.3rem; }
 #view-home .start-title { font-size: 1.75rem; max-width: 12em; }
 .home-sub { color: var(--accent-deep); font-weight: 600; font-size: .95rem; margin-top: -8px; }
-@media (prefers-color-scheme: dark) { .home-sub { color: var(--accent-2); } }
+:root.dark .home-sub { color: var(--accent-2); }
 .home-card { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; }
 .home-card b { display: block; font-weight: 650; }
 .home-card small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
@@ -800,20 +826,28 @@ summary { cursor: pointer; }
 <main class="wrap view has-nav" id="view-settings" hidden>
   <div class="topbar"><h1 class="view-title">Настройки</h1></div>
 
-  <section class="panel" aria-labelledby="h-lang">
-    <h2 id="h-lang">Язык · Language · Idioma</h2>
-    <div class="seg" id="s-lang" role="group" aria-label="Язык · Language · Idioma">
-      <button type="button" data-lang="auto">Авто</button>
-      <button type="button" data-lang="ru">Русский</button>
-      <button type="button" data-lang="en">English</button>
-      <button type="button" data-lang="es">Español</button>
-    </div>
-    <p class="note" id="lang-note"></p>
-  </section>
+  <div class="ios-group">
+    <label class="ios-row"><span class="ios-ico" style="background:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.5 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.5-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg></span><span class="ios-label">Язык</span><span class="ios-value" id="lang-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-lang" aria-label="Язык"><option value="auto"></option><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option></select></label>
+    <label class="ios-row"><span class="ios-ico" style="background:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="ios-label">Тема</span><span class="ios-value" id="theme-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-theme" aria-label="Тема"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+  </div>
 
+  <div class="ios-group">
+    <button type="button" class="ios-row" data-go="set-dose"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span class="ios-label">Доза</span><span class="ios-value" id="dose-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+    <button type="button" class="ios-row" data-go="set-db"><span class="ios-ico" style="background:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></span><span class="ios-label">База продуктов</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+    <button type="button" class="ios-row" data-go="set-backup"><span class="ios-ico" style="background:#64d2ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17 18z"/><path d="M12 15v-5M9.8 12 12 9.8l2.2 2.2"/></svg></span><span class="ios-label">Резервная копия</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+  </div>
 
-  <section class="panel" aria-labelledby="h-dose">
-    <div class="row between"><h2 id="h-dose">Доза</h2><span class="saved" id="saved2" hidden></span></div>
+  <div class="ios-group">
+    <button type="button" class="ios-row" data-go="set-about"><span class="ios-ico" style="background:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg></span><span class="ios-label">О приложении</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+  </div>
+</main>
+
+<main class="wrap view has-nav" id="view-set-dose" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Доза</h1></div>
+  <section class="panel" aria-label="Доза">
+    <span class="saved" id="saved2" hidden></span>
     <div class="grid2">
       <label>Шаг шприц-ручки
         <select id="s-step"><option value="1">1 ед.</option><option value="0.5">0,5 ед.</option><option value="0.1">0,1 ед. (помпа)</option></select>
@@ -825,16 +859,20 @@ summary { cursor: pointer; }
     <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
     <p class="note">Сохраняется сразу.</p>
   </section>
+</main>
 
-  <section class="panel" aria-labelledby="h-db">
-    <h2 id="h-db">База продуктов</h2>
+<main class="wrap view has-nav" id="view-set-db" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">База продуктов</h1></div>
+  <section class="panel" aria-label="База продуктов">
     <p class="note">Табличная база защищена: её значения нельзя изменить. Свои цифры живут отдельно — в «Моих продуктах», а в тарелке углеводы меняются только для этого расчёта. Сброс возвращает каталог к исходному виду. Журнал, шаблоны и коэффициенты он не трогает.</p>
     <div class="row"><button class="danger" type="button" id="db-reset">Сбросить базу продуктов…</button></div>
     <p class="note" id="db-msg" aria-live="polite"></p>
   </section>
+</main>
 
-  <section class="panel" aria-labelledby="h-backup">
-    <h2 id="h-backup">Резервная копия</h2>
+<main class="wrap view has-nav" id="view-set-backup" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Резервная копия</h1></div>
+  <section class="panel" aria-label="Резервная копия">
     <p class="note">Коэффициенты, журнал, шаблоны, разделы, избранное и свои продукты хранятся только в этом телефоне. Если удалить приложение с экрана «Домой» или очистить данные Safari, они пропадут. Сохраните копию файлом (например, в «Файлы» или iCloud Drive) или текстом в «Заметки».</p>
     <div class="row"><button id="b-save" type="button">Сохранить копию файлом</button><button id="b-copy" type="button">Скопировать текстом</button></div>
     <div class="row"><label class="filebtn">Открыть файл копии<input id="b-file" type="file" accept=".json,application/json,text/plain"></label></div>
@@ -843,7 +881,10 @@ summary { cursor: pointer; }
     <p class="note" id="b-msg" aria-live="polite"></p>
     <p class="note" id="diag"></p>
   </section>
+</main>
 
+<main class="wrap view has-nav" id="view-set-about" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">О приложении</h1></div>
   <section class="panel fine" aria-label="О приложении">
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
@@ -851,6 +892,7 @@ summary { cursor: pointer; }
     <p id="about-build"></p>
   </section>
 </main>
+
 
 <!-- ======================= Нижняя навигация ======================= -->
 <nav class="tabbar" id="tabbar" aria-label="Разделы">
@@ -972,26 +1014,35 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=31"></script>
-<script src="i18n.js?v=31"></script>
+<script src="data.js?v=33"></script>
+<script src="i18n.js?v=33"></script>
 <script>
 // ================= Язык и сборка =================
-const BUILD = "31", BUILT = "03.12.2026";
+const BUILD = "33", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
 translateDOM(document.body);
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
 // Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
-document.getElementById("lang-note").textContent = T("«Авто» — как в телефоне, сейчас: {0}.", { ru: "Русский", en: "English", es: "Español" }[systemLang()]);
-document.querySelectorAll("#s-lang button").forEach(b => {
-  b.setAttribute("aria-pressed", String(b.dataset.lang === LANG_PICK));
-  b.addEventListener("click", () => {
-    if (b.dataset.lang === LANG_PICK) return;
-    try { if (b.dataset.lang === "auto") localStorage.removeItem("xe.lang"); else localStorage.setItem("xe.lang", JSON.stringify(b.dataset.lang)); } catch (e) {}
-    location.reload();
-  });
+// Язык и тема — системные выпадающие списки в стиле iOS.
+const LANG_NAMES = { ru: "Русский", en: "English", es: "Español" };
+function renderSettingsRoot() {
+  const ls = $("s-lang");
+  ls.options[0].textContent = T("Как в системе ({0})", LANG_NAMES[systemLang()]);
+  ls.value = LANG_PICK;
+  $("lang-value").textContent = LANG_PICK === "auto" ? T("Как в системе") : LANG_NAMES[LANG_PICK];
+  const th = $("s-theme"); th.value = window.THEME ? THEME() : "auto";
+  $("theme-value").textContent = th.options[th.selectedIndex].textContent;
+  const step = Number(settings.step) || 1;
+  $("dose-value").textContent = T("шаг {0} ед.", fmt(step)) + " · " + (settings.round === "down" ? T("вниз") : T("до ближайшего"));
+}
+document.getElementById("s-lang").addEventListener("change", () => {
+  const v = document.getElementById("s-lang").value;
+  try { if (v === "auto") localStorage.removeItem("xe.lang"); else localStorage.setItem("xe.lang", JSON.stringify(v)); } catch (e) {}
+  location.reload();
 });
+document.getElementById("s-theme").addEventListener("change", () => { setTheme(document.getElementById("s-theme").value); renderSettingsRoot(); });
 // ================= Утилиты =================
 // Короткое сообщение сверху (например, «шаблон сохранён»).
 let toastTimer = null;
@@ -1731,7 +1782,7 @@ function openCalc(toGI) {
   if (toGI) setTimeout(() => $("h-gi").scrollIntoView({ block: "start" }), 60);
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
-const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", settings: "view-settings" };
+const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", settings: "view-settings", "set-dose": "view-set-dose", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about" };
 function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
 function goView(v) {
   for (const id of ["add-dlg", "calc-dlg", "food-dlg"]) closeDialog(id);
@@ -1750,11 +1801,12 @@ function showView() {
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
   $("tabbar").hidden = v === "plate";
-  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" ? "foods" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" ? "foods" : v.startsWith("set-") ? "settings" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
   if (v === "home") renderHome();
-  if (v === "coef" || v === "settings") { loadSettingsForm(); renderDiag(); }
+  if (v === "coef" || v === "set-dose" || v === "set-backup") { loadSettingsForm(); renderDiag(); }
+  if (v === "settings") renderSettingsRoot();
   if (v === "foods") renderFoodsView();
   if (v === "list") renderList();
   if (v === "journal") renderJournalView();
