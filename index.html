@@ -501,8 +501,8 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 
 /* Journal & templates */
 .j-list { display: grid; gap: 12px; }
-.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; padding: 0 4px; }
-.day-head h2 { font-size: 1.02rem; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 8px; padding: 9px 14px; background: var(--surface); border-radius: 14px; box-shadow: var(--card-shadow); }
+.day-head h2 { font-size: 1rem; }
 .day-head span { color: var(--muted); font-size: .8rem; }
 .entry { padding: 11px; display: grid; gap: 7px; min-width: 0; }
 .entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -602,17 +602,58 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .gi-sum:active { transform: scale(.985); }
 summary { cursor: pointer; }
 /* Settings: iOS-like grouped rows */
-.ios-group { background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.ios-row { position: relative; display: grid; grid-template-columns: 30px 1fr auto 10px; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 14px;
+.ios-group { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.ios-row { position: relative; display: grid; grid-template-columns: 32px 1fr auto 10px; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 11px 16px;
   border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; color: var(--fg); font-size: 1rem; cursor: pointer; }
-.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; border-top: 1px solid var(--line); }
-.ios-ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; left: 62px; right: 0; border-top: 1px solid var(--line); }
+.ios-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; }
 .ios-label { font-weight: 500; }
 .ios-value { color: var(--muted); font-size: .92rem; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ios-chev { color: var(--muted); font-size: 1.3rem; line-height: 1; opacity: .7; }
+.ios-note { padding: 0 6px; }
+.ios-switch { -webkit-appearance: none; appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .2s; margin: 0; grid-column: 3 / 5; justify-self: end; }
+.ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .2s var(--ease); }
+.ios-switch:checked { background: #30b158; }
+.ios-switch:checked::after { transform: translateX(18px); }
 .ios-row select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .ios-group .ios-row:active { background: var(--surface-2) !important; transform: none !important; filter: none !important; }
 @media (hover: hover) and (pointer: fine) { .ios-group .ios-row:hover { background: var(--surface-2) !important; border-color: transparent !important; } }
+
+/* Settings: group caption and the install tip pinned above the tab bar */
+.ios-caption { margin: 6px 0 -4px; padding: 0 16px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+#view-settings:has(.install-tip:not([hidden])) { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+.install-tip { position: fixed; left: 0; right: 0; margin-inline: auto; width: min(560px, calc(100% - 24px)); z-index: 19;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 36px 1fr 30px; gap: 12px; align-items: start;
+  padding: 12px 12px 12px 14px; border-radius: 18px; background: var(--ink); color: var(--on-ink); box-shadow: 0 14px 36px rgba(0, 20, 60, .3);
+  animation: bar-in .5s var(--spring) .1s both; }
+.install-tip.hide { opacity: 0; transform: translateY(16px); transition: opacity .25s, transform .25s; }
+.it-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.it-text { display: grid; gap: 2px; min-width: 0; }
+.it-text small { opacity: .8; font-size: .84rem; line-height: 1.35; }
+.it-text .link { justify-self: start; color: #7cc0ff; font-weight: 600; padding: 4px 0 0; }
+:root.dark .it-text .link { color: var(--accent); }
+.it-x { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; background: rgba(255, 255, 255, .14); color: inherit; font-size: 1.1rem; line-height: 1; }
+:root.dark .it-x { background: rgba(0, 0, 0, .12); }
+.help-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+
+/* Ratios: step cards */
+.step-head { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.step-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: .95rem; color: #fff;
+  background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); box-shadow: 0 4px 10px rgba(10, 132, 255, .3); margin-top: 1px; }
+.step-head .note { margin-top: 2px; }
+.coef-save { padding: 2px 4px; }
+.coef-save .primary { min-width: 140px; min-height: 44px; }
+/* Ratios help */
+.help-warn { font-weight: 400; line-height: 1.45; }
+.help-warn b { font-weight: 700; }
+.help-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.help-steps li::marker { color: var(--accent); font-weight: 700; }
+.h-res { display: grid; gap: 10px; }
+.h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.h-cards > div { background: var(--accent-soft); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 2px; text-align: center; }
+.h-cards b { font-family: var(--font-display); font-size: 1.35rem; color: var(--accent-deep); }
+:root.dark .h-cards b { color: var(--accent-2); }
+.h-cards small { color: var(--muted); font-size: .72rem; line-height: 1.25; }
 
 /* Bottom navigation (all screens except the plate) */
 .view.has-nav { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
@@ -719,21 +760,20 @@ summary { cursor: pointer; }
 <main class="wrap view has-nav" id="view-coef" hidden>
   <div class="topbar"><h1 class="view-title">Коэффициенты</h1></div>
 
-  <section class="panel" aria-labelledby="h-units">
-    <h2 id="h-units">Что считать</h2>
+  <section class="panel step-card" aria-labelledby="h-units">
+    <div class="step-head"><span class="step-n" aria-hidden="true">1</span><div><h2 id="h-units">Что считать</h2><p class="note">Хлебные единицы или граммы — как привыкли вы и ваш врач.</p></div></div>
     <div class="seg" id="s-unit" role="group" aria-label="Единицы">
       <button type="button" data-u="xe">Хлебные единицы</button>
       <button type="button" data-u="g">Граммы углеводов</button>
     </div>
     <label id="s-xe-wrap">Сколько граммов углеводов в 1 ХЕ
-      <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option></select>
+      <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option><option value="15">15 г</option></select>
     </label>
     <p class="note" id="unit-note"></p>
   </section>
 
-  <section class="panel" aria-labelledby="h-coef">
-    <h2 id="h-coef">Мои коэффициенты</h2>
-    <p class="note">Возьмите эти числа у вашего эндокринолога. Без них приложение дозу не считает.</p>
+  <section class="panel step-card" aria-labelledby="h-coef">
+    <div class="step-head"><span class="step-n" aria-hidden="true">2</span><div><h2 id="h-coef">Инсулин на еду</h2><p class="note">Возьмите эти числа у вашего эндокринолога. Без них приложение дозу не считает.</p></div></div>
     <div id="coef-xe">
       <label style="margin-bottom:6px">Единиц инсулина на 1 ХЕ</label>
       <div class="grid3">
@@ -751,11 +791,61 @@ summary { cursor: pointer; }
       </div>
     </div>
     <p class="note">Если коэффициент один на весь день, впишите его во все три поля. Утро — с 5 до 11 часов, день — с 11 до 17, вечер — с 17 до 5.</p>
+  </section>
+
+  <section class="panel step-card" aria-labelledby="h-corr">
+    <div class="step-head"><span class="step-n" aria-hidden="true">3</span><div><h2 id="h-corr">Подколка на высокий сахар</h2><p class="note">Необязательно. Без этих чисел доза считается только на еду.</p></div></div>
     <div class="grid2">
       <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
       <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
     </div>
-    <div class="row"><button class="primary" id="save" type="button">Сохранить</button><span class="saved" id="saved" hidden></span></div>
+  </section>
+
+  <div class="row coef-save"><button class="primary" id="save" type="button">Сохранить</button><span class="saved" id="saved" hidden></span></div>
+
+  <button class="panel home-card" type="button" data-go="coef-help">
+    <span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 16.8v.1"/></svg></span><span><b>Как подобрать коэффициенты</b><small>Объяснение и калькулятор-ориентир</small></span><span class="gi-arrow" aria-hidden="true">›</span>
+  </button>
+</main>
+
+<!-- ======================= Как подобрать коэффициенты ======================= -->
+<main class="wrap view has-nav" id="view-coef-help" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="coef" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Как подобрать коэффициенты</h1></div>
+
+  <div class="alert warn help-warn"><b>Это не медицинское приложение.</b> Коэффициенты подбирает врач. Всё, что ниже, — только ориентир для разговора с эндокринологом. Не меняйте дозы самостоятельно.</div>
+
+  <section class="panel">
+    <h2>Углеводный коэффициент</h2>
+    <p>Сколько единиц короткого инсулина нужно на 1 хлебную единицу. Если считаете в граммах — наоборот: сколько граммов углеводов «покрывает» 1 единица.</p>
+    <p class="note">Это одно и то же число, записанное по-разному. Например, 1,5 ед. на 1 ХЕ при ХЕ = 12 г — то же, что 1 ед. на 8 г углеводов.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Утро, день и вечер</h2>
+    <p>Чувствительность к инсулину меняется в течение суток. Часто утром на ту же еду нужно больше инсулина, чем днём и вечером, поэтому в приложении три коэффициента.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Чувствительность к инсулину</h2>
+    <p>На сколько ммоль/л 1 единица короткого инсулина снижает сахар. Нужна для подколки, когда сахар выше целевого.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Калькулятор-ориентир</h2>
+    <p class="note">Стартовые формулы, с которых врачи часто начинают подбор: «правило 500» для углеводного коэффициента и «правило 100» для чувствительности. Нужна суточная доза — весь инсулин за сутки, короткий и длинный вместе.</p>
+    <label>Суточная доза инсулина, ед.<input id="h-tdd" type="text" inputmode="decimal" placeholder="например, 40"></label>
+    <div id="h-res" class="h-res"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Как проверить коэффициент</h2>
+    <ol class="help-steps">
+      <li>Выберите обычный приём пищи, когда сахар до еды близок к целевому и не было подколки, нагрузки или болезни.</li>
+      <li>Точно посчитайте углеводы и уколите дозу по коэффициенту.</li>
+      <li>Измерьте сахар через 2 часа и через 3–4 часа после еды.</li>
+      <li>Если через 3–4 часа сахар вернулся примерно к уровню до еды — коэффициент подходит. Если стал заметно выше или ниже — это повод обсудить изменение с врачом.</li>
+      <li>Повторите несколько раз в разные дни: один замер мало что говорит.</li>
+    </ol>
   </section>
 </main>
 
@@ -843,8 +933,19 @@ summary { cursor: pointer; }
     <button type="button" class="ios-row" data-go="set-backup"><span class="ios-ico" style="background:#64d2ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17 18z"/><path d="M12 15v-5M9.8 12 12 9.8l2.2 2.2"/></svg></span><span class="ios-label">Резервная копия</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
   </div>
 
+  <p class="ios-caption">Помощь</p>
+  <div class="ios-group">
+    <button type="button" class="ios-row" data-go="set-install"><span class="ios-ico" style="background:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4"/><path d="M11 18h2"/></svg></span><span class="ios-label">Как установить на телефон</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+  </div>
+
   <div class="ios-group">
     <button type="button" class="ios-row" data-go="set-about"><span class="ios-ico" style="background:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg></span><span class="ios-label">О приложении</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+  </div>
+  <div class="install-tip" id="install-tip" role="note" hidden>
+    <span class="it-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4"/><path d="M11 18h2"/></svg></span>
+    <span class="it-text"><b>Установите на экран «Домой»</b><small>Так данные надёжнее хранятся, а приложение работает без интернета.</small>
+      <button type="button" class="link" data-go="set-install">Как это сделать ›</button></span>
+    <button type="button" class="it-x" id="install-tip-x" aria-label="Закрыть подсказку">×</button>
   </div>
 </main>
 
@@ -867,6 +968,13 @@ summary { cursor: pointer; }
 
 <main class="wrap view has-nav" id="view-set-db" hidden>
   <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">База продуктов</h1></div>
+  <div class="ios-group">
+    <label class="ios-row"><span class="ios-ico" style="background:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><span class="ios-label">Источник данных</span><span class="ios-value" id="db-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-db" aria-label="Источник данных"><option value="auto"></option><option value="ru">Россия (Скурихин)</option><option value="us">США (USDA)</option></select></label>
+    <label class="ios-row" id="net-row"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="ios-label">Вычитать клетчатку</span><input type="checkbox" id="s-net" class="ios-switch"></label>
+  </div>
+  <p class="note ios-note" id="db-note"></p>
+
   <section class="panel" aria-label="База продуктов">
     <p class="note">Табличная база защищена: её значения нельзя изменить. Свои цифры живут отдельно — в «Моих продуктах», а в тарелке углеводы меняются только для этого расчёта. Сброс возвращает каталог к исходному виду. Журнал, шаблоны и коэффициенты он не трогает.</p>
     <div class="row"><button class="danger" type="button" id="db-reset">Сбросить базу продуктов…</button></div>
@@ -887,12 +995,50 @@ summary { cursor: pointer; }
   </section>
 </main>
 
+<main class="wrap view has-nav" id="view-set-install" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Как установить на телефон</h1></div>
+
+  <section class="panel">
+    <h2>Зачем это нужно</h2>
+    <ul class="help-list">
+      <li><b>Данные надёжнее.</b> Если пользоваться сайтом в браузере, iPhone может стереть сохранённое (коэффициенты, журнал, свои продукты), когда сайтом какое-то время не пользовались. У приложения на экране «Домой» своё хранилище.</li>
+      <li><b>Работает без интернета</b> после первого открытия.</li>
+      <li><b>Открывается как обычное приложение</b>: своя иконка, весь экран, без адресной строки.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>iPhone и iPad</h2>
+    <ol class="help-steps">
+      <li>Откройте этот сайт в <b>Safari</b>.</li>
+      <li>Нажмите «Поделиться» — квадрат со стрелкой вверх.</li>
+      <li>Выберите «На экран "Домой"» и нажмите «Добавить».</li>
+      <li>Дальше открывайте приложение с новой иконки.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Android</h2>
+    <ol class="help-steps">
+      <li>Откройте этот сайт в <b>Chrome</b>.</li>
+      <li>Нажмите меню ⋮ в правом верхнем углу.</li>
+      <li>Выберите «Установить приложение» или «Добавить на главный экран».</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Если вы уже пользовались сайтом в браузере</h2>
+    <p>У браузера и у установленного приложения хранилища раздельные. Чтобы перенести данные: в браузере откройте «Настройки» → «Резервная копия» → «Сохранить копию файлом», потом в приложении — «Открыть файл копии» и «Восстановить из текста».</p>
+  </section>
+</main>
+
 <main class="wrap view has-nav" id="view-set-about" hidden>
   <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">О приложении</h1></div>
   <section class="panel fine" aria-label="О приложении">
     <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
     <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
     <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
+    <p id="about-src"></p>
     <p id="about-build"></p>
   </section>
 </main>
@@ -1027,11 +1173,25 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=34"></script>
-<script src="i18n.js?v=34"></script>
+<script src="data.js?v=37"></script>
+<script src="data-us.js?v=37"></script>
+<script src="i18n.js?v=37"></script>
 <script>
+// ================= База продуктов: российская или американская =================
+// По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+const DB_PICK = ["ru", "us"].includes(lsGet("xe.db", null)) ? lsGet("xe.db", null) : null;
+const DB_SRC = DB_PICK || (LANG === "ru" ? "ru" : "us");
+// В американской базе углеводы общие (с клетчаткой), как на этикетках США; по желанию клетчатку вычитаем (net carbs).
+const NET_CARBS = lsGet("xe.net", false) === true;
+function buildUS() {
+  return US_DB.map(r => ({ n: r[1], c: r[4], k: NET_CARBS && r[6] != null ? Math.round((r[5] - r[6]) * 100) / 100 : r[5], kTotal: r[5], fiber: r[6],
+    gi: r[7], giEst: !!r[8] && r[7] != null, kEst: false, por: parsePor(r[9]), state: r[10] || null, us: true, fdc: r[0], alias: "" }));
+}
+const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
+
 // ================= Язык и сборка =================
-const BUILD = "34", BUILT = "03.12.2026";
+const BUILD = "37", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1040,6 +1200,27 @@ document.getElementById("about-build").textContent = T("Сборка {0} · {1} 
 // Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
 // Язык и тема — системные выпадающие списки в стиле iOS.
 const LANG_NAMES = { ru: "Русский", en: "English", es: "Español" };
+const DB_NAMES = { ru: "Россия (Скурихин)", us: "США (USDA)" };
+function renderDbPage() {
+  const sel = $("s-db");
+  sel.options[0].textContent = T("Автоматически ({0})", T(DB_NAMES[LANG === "ru" ? "ru" : "us"]));
+  sel.value = DB_PICK || "auto";
+  $("db-value").textContent = T(DB_NAMES[DB_SRC]);
+  $("net-row").hidden = DB_SRC !== "us";
+  $("s-net").checked = NET_CARBS;
+  $("db-note").textContent = DB_SRC === "us"
+    ? T("Углеводы — из USDA FoodData Central (США). Там они общие, вместе с клетчаткой, как на американских этикетках. Если вы считаете «чистые» углеводы (net carbs), включите «Вычитать клетчатку». ГИ указан только там, где он есть в международных таблицах.")
+    : T("Углеводы — по российским таблицам состава (справочник Скурихина): усвояемые, без клетчатки.");
+}
+document.getElementById("s-db").addEventListener("change", () => {
+  const v = document.getElementById("s-db").value;
+  try { if (v === "auto") localStorage.removeItem("xe.db"); else localStorage.setItem("xe.db", JSON.stringify(v)); } catch (e) {}
+  location.reload();
+});
+document.getElementById("s-net").addEventListener("change", () => {
+  try { localStorage.setItem("xe.net", JSON.stringify(document.getElementById("s-net").checked)); } catch (e) {}
+  location.reload();
+});
 function renderSettingsRoot() {
   const ls = $("s-lang");
   ls.options[0].textContent = T("Как в системе ({0})", LANG_NAMES[systemLang()]);
@@ -1239,7 +1420,7 @@ function migrateOverrides() {
   const names = Object.keys(overrides || {});
   if (!names.length) return false;
   for (const n of names) {
-    const o = overrides[n], b = BASE.find(x => x.n === n);
+    const o = overrides[n], b = BASE_RU.find(x => x.n === n);
     if (!b || !o || !Number.isFinite(Number(o.k))) continue;
     let name = n + T(" (мой)"), i = 2;
     while (custom.some(c => c.n.toLowerCase() === name.toLowerCase())) name = T("{0} (мой {1})", n, i++);
@@ -1794,7 +1975,7 @@ function openCalc(toGI) {
   $("calc-dlg").querySelector(".sheet-body").scrollTop = 0; // расчёт всегда открывается с начала
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
-const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", settings: "view-settings", "set-dose": "view-set-dose", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about" };
+const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", "coef-help": "view-coef-help", settings: "view-settings", "set-dose": "view-set-dose", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about", "set-install": "view-set-install" };
 function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
 function goView(v) {
   for (const id of ["add-dlg", "calc-dlg", "food-dlg"]) closeDialog(id);
@@ -1813,12 +1994,15 @@ function showView() {
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
   $("tabbar").hidden = v === "plate";
-  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" ? "foods" : v.startsWith("set-") ? "settings" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" ? "foods" : v.startsWith("set-") ? "settings" : v === "coef-help" ? "coef" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
   if (v === "home") renderHome();
   if (v === "coef" || v === "set-dose" || v === "set-backup") { loadSettingsForm(); renderDiag(); }
-  if (v === "settings") renderSettingsRoot();
+  if (v === "settings") { renderSettingsRoot(); $("install-tip").hidden = !!lsGet("xe.installTipClosed", false); }
+  if (v === "set-db") renderDbPage();
+  if (v === "coef-help") renderHelpCalc();
+  if (v === "set-about") $("about-src").textContent = DB_SRC === "us" ? T("Сейчас выбрана американская база: углеводы и клетчатка — USDA FoodData Central, SR Legacy (данные в общественном достоянии).") : "";
   if (v === "foods") renderFoodsView();
   if (v === "list") renderList();
   if (v === "journal") renderJournalView();
@@ -2101,6 +2285,7 @@ function openFoodDlg(f) {
   fdFood = { ...f };
   $("fd-title").textContent = tn(f.n);
   $("fd-info").textContent = T("{0}{1} г углеводов на 100 г · ", f.kEst ? "≈" : "", fmt(f.k)) + (f.gi != null ? T("ГИ {0}{1}", f.giEst ? "≈" : "", f.gi) : T("ГИ неизвестен")) + (f.mine ? T(" · свой продукт") : T(" · табличное значение"));
+  if (f.us && f.fiber != null) $("fd-info").textContent += " · " + T(NET_CARBS ? "клетчатка {0} г вычтена" : "в т. ч. клетчатка {0} г", fmt(f.fiber));
   const sel = $("fd-cat"); sel.innerHTML = "";
   const orig = f.mine ? null : baseCat(f.n);
   for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = tc(c) + (c === orig ? T(" (исходный)") : ""); sel.appendChild(o); }
@@ -2252,7 +2437,7 @@ function renderJSave() {
     m.innerHTML = T("Запись от {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm(lastJAt));
   } else {
     b.disabled = !plate.length; b.textContent = T("Записать в журнал");
-    m.textContent = T("Запишутся время, продукты, сахар и рекомендованная доза");
+    m.textContent = T("Запишутся время, продукты, сахар и доза по расчёту");
   }
 }
 $("j-save").addEventListener("click", () => {
@@ -2278,7 +2463,7 @@ function renderJournalView() {
 function renderJournal() {
   const box = $("j-pane"); box.innerHTML = "";
   if (!journal.length) {
-    box.innerHTML = T("<div class=\"panel\"><p>Записей пока нет.</p><p class=\"note\">Соберите тарелку, нажмите на дозу внизу и в окне расчёта — «Записать в журнал». Запишутся дата и время, продукты, сахар и рекомендованная доза.</p></div>");
+    box.innerHTML = T("<div class=\"panel\"><p>Записей пока нет.</p><p class=\"note\">Соберите тарелку, нажмите на дозу внизу и в окне расчёта — «Записать в журнал». Запишутся дата и время, продукты, сахар и доза по расчёту.</p></div>");
     return;
   }
   const totals = {};
@@ -2293,7 +2478,7 @@ function renderJournal() {
       day = k;
       const h = document.createElement("div"); h.className = "day-head";
       const t = totals[k];
-      h.innerHTML = T("<h2>{0}</h2><span class=\"num\">{1} · {2} ед. рекомендовано</span>", esc(dayLabel(e.at)), isXE() ? fmt(t.xe) + T(" ХЕ") : fmt(t.g) + T(" г"), fmt(t.dose, 1));
+      h.innerHTML = T("<h2>{0}</h2><span class=\"num\">{1} · {2} ед. по расчёту</span>", esc(dayLabel(e.at)), isXE() ? fmt(t.xe) + T(" ХЕ") : fmt(t.g) + T(" г"), fmt(t.dose, 1));
       box.appendChild(h);
     }
     box.appendChild(entryCard(e));
@@ -2312,7 +2497,7 @@ function entryCard(e) {
   left.innerHTML = `<div class="entry-time num">${hm(e.at)} · ${PERIOD_NAMES[e.period] || ""}</div>
     <div class="note num">${carbsLine(e.carbs, e.unit, xs)}${e.bg != null ? T(" · сахар {0}", fmt(e.bg)) : ""}</div>`;
   const right = document.createElement("div"); right.className = "entry-dose num";
-  right.innerHTML = e.dose ? T("<b>{0}</b><span>ед. рекомендовано</span>", fmt(e.dose.total, 1)) : T("<span>доза не считалась:<br>не было коэффициента</span>");
+  right.innerHTML = e.dose ? T("<b>{0}</b><span>ед. по расчёту</span>", fmt(e.dose.total, 1)) : T("<span>доза не считалась:<br>не было коэффициента</span>");
   top.append(left, right);
   const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(e.items);
   card.append(top, items);
@@ -2446,6 +2631,28 @@ $("f-add").addEventListener("click", () => {
   const n = $("f-name").value.trim() || T("Продукт без базы {0}", ++freeCount);
   for (const id of ["f-name", "f-g", "f-k", "f-gi"]) $(id).value = "";
   addToPlate({ n, c: "Мои продукты", k, gi: giRaw === "" ? null : Math.round(gi), por: [], g, free: true });
+});
+
+// ================= Как подобрать коэффициенты: калькулятор-ориентир =================
+// «Правило 500»: граммов углеводов на 1 ед. ≈ 500 / суточная доза; «правило 100»: 1 ед. снижает сахар ≈ на 100 / суточная доза ммоль/л.
+function renderHelpCalc() {
+  const tdd = parseNum($("h-tdd").value), box = $("h-res");
+  if (!(tdd > 0) || tdd > 300) { box.innerHTML = `<p class="note">${T("Впишите суточную дозу, чтобы увидеть ориентир.")}</p>`; return; }
+  const g = 500 / tdd, isf = 100 / tdd, perXE = xeSize() / g;
+  box.innerHTML = `<div class="h-cards num">
+      <div><b>${fmt(g, 1)}</b><small>${T("г углеводов на 1 ед.")}</small></div>
+      <div><b>${fmt(perXE, 1)}</b><small>${T("ед. на 1 ХЕ ({0} г)", xeSize())}</small></div>
+      <div><b>${fmt(isf, 1)}</b><small>${T("ммоль/л снижает 1 ед.")}</small></div>
+    </div>
+    <p class="note">${T("Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.")}</p>`;
+}
+document.getElementById("h-tdd").addEventListener("input", renderHelpCalc);
+
+// Подсказка «Установите на экран Домой» внизу настроек: закрывается и больше не показывается.
+document.getElementById("install-tip-x").addEventListener("click", () => {
+  try { localStorage.setItem("xe.installTipClosed", "true"); } catch (e) {}
+  const tip = document.getElementById("install-tip");
+  tip.classList.add("hide"); setTimeout(() => { tip.hidden = true; tip.classList.remove("hide"); }, 250);
 });
 
 // ================= Главная =================

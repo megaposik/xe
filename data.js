@@ -306,4 +306,4 @@ const ALIASES = [
   [/^Курица/, "кура курятина"],
   [/^Свёкла/, "буряк"]
 ];
-const BASE = buildBase().map(f => ({ ...f, alias: ALIASES.filter(([re]) => re.test(f.n)).map(a => a[1]).join(" ") }));
+const BASE_RU = buildBase().map(f => ({ ...f, alias: ALIASES.filter(([re]) => re.test(f.n)).map(a => a[1]).join(" ") }));
