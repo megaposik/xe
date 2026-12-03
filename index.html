@@ -175,12 +175,21 @@ button:disabled { cursor: default; }
 .view > .seg { background: var(--glass); border-color: var(--glass-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .view > .seg button { color: #fff; }
 .view > .seg button[aria-pressed=true] { background: var(--surface); color: var(--fg); }
-.alert { border-radius: 16px; padding: 12px 14px; font-size: .9rem; }
-.alert.warn { background: var(--warn-soft); color: var(--warn); }
-.alert.danger { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+/* Notices: one pattern everywhere — tinted background, round icon on the left (i / !), text, actions below */
+.alert { position: relative; border-radius: var(--r); padding: 12px 14px 12px 48px; font-size: .9rem; line-height: 1.45; font-weight: 400; min-height: 50px; }
+.alert::before { content: ""; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; border-radius: 50%; background: currentColor; }
+.alert::after { content: "i"; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: .85rem; line-height: 1; color: var(--surface); }
+.alert.warn::after, .alert.danger::after { content: "!"; }
 .alert.info { background: var(--accent-soft); color: var(--accent-deep); }
 :root.dark .alert.info { color: var(--accent-2); }
-#setup-banner { background: var(--surface); color: var(--fg); box-shadow: var(--card-shadow); border-radius: 20px; padding: 14px 16px; }
+.alert.warn { background: var(--warn-soft); color: var(--warn); }
+.alert.danger { background: var(--danger-soft); color: var(--danger); font-weight: 500; }
+.alert b { font-weight: 700; }
+.alert-text { display: block; }
+.alert-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.alert-actions button { font-size: .86rem; padding: 6px 14px; border-radius: 999px; font-weight: 600; min-height: 34px; }
+.alert-actions button:not(.primary) { background: var(--surface); color: var(--fg); border-color: transparent; }
 
 /* Search & results */
 .search {
@@ -345,8 +354,6 @@ button:disabled { cursor: default; }
 .pot .fields { grid-column: auto; }
 .pot input { background: var(--surface); }
 .pot p { font-size: .85rem; }
-.hint { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-.hint button { flex: none; font-size: .85rem; padding: 6px 12px; }
 .gi-sum { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 11px; border-radius: 18px; }
 .gi-sum .note { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gi-arrow { color: var(--muted); font-size: 1.3rem; line-height: 1; }
@@ -402,7 +409,7 @@ dialog.confirm[open] { animation: pop .32s var(--spring); }
 .confirm-in.fd { text-align: left; }
 dialog.warn-dlg { max-height: 90dvh; }
 .disc-in { text-align: left; gap: 12px; max-height: 90dvh; overflow-y: auto; }
-.disc-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--warn-soft); color: var(--warn); font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; }
+.disc-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--warn); color: var(--surface); box-shadow: 0 0 0 6px var(--warn-soft); font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; }
 .disc-in h2 { font-size: 1.25rem; }
 .disc-text { display: grid; gap: 10px; font-size: .95rem; }
 .disc-text ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; color: var(--muted); font-size: .9rem; }
@@ -652,8 +659,6 @@ summary { cursor: pointer; }
 .coef-save { padding: 2px 4px; }
 .coef-save .primary { min-width: 140px; min-height: 44px; }
 /* Ratios help */
-.help-warn { font-weight: 400; line-height: 1.45; }
-.help-warn b { font-weight: 700; }
 .help-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .help-steps li::marker { color: var(--accent); font-weight: 700; }
 .h-res { display: grid; gap: 10px; }
@@ -750,9 +755,9 @@ summary { cursor: pointer; }
     <button type="button" class="gear" id="tpl-from-plate" aria-label="Сохранить тарелку как шаблон" title="Сохранить тарелку как шаблон" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6-5.38-2.83-5.38 2.83 1.03-6L3.3 9.6l6-.9z"/></svg></button>
   </div>
 
-  <div class="alert info row between" id="setup-banner" hidden>
-    <span>Чтобы считать дозу, впишите коэффициенты от врача.</span>
-    <button class="primary" type="button" data-go="coef">Настроить</button>
+  <div class="alert info" id="setup-banner" hidden>
+    <span class="alert-text">Чтобы считать дозу, впишите коэффициенты от врача.</span>
+    <div class="alert-actions"><button class="primary" type="button" data-go="coef">Настроить</button></div>
   </div>
 
   <!-- Пустая тарелка: стартовый экран -->
@@ -1214,10 +1219,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=44"></script>
-<script src="data-us.js?v=44"></script>
-<script src="i18n.js?v=44"></script>
-<script src="calc.js?v=44"></script>
+<script src="data.js?v=45"></script>
+<script src="data-us.js?v=45"></script>
+<script src="i18n.js?v=45"></script>
+<script src="calc.js?v=45"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1233,7 +1238,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "44", BUILT = "03.12.2026";
+const BUILD = "45", BUILT = "03.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1706,12 +1711,13 @@ function renderPlate() {
   if (empty) { $("gi-sum").hidden = true; return; }
   const box = $("plate"); box.innerHTML = "";
   if (!hintSeen) {
-    const h = document.createElement("div"); h.className = "alert info hint";
-    const t = document.createElement("span");
+    const h = document.createElement("div"); h.className = "alert info";
+    const t = document.createElement("span"); t.className = "alert-text";
     t.innerHTML = T("Поля с карандашом <span class=\"i-pen\" aria-hidden=\"true\"></span> можно менять: <b>вес</b> и <b>углеводы на 100 г</b>, например по своей упаковке. Это меняет только тарелку, база остаётся прежней.");
     const ok = document.createElement("button"); ok.type = "button"; ok.textContent = T("Понятно");
     ok.addEventListener("click", () => { hintSeen = true; LS.set("xe.hintK", true); h.remove(); });
-    h.append(t, ok); box.appendChild(h);
+    const act = document.createElement("div"); act.className = "alert-actions"; act.appendChild(ok);
+    h.append(t, act); box.appendChild(h);
   }
   plate.forEach((it, idx) => {
     const row = document.createElement("div"); row.className = "item"; row.dataset.id = it.id;
