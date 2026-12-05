@@ -142,13 +142,15 @@ p { margin: 0; }
 
 /* Controls */
 label { font-size: .84rem; color: var(--muted); display: grid; gap: 5px; }
-input[type=text], input[type=search], select, textarea {
+input[type=text], input[type=search], input[type=date], input[type=time], select, textarea {
   font: inherit; font-size: 16px; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line);
   border-radius: 11px; padding: 8px 11px; width: 100%; min-width: 0; transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 select { -webkit-appearance: none; appearance: none; padding-right: 36px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; min-height: 42px; text-align: left; }
+input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: left; }
 textarea { font-size: 13px; font-family: ui-monospace, Menlo, monospace; min-height: 90px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); background-color: var(--surface); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -538,9 +540,14 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 
 /* Journal & templates */
 .j-list { display: grid; gap: 12px; }
-.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 8px; padding: 9px 14px; background: var(--surface); border-radius: 14px; box-shadow: var(--card-shadow); }
+.j-day { background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: var(--r); box-shadow: var(--card-shadow); overflow: hidden; margin-top: 6px; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 14px 10px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .day-head h2 { font-size: 1rem; }
-.day-head span { color: var(--muted); font-size: .8rem; }
+.day-head span { color: var(--muted); font-size: .8rem; text-align: right; }
+.j-day .entry { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.j-day .entry + .entry { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.j-day .entry:active { transform: none; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.j-day .entry:focus-visible { outline-offset: -2px; }
 .entry { padding: 13px 14px; display: grid; gap: 10px; min-width: 0; cursor: pointer; transition: transform .2s var(--ease), background-color .2s; }
 .entry:active { transform: scale(.985); }
 @media (hover: hover) { .entry:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); } }
@@ -551,6 +558,8 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .entry-dose { text-align: right; flex: none; display: flex; align-items: baseline; gap: 4px; }
 .entry-dose b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; color: var(--accent); }
 .entry-dose span { font-size: .8rem; color: var(--muted); }
+.entry-dose { flex-wrap: wrap; justify-content: flex-end; }
+.entry-dose .calc-was { flex-basis: 100%; text-align: right; font-size: .74rem; color: var(--muted); }
 .entry-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .entry-stats > div { background: var(--surface-2); border-radius: 12px; padding: 7px 10px; display: grid; gap: 1px; min-width: 0; }
 .entry-stats small { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1216,9 +1225,19 @@ summary { cursor: pointer; }
         <button type="button" class="e-plate" id="e-plate"><span aria-hidden="true">＋</span> Положить в тарелку</button>
       </section>
       <section class="panel">
-        <h3>Укол</h3>
+        <h3>Когда ели</h3>
         <div class="grid2">
-          <label>Инсулин<select id="e-ins"></select></label>
+          <label>Дата<input id="e-date" type="date"></label>
+          <label>Время<input id="e-time" type="time"></label>
+        </div>
+        <p class="note" id="e-at-note" hidden>Доза и коэффициент в записи не пересчитываются — они остались такими, какими были посчитаны.</p>
+      </section>
+      <section class="panel">
+        <h3>Укол</h3>
+        <label>Уколото, ед.<input id="e-inj" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+        <p class="note" id="e-inj-note" hidden></p>
+        <div class="grid2">
+          <label>Какой инсулин<select id="e-ins"></select></label>
           <label>Пауза перед едой<select id="e-pause"></select></label>
         </div>
         <p class="note" id="e-ins-hint" hidden></p>
@@ -1367,6 +1386,16 @@ summary { cursor: pointer; }
         </label>
       </section>
       <section class="panel" aria-live="polite"><div id="dose" style="display:grid;gap:10px"></div></section>
+      <section class="panel" aria-labelledby="h-inj">
+        <h2 id="h-inj">Укол</h2>
+        <label>Сколько колю, ед.<input id="k-inj" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+        <p class="note" id="k-inj-note" hidden></p>
+        <div class="grid2">
+          <label>Какой инсулин<select id="k-ins"></select></label>
+          <label>Пауза перед едой<select id="k-pause"></select></label>
+        </div>
+        <p class="note" id="k-ins-hint" hidden></p>
+      </section>
       <section class="panel" aria-labelledby="h-gi">
         <h2 id="h-gi">Как быстро поднимет сахар</h2>
         <div id="gi" style="display:grid;gap:10px"></div>
@@ -1379,10 +1408,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=54"></script>
-<script src="data-us.js?v=54"></script>
-<script src="i18n.js?v=54"></script>
-<script src="calc.js?v=54"></script>
+<script src="data.js?v=57"></script>
+<script src="data-us.js?v=57"></script>
+<script src="i18n.js?v=57"></script>
+<script src="calc.js?v=57"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1398,7 +1427,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "54", BUILT = "05.12.2026";
+const BUILD = "57", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2094,8 +2123,27 @@ function computeDose() {
   const r = calcDose({ carbs: totalCarbs(), unit: isXE() ? "xe" : "g", xeSize: xeSize(), coef, bg, target: parseNum(settings.target), isf: parseNum(settings.isf), recent: $("recent").checked, step, round });
   return { r, coef, bg, step, round };
 }
+// Блок «Укол» в окне расчёта: доза по расчёту подставляется, пока пользователь её не изменил.
+let injTouched = false;
+function renderInj() {
+  const d = computeDose(), calc = d ? d.r.total : null;
+  if (!injTouched) $("k-inj").value = calc != null ? numIn(calc) : "";
+  const n = injNote(injField("k-inj"), calc); $("k-inj-note").textContent = n; $("k-inj-note").hidden = !n;
+}
+function resetInj() {
+  injTouched = false;
+  fillInsSelect($("k-ins"), T("Не указан"), settings.insName); $("k-ins").value = settings.ins || "";
+  // Пауза — как в последней записи с этим инсулином.
+  const last = journal.find(e => e.ins && e.ins === $("k-ins").value && e.pause != null);
+  fillPauseSelect($("k-ins").value, $("k-pause")); $("k-pause").value = last ? String(last.pause) : "";
+  renderEntryInsHint("k");
+}
+$("k-inj").addEventListener("input", () => { injTouched = true; renderInj(); renderJSave(); });
+$("k-ins").addEventListener("change", () => { fillPauseSelect($("k-ins").value, $("k-pause")); renderEntryInsHint("k"); renderJSave(); });
+$("k-pause").addEventListener("change", renderJSave);
 function renderCalc() {
   const c = totalCarbs();
+  renderInj();
   $("calc-total").innerHTML = T("На тарелке: <b>{0}</b>", carbsText(c));
   renderPeriodButtons();
   renderGI();
@@ -2156,6 +2204,7 @@ document.querySelectorAll("#add-tabs [data-mode]").forEach(b => b.addEventListen
 }));
 function openCalc(toGI) {
   refreshPeriod();
+  resetInj();
   renderCalc();
   showDialog("calc-dlg");
   $("calc-dlg").querySelector(".sheet-body").scrollTop = 0; // расчёт всегда открывается с начала
@@ -2317,8 +2366,8 @@ const PAUSES = ["after", 0, 2, 5, 10, 15, 20, 30, 45, 60];
 const PAUSE_REC = { aspart: [0, "after"], rinfast: [0, "after"], lispro: [0, "after"], glulisine: [0, 5, 10, 15, "after"],
   faspart: [2, "after"], urlispro: [0, 2, "after"], human: [30] };
 function pauseText(p) { return p === "after" ? T("после начала еды") : p === 0 ? T("сразу перед едой") : T("за {0} мин до еды", p); }
-function fillPauseSelect(insId) {
-  const sel = $("e-pause"), cur = sel.value; sel.innerHTML = "";
+function fillPauseSelect(insId, sel = $("e-pause")) {
+  const cur = sel.value; sel.innerHTML = "";
   const rec = PAUSE_REC[insId] || [];
   const o0 = document.createElement("option"); o0.value = ""; o0.textContent = T("Не указана"); sel.appendChild(o0);
   for (const p of PAUSES) {
@@ -2334,9 +2383,18 @@ function injText(e) {
   if (e.pause != null) parts.push(pauseText(e.pause));
   return parts.join(" · ");
 }
-function renderEntryInsHint() {
-  const id = $("e-ins").value, t = insHowText(id), h = $("e-ins-hint");
+function renderEntryInsHint(pre = "e") {
+  const id = $(pre + "-ins").value, t = insHowText(id), h = $(pre + "-ins-hint");
   h.innerHTML = t ? `${esc(t)} ${insLink(id)}` : ""; h.hidden = !t;
+}
+// Доза укола: пусто — null, число 0–100 — округлено до сотых, иначе NaN.
+function injField(id) { const t = $(id).value.trim(); if (!t) return null; const v = parseNum(t); return v == null || v < 0 || v > 100 ? NaN : r2(v); }
+const injOk = v => v == null || (typeof v === "number" && v >= 0 && v <= 100);
+// Подсказка под дозой укола: с чем сравнить.
+function injNote(v, calc) {
+  if (calc == null) return "";
+  if (v == null || Number.isNaN(v)) return T("По расчёту — {0} ед.", fmt(calc, 1));
+  return Math.abs(v - calc) < 1e-9 ? "" : T("По расчёту — {0} ед. Вы указали другую дозу.", fmt(calc, 1));
 }
 
 // ================= Настройки =================
@@ -2758,23 +2816,28 @@ function makeEntry() {
     dose: d ? { total: d.r.total, raw: r2(d.r.raw), food: r2(d.r.food), corr: d.r.corrUsed ? r2(d.r.corr) : null, corrNote: corrNoteText(d.r.corrReason),
       coef: d.coef, step: d.step, round: d.round, target: parseNum(settings.target), isf: parseNum(settings.isf) } : null,
     gi: m.gi != null ? Math.round(m.gi) : null, gl: m.gi != null ? Math.round(m.gl) : null,
-    ins: settings.ins || null, insName: settings.ins === "other" ? settings.insName || null : null, pause: null
+    inj: injField("k-inj"), ins: $("k-ins").value || null, insName: $("k-ins").value === "other" ? settings.insName || null : null,
+    pause: $("k-pause").value === "" ? null : $("k-pause").value === "after" ? "after" : Number($("k-pause").value)
   };
 }
 let lastJSig = null, lastJAt = 0, lastJId = null;
-function journalSig() { return JSON.stringify([plateSnap(), $("bg").value.trim(), $("recent").checked, period, settings]); }
+function journalSig() { return JSON.stringify([plateSnap(), $("bg").value.trim(), $("recent").checked, period, settings, $("k-inj").value.trim(), $("k-ins").value, $("k-pause").value]); }
 function renderJSave() {
   const b = $("j-save"), m = $("j-save-msg");
   if (lastJSig && lastJSig === journalSig() && journal.some(e => e.id === lastJId)) {
     b.disabled = true; b.textContent = T("Записано в журнал ✓");
-    m.innerHTML = T("Запись от {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm(lastJAt));
+    m.innerHTML = T("Запись от {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm((journal.find(e => e.id === lastJId) || {}).at || lastJAt));
   } else {
     b.disabled = !plate.length; b.textContent = T("Записать в журнал");
-    m.textContent = T("Запишутся время, продукты, сахар и доза по расчёту");
+    m.textContent = T("Запишутся время, продукты, сахар, расчёт и укол");
   }
 }
 $("j-save").addEventListener("click", () => {
   if (!plate.length) return;
+  if (!injOk(injField("k-inj"))) {
+    $("j-save-msg").textContent = T("Проверьте дозу укола: ожидается число от 0 до 100 ед.");
+    $("k-inj").scrollIntoView({ block: "center", behavior: "smooth" }); $("k-inj").focus(); return;
+  }
   const e = makeEntry();
   journal = [e, ...journal];
   const ok = persist();
@@ -2802,7 +2865,7 @@ function renderJournal() {
   const totals = {};
   for (const e of journal) {
     const k = dayStart(e.at), t = totals[k] || (totals[k] = { xe: 0, g: 0, dose: 0 });
-    t.g += e.carbs; t.xe += e.carbs / (e.xeSize || 12); if (e.dose) t.dose += e.dose.total;
+    t.g += e.carbs; t.xe += e.carbs / (e.xeSize || 12); t.dose += entryUnits(e) || 0;
   }
   // Фильтр по «Как прошло»: все, без оценки или одна из оценок.
   const bar = document.createElement("div"); bar.className = "j-filter"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", T("Фильтр по оценке"));
@@ -2820,17 +2883,19 @@ function renderJournal() {
   else jFilter = "all";
   const list = journal.filter(e => jFilter === "all" || (jFilter === "none" ? !e.mark : e.mark === jFilter));
   if (!list.length) { const p = document.createElement("div"); p.className = "panel"; p.innerHTML = `<p class="note">${T("Нет записей с такой оценкой.")}</p>`; box.appendChild(p); }
-  let day = null;
+  // Записи одного дня — одна карточка: шапка с датой и итогами дня, внутри записи строками.
+  let day = null, group = null;
   for (const e of list.slice(0, jShown)) {
     const k = dayStart(e.at);
     if (k !== day) {
       day = k;
+      group = document.createElement("section"); group.className = "j-day";
       const h = document.createElement("div"); h.className = "day-head";
       const t = totals[k];
-      h.innerHTML = T("<h2>{0}</h2><span class=\"num\">{1} · {2} ед. по расчёту</span>", esc(dayLabel(e.at)), isXE() ? fmt(t.xe) + T(" ХЕ") : fmt(t.g) + T(" г"), fmt(t.dose, 1));
-      box.appendChild(h);
+      h.innerHTML = T("<h2>{0}</h2><span class=\"num\">{1} · {2} ед. инсулина</span>", esc(dayLabel(e.at)), isXE() ? fmt(t.xe) + T(" ХЕ") : fmt(t.g) + T(" г"), fmt(t.dose, 1));
+      group.appendChild(h); box.appendChild(group);
     }
-    box.appendChild(entryCard(e));
+    group.appendChild(entryCard(e));
   }
   if (list.length > jShown) {
     const more = document.createElement("button"); more.type = "button"; more.textContent = T("Показать ещё ({0})", list.length - jShown);
@@ -2854,8 +2919,14 @@ function entryStats(e) {
     <div><small>${e.bgAfter != null ? T("Через {0} ч", e.afterH || 2) : T("Сахар после")}</small><b>${after}</b></div>
   </div>`;
 }
+// Доза в записи: уколотая (если указана), иначе по расчёту; если отличаются — расчёт мелко под ней.
+const entryUnits = e => e.inj != null ? e.inj : e.dose ? e.dose.total : null;
 function entryDoseHtml(e) {
-  return e.dose ? `<b>${fmt(e.dose.total, 1)}</b><span>${T("ед.")}</span>` : `<span>${T("доза не считалась")}</span>`;
+  const u = entryUnits(e);
+  if (u == null) return `<span>${T("доза не считалась")}</span>`;
+  let h = `<b>${fmt(u, 1)}</b><span>${T("ед.")}</span>`;
+  if (e.inj != null && e.dose && Math.abs(e.inj - e.dose.total) > 1e-9) h += `<small class="calc-was">${T("по расчёту {0}", fmt(e.dose.total, 1))}</small>`;
+  return h;
 }
 // Превью записи: время и доза, три цифры, продукты, итог. Всё остальное — внутри записи.
 function entryCard(e) {
@@ -2896,7 +2967,7 @@ function entrySteps(e) {
 // ---- Открытая запись: итог (сахар после, оценка, заметка) и действия
 // Открытая запись: правки копятся в черновике и сохраняются кнопкой «Сохранить изменения».
 let curEntry = null, draft = null, draftBase = null;
-const DRAFT_KEYS = ["bg", "bgAfter", "afterH", "mark", "note", "ins", "insName", "pause"];
+const DRAFT_KEYS = ["at", "inj", "bg", "bgAfter", "afterH", "mark", "note", "ins", "insName", "pause"];
 function draftFrom(e) {
   const d = {};
   for (const k of DRAFT_KEYS) d[k] = e[k] == null || e[k] === "" ? null : e[k];
@@ -2910,7 +2981,24 @@ function renderEntrySave() {
   const dirty = entryDirty();
   $("e-save-wrap").hidden = !dirty; $("e-body").classList.toggle("has-float", dirty);
   $("e-bg0-note").hidden = draft.bg === draftBase.bg || curEntry.dose == null;
+  $("e-at-note").hidden = draft.at === draftBase.at || curEntry.dose == null;
+  const n = injNote(draft.inj, curEntry.dose ? curEntry.dose.total : null); $("e-inj-note").textContent = n; $("e-inj-note").hidden = !n;
 }
+$("e-inj").addEventListener("input", () => { draft.inj = injField("e-inj"); renderEntrySave(); });
+// Дата и время еды: поля type=date / type=time в местном времени телефона.
+const pad2 = n => String(n).padStart(2, "0");
+const dateIn = t => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const timeIn = t => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+function atField() {
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec($("e-date").value), tm = /^(\d{2}):(\d{2})/.exec($("e-time").value);
+  if (!dm || !tm) return NaN;
+  const t = new Date(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]).getTime();
+  // Поля не трогали — сохраняем исходное время с секундами.
+  return dateIn(t) === dateIn(draftBase.at) && timeIn(t) === timeIn(draftBase.at) ? draftBase.at : t;
+}
+function onAtInput() { draft.at = atField(); renderEntrySave(); }
+$("e-date").addEventListener("input", onAtInput); $("e-date").addEventListener("change", onAtInput);
+$("e-time").addEventListener("input", onAtInput); $("e-time").addEventListener("change", onAtInput);
 function renderEntrySum() {
   const e = curEntry;
   $("e-sum").innerHTML = `<div class="entry-top"><div class="e-date num">${esc(dayLabel(e.at))}, ${hm(e.at)} <span>· ${PERIOD_NAMES[e.period] || ""}</span></div><div class="entry-dose num">${entryDoseHtml(e)}</div></div>
@@ -2921,6 +3009,9 @@ function openEntry(id) {
   const e = journal.find(x => x.id === id); if (!e) return;
   curEntry = e; draft = draftFrom(e); draftBase = { ...draft };
   renderEntrySum();
+  $("e-date").value = dateIn(e.at); $("e-time").value = timeIn(e.at); $("e-date").max = dateIn(Date.now());
+  $("e-inj").value = draft.inj != null ? numIn(draft.inj) : "";
+  $("e-inj").placeholder = e.dose ? T("по расчёту {0}", fmt(e.dose.total, 1)) : "—";
   $("e-bg0").value = draft.bg != null ? numIn(draft.bg) : "";
   $("e-bg").value = draft.bgAfter != null ? numIn(draft.bgAfter) : "";
   $("e-h").value = String(draft.afterH);
@@ -2975,8 +3066,14 @@ function saveEntry() {
     const v = draft[k];
     if (v != null && !bgOk(v)) { setEMsg(T("Проверьте сахар {0}: ожидается число от 1 до 35 ммоль/л.", label)); return false; }
   }
+  if (!injOk(draft.inj)) { setEMsg(T("Проверьте дозу укола: ожидается число от 0 до 100 ед.")); return false; }
+  if (!Number.isFinite(draft.at)) { setEMsg(T("Укажите дату и время еды.")); return false; }
+  if (draft.at > Date.now() + 5 * 60e3) { setEMsg(T("Дата и время еды не могут быть в будущем.")); return false; }
   setEMsg("");
+  const moved = curEntry.at !== draft.at;
   for (const k of DRAFT_KEYS) curEntry[k] = draft[k];
+  // Новое время — запись встаёт на своё место в ленте (новые сверху).
+  if (moved) journal.sort((a, b) => b.at - a.at);
   const ok = persist();
   draftBase = { ...draft };
   renderEntrySum(); renderEntrySave(); $("e-steps").innerHTML = entrySteps(curEntry);
