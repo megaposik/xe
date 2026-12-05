@@ -722,6 +722,8 @@ summary { cursor: pointer; }
 .coef-save .primary { min-height: 48px; font-weight: 600; }
 .coef-save:not([hidden]) { animation: rise .35s var(--ease) both; }
 .coef-saved { text-align: center; }
+.ins-link { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.alert .ins-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .coef-help-link { justify-self: center; padding: 8px 0; }
 .ink-card { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; width: 100%; text-align: left; padding: 14px; border: 0; border-radius: var(--r);
   background: var(--ink); color: var(--on-ink); box-shadow: var(--card-shadow); font: inherit; }
@@ -1370,10 +1372,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=50"></script>
-<script src="data-us.js?v=50"></script>
-<script src="i18n.js?v=50"></script>
-<script src="calc.js?v=50"></script>
+<script src="data.js?v=52"></script>
+<script src="data-us.js?v=52"></script>
+<script src="i18n.js?v=52"></script>
+<script src="calc.js?v=52"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1389,7 +1391,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "50", BUILT = "05.12.2026";
+const BUILD = "52", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2249,15 +2251,22 @@ $("clear-yes").addEventListener("click", () => {
 $("q").addEventListener("input", renderResults);
 
 // ================= Короткий инсулин и пауза перед едой =================
-// Паузы — по официальным инструкциям к препаратам. Врач может назначить другую.
+// Паузы — по официальным российским инструкциям (medi.ru). Врач может назначить другую.
 const INSULINS = [
-  { id: "aspart", name: T("НовоРапид"), gen: T("аспарт"), how: T("непосредственно перед едой, при необходимости — вскоре после еды") },
-  { id: "rinfast", name: T("Ринфаст"), gen: T("аспарт"), how: T("непосредственно перед едой, при необходимости — вскоре после еды") },
-  { id: "lispro", name: T("Хумалог"), gen: T("лизпро"), how: T("незадолго до еды (в пределах 15 мин), при необходимости — вскоре после еды") },
-  { id: "glulisine", name: T("Апидра"), gen: T("глулизин"), how: T("незадолго до еды (за 0–15 мин) или вскоре после еды") },
-  { id: "faspart", name: T("Фиасп"), gen: T("быстродействующий аспарт"), how: T("за 0–2 мин до начала еды, при необходимости — в течение 20 мин после её начала") },
-  { id: "urlispro", name: T("Люмжев"), gen: T("сверхбыстрый лизпро"), how: T("за 0–2 мин до начала еды, при необходимости — в течение 20 мин после её начала") },
-  { id: "human", name: T("Человеческий короткий"), gen: T("Актрапид, Хумулин Регуляр, Ринсулин Р, Биосулин Р и др."), how: T("примерно за 30 мин до еды") },
+  { id: "aspart", name: T("НовоРапид"), gen: T("аспарт"), how: T("непосредственно перед едой, при необходимости — вскоре после еды"),
+    url: "https://medi.ru/instrukciya/novorapid-flekspen_9663/", urlEn: "https://www.ema.europa.eu/en/medicines/human/EPAR/novorapid", srcEn: "EMA" },
+  { id: "rinfast", name: T("Ринфаст"), gen: T("аспарт"), how: T("непосредственно перед едой, при необходимости — вскоре после еды"),
+    url: "https://medi.ru/instrukciya/rinfast_26364/" },
+  { id: "lispro", name: T("Хумалог"), gen: T("лизпро"), how: T("незадолго до еды, при необходимости — сразу после еды"),
+    url: "https://medi.ru/instrukciya/humalog_14394/", urlEn: "https://www.medicines.org.uk/emc/product/1640/smpc", srcEn: "EMC" },
+  { id: "glulisine", name: T("Апидра"), gen: T("глулизин"), how: T("незадолго (за 0–15 мин) до еды или вскоре после еды"),
+    url: "https://medi.ru/instrukciya/apidra_15530/", urlEn: "https://www.ema.europa.eu/en/documents/product-information/apidra-epar-product-information_en.pdf", srcEn: "EMA" },
+  { id: "faspart", name: T("Фиасп"), gen: T("быстродействующий аспарт"), how: T("за 2 мин до еды, при необходимости — в течение 20 мин после начала еды"),
+    url: "https://medi.ru/instrukciya/fiasp_16493/", urlEn: "https://www.ema.europa.eu/en/documents/product-information/fiasp-epar-product-information_en.pdf", srcEn: "EMA" },
+  { id: "urlispro", name: T("Люмжев"), gen: T("сверхбыстрый лизпро"), how: T("за 0–2 мин до начала еды, при необходимости — до 20 мин после начала еды"),
+    url: "https://medi.ru/instrukciya/lyumzhev_27343/", urlEn: "https://www.ema.europa.eu/en/documents/product-information/lyumjev-epar-product-information_en.pdf", srcEn: "EMA" },
+  { id: "human", name: T("Человеческий короткий"), gen: T("Актрапид, Хумулин Регуляр, Ринсулин Р, Биосулин Р и др."), how: T("за 30 мин до еды или лёгкой закуски с углеводами"),
+    url: "https://medi.ru/instrukciya/aktrapid-nm-penfill_17327/", urlEn: "https://www.ema.europa.eu/en/medicines/human/EPAR/actrapid", srcEn: "EMA", of: T("Актрапид НМ") },
   { id: "other", name: T("Другой"), gen: "", how: "" }
 ];
 const insById = id => INSULINS.find(x => x.id === id) || null;
@@ -2278,11 +2287,20 @@ function insHowText(id) {
   const x = insById(id);
   return x && x.how ? T("По инструкции — {0}.", x.how) : "";
 }
+// Ссылка на официальную инструкцию к препарату (открывается в браузере).
+function insLink(id) {
+  const x = insById(id); if (!x || !x.url) return "";
+  // Русская инструкция (medi.ru, тексты из Госреестра); для английского и испанского — европейская, если есть.
+  const en = LANG !== "ru" && x.urlEn;
+  const url = en ? x.urlEn : x.url, src = en ? x.srcEn : "medi.ru";
+  const what = x.of ? T("Инструкция: {0}", x.of) : T("Инструкция");
+  return `<a class="ins-link" href="${url}" target="_blank" rel="noopener">${esc(what)} (${src}) ↗</a>`;
+}
 function renderInsHint() {
   const id = $("s-ins").value, h = $("ins-hint");
   $("s-insName-wrap").hidden = id !== "other";
   const t = insHowText(id);
-  h.innerHTML = t ? `<span class="alert-text">${esc(t)} ${esc(T("Ваш врач может назначить другую паузу — следуйте его рекомендации."))}</span>` : "";
+  h.innerHTML = t ? `<span class="alert-text">${esc(t)} ${esc(T("Ваш врач может назначить другую паузу — следуйте его рекомендации."))}</span><div class="alert-actions">${insLink(id)}</div>` : "";
   h.hidden = !t;
 }
 $("s-ins").addEventListener("change", renderInsHint);
@@ -2301,8 +2319,8 @@ function injText(e) {
   return parts.join(" · ");
 }
 function renderEntryInsHint() {
-  const t = insHowText($("e-ins").value), h = $("e-ins-hint");
-  h.textContent = t; h.hidden = !t;
+  const id = $("e-ins").value, t = insHowText(id), h = $("e-ins-hint");
+  h.innerHTML = t ? `${esc(t)} ${insLink(id)}` : ""; h.hidden = !t;
 }
 $("e-ins").addEventListener("change", () => {
   const v = $("e-ins").value || null;
