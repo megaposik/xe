@@ -1379,10 +1379,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=53"></script>
-<script src="data-us.js?v=53"></script>
-<script src="i18n.js?v=53"></script>
-<script src="calc.js?v=53"></script>
+<script src="data.js?v=54"></script>
+<script src="data-us.js?v=54"></script>
+<script src="i18n.js?v=54"></script>
+<script src="calc.js?v=54"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1398,7 +1398,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "53", BUILT = "05.12.2026";
+const BUILD = "54", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
