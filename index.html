@@ -558,6 +558,8 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .entry-dose { text-align: right; flex: none; display: flex; align-items: baseline; gap: 4px; }
 .entry-dose b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; color: var(--accent); }
 .entry-dose span { font-size: .8rem; color: var(--muted); }
+.e-remind { justify-self: start; }
+.ios-row.is-off { opacity: .45; }
 .entry-dose { flex-wrap: wrap; justify-content: flex-end; }
 .entry-dose .calc-was { flex-basis: 100%; text-align: right; font-size: .74rem; color: var(--muted); }
 .entry-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -1032,6 +1034,7 @@ summary { cursor: pointer; }
 
   <div class="ios-group">
     <button type="button" class="ios-row" data-go="set-dose"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span class="ios-label ios-2l"><span>Шаг и округление дозы</span><small id="dose-value"></small></span><span></span><span class="ios-chev" aria-hidden="true">›</span></button>
+    <button type="button" class="ios-row" data-go="set-remind"><span class="ios-ico" style="background:#ff375f" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="ios-label ios-2l"><span>Напоминание о сахаре</span><small id="remind-value"></small></span><span></span><span class="ios-chev" aria-hidden="true">›</span></button>
     <button type="button" class="ios-row" data-go="set-db"><span class="ios-ico" style="background:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></span><span class="ios-label">База продуктов</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
     <button type="button" class="ios-row" data-go="set-backup"><span class="ios-ico" style="background:#64d2ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17 18z"/><path d="M12 15v-5M9.8 12 12 9.8l2.2 2.2"/></svg></span><span class="ios-label">Резервная копия</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
   </div>
@@ -1071,6 +1074,27 @@ summary { cursor: pointer; }
     <h3 id="h-max">Страховка от ошибки</h3>
     <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
     <p class="note">Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы или оставьте пустым.</p>
+  </section>
+</main>
+
+<main class="wrap view has-nav" id="view-set-remind" hidden>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Напоминание о сахаре</h1></div>
+  <div class="ios-group">
+    <label class="ios-row"><span class="ios-ico" style="background:#ff375f" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="ios-label">Предлагать после записи</span><input type="checkbox" id="s-rem" class="ios-switch"></label>
+    <label class="ios-row" id="rem-after-row"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="ios-label">Через сколько после еды</span><span class="ios-value" id="rem-after-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-rem-after" aria-label="Через сколько после еды"></select></label>
+    <label class="ios-row" id="rem-how-row"><span class="ios-ico" style="background:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="ios-label">Календарь</span><span class="ios-value" id="rem-how-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-rem-how" aria-label="Календарь"><option value="auto"></option><option value="ics">Файл календаря</option><option value="google">Google Календарь</option></select></label>
+  </div>
+  <section class="panel">
+    <h3>Как это работает</h3>
+    <p class="note">После записи в журнал приложение предложит добавить в календарь телефона событие «Записать сахар после еды» на нужное время. Уведомление пришлёт календарь — даже если приложение закрыто.</p>
+    <ul class="about-list">
+      <li><b>Файл календаря</b><span>Для iPhone, а также календаря Samsung и компьютера. Телефон покажет событие — нажмите «Добавить».</span></li>
+      <li><b>Google Календарь</b><span>Для Android. Откроется Google Календарь с заполненным событием — нажмите «Сохранить». Когда придёт уведомление, зависит от настроек Google Календаря (обычно за 10 или 30 минут до события).</span></li>
+    </ul>
+    <p class="note">В календарь попадают только название события и время. Сахар, продукты и доза остаются в телефоне.</p>
+    <button type="button" id="rem-test">Проверить: напоминание через 2 минуты</button>
   </section>
 </main>
 
@@ -1245,6 +1269,7 @@ summary { cursor: pointer; }
       <section class="panel">
         <h3>Как прошло</h3>
         <label>Сахар до еды, ммоль/л<input id="e-bg0" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+        <button type="button" class="link e-remind" id="e-remind" hidden>Напомнить через календарь</button>
         <p class="note" id="e-bg0-note" hidden>Доза в записи не пересчитывается — она осталась такой, какой была посчитана.</p>
         <div class="e-after">
           <label>Сахар после еды, ммоль/л<input id="e-bg" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
@@ -1408,10 +1433,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=57"></script>
-<script src="data-us.js?v=57"></script>
-<script src="i18n.js?v=57"></script>
-<script src="calc.js?v=57"></script>
+<script src="data.js?v=58"></script>
+<script src="data-us.js?v=58"></script>
+<script src="i18n.js?v=58"></script>
+<script src="calc.js?v=58"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1427,7 +1452,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "57", BUILT = "05.12.2026";
+const BUILD = "58", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1467,6 +1492,7 @@ function renderSettingsRoot() {
   const step = Number(settings.step) || 1;
   // Значение — второй строкой под названием: справа оно не помещается рядом с длинным названием.
   $("dose-value").textContent = T("шаг {0} ед.", fmt(step)) + " · " + (settings.round === "down" ? T("округление вниз") : T("до ближайшего"));
+  $("remind-value").textContent = remOn() ? T("через {0}", remAfterText(remMin())) + " · " + remHowName(remHow()) : T("выключено");
 }
 document.getElementById("s-lang").addEventListener("change", () => {
   const v = document.getElementById("s-lang").value;
@@ -2210,7 +2236,7 @@ function openCalc(toGI) {
   $("calc-dlg").querySelector(".sheet-body").scrollTop = 0; // расчёт всегда открывается с начала
 }
 // Разделы приложения (через меню): тарелка, коэффициенты, журнал и шаблоны, продукты и разделы, настройки.
-const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", "coef-help": "view-coef-help", settings: "view-settings", "set-dose": "view-set-dose", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about", "set-install": "view-set-install" };
+const VIEWS = { home: "view-home", plate: "view-plate", journal: "view-journal", foods: "view-foods", list: "view-list", coef: "view-coef", "coef-help": "view-coef-help", settings: "view-settings", "set-dose": "view-set-dose", "set-remind": "view-set-remind", "set-db": "view-set-db", "set-backup": "view-set-backup", "set-about": "view-set-about", "set-install": "view-set-install" };
 function curView() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
 function goView(v) {
   for (const id of ["add-dlg", "calc-dlg", "food-dlg"]) closeDialog(id);
@@ -2252,6 +2278,7 @@ function showView() {
   if (v === "coef" || v === "coef-help") { const closed = !!lsGet("xe.coefTipClosed", false); $("coef-tip").hidden = closed; $("coef-help-link").hidden = !closed; syncTabbarH(); }
   if (v === "settings") { renderSettingsRoot(); $("install-tip").hidden = !!lsGet("xe.installTipClosed", false); syncTabbarH(); }
   if (v === "set-db") renderDbPage();
+  if (v === "set-remind") renderRemindPage();
   if (v === "coef-help") renderHelpCalc();
   if (v === "set-about") $("about-src").textContent = DB_SRC === "us" ? T("Сейчас выбрана американская база: углеводы и клетчатка — USDA FoodData Central, SR Legacy (данные в общественном достоянии).") : "";
   if (v === "foods") renderFoodsView();
@@ -2395,6 +2422,68 @@ function injNote(v, calc) {
   if (calc == null) return "";
   if (v == null || Number.isNaN(v)) return T("По расчёту — {0} ед.", fmt(calc, 1));
   return Math.abs(v - calc) < 1e-9 ? "" : T("По расчёту — {0} ед. Вы указали другую дозу.", fmt(calc, 1));
+}
+
+// ================= Напоминание о сахаре после еды (через календарь телефона) =================
+// Веб-приложение на iPhone не может само прислать отложенное уведомление без сервера,
+// поэтому напоминание добавляется событием в календарь — уведомление пришлёт календарь.
+function remOn() { return settings.remind !== false; }
+function remMin() { return [60, 90, 120, 150, 180, 240].includes(settings.remindMin) ? settings.remindMin : 120; }
+function isAndroid() { return /Android/i.test(navigator.userAgent); }
+function remHow() { return settings.remindHow === "ics" || settings.remindHow === "google" ? settings.remindHow : isAndroid() ? "google" : "ics"; }
+function remHowName(h) { return h === "google" ? T("Google Календарь") : T("файл календаря"); }
+function remAfterText(m) { return (m % 60 ? T("{0} ч {1} мин", Math.floor(m / 60), m % 60) : T("{0} ч", m / 60)).replace(/ /g, "\u00a0"); }
+function renderRemindPage() {
+  const sel = $("s-rem-after");
+  if (!sel.options.length) for (const m of [60, 90, 120, 150, 180, 240]) { const o = document.createElement("option"); o.value = String(m); o.textContent = remAfterText(m); sel.appendChild(o); }
+  $("s-rem").checked = remOn();
+  sel.value = String(remMin()); $("rem-after-value").textContent = remAfterText(remMin());
+  const how = $("s-rem-how"); how.options[0].textContent = T("Автоматически ({0})", remHowName(isAndroid() ? "google" : "ics"));
+  how.value = settings.remindHow || "auto"; $("rem-how-value").textContent = how.value === "auto" ? T("Автоматически") : remHowName(how.value);
+  $("rem-after-row").classList.toggle("is-off", !remOn()); $("rem-how-row").classList.toggle("is-off", !remOn());
+}
+function saveRemind() {
+  settings = { ...settings, remind: $("s-rem").checked, remindMin: Number($("s-rem-after").value), remindHow: $("s-rem-how").value === "auto" ? null : $("s-rem-how").value };
+  persist(); renderRemindPage();
+}
+for (const id of ["s-rem", "s-rem-after", "s-rem-how"]) $(id).addEventListener("change", saveRemind);
+const icsText = s => String(s).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+const icsTime = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+// Добавить событие «Записать сахар после еды» на время when. Вызывать прямо из нажатия кнопки.
+function addSugarReminder(when, mealAt) {
+  const title = T("Записать сахар после еды");
+  const details = T("Измерьте сахар и внесите его в запись журнала «Считалка углеводов» (еда в {0}).", hm(mealAt));
+  const end = when + 15 * 60e3;
+  if (remHow() === "google") {
+    const u = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + icsTime(when) + "/" + icsTime(end) + "&details=" + encodeURIComponent(details);
+    window.open(u, "_blank", "noopener");
+    return;
+  }
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Schitalka uglevodov//RU", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT", "UID:" + when.toString(36) + "-" + Math.random().toString(36).slice(2) + "@schitalka", "DTSTAMP:" + icsTime(Date.now()),
+    "DTSTART:" + icsTime(when), "DTEND:" + icsTime(end), "SUMMARY:" + icsText(title), "DESCRIPTION:" + icsText(details),
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(title), "TRIGGER:-PT0M", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  // iPhone: открываем файл — iOS покажет событие с кнопкой «Добавить». Остальные: скачиваем файл.
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!(ios && window.open(url, "_blank"))) {
+    const a = document.createElement("a"); a.href = url; a.download = "sugar-reminder.ics"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 120e3);
+}
+$("rem-test").addEventListener("click", () => addSugarReminder(Date.now() + 2 * 60e3, Date.now()));
+// Окно после записи в журнал.
+async function offerReminder(e) {
+  if (!remOn()) return;
+  const when = e.at + remMin() * 60e3;
+  if (when < Date.now()) return;
+  const ans = await ask({ title: T("Напомнить про сахар?"),
+    text: T("Добавим в календарь напоминание на {0} — через {1} после еды. Уведомление пришлёт календарь, даже если приложение закрыто.", hm(when), remAfterText(remMin())),
+    buttons: [{ label: T("Добавить в календарь"), value: "add", cls: "primary" }, { label: T("Не сейчас"), value: null }, { label: T("Больше не спрашивать"), value: "off", cls: "link" }] });
+  if (ans === "add") addSugarReminder(when, e.at);
+  else if (ans === "off") { settings = { ...settings, remind: false }; persist(); toast(T("Напоминание можно включить в настройках")); }
 }
 
 // ================= Настройки =================
@@ -2844,6 +2933,7 @@ $("j-save").addEventListener("click", () => {
   lastJSig = journalSig(); lastJAt = e.at; lastJId = e.id;
   renderJSave();
   if (!ok) $("j-save-msg").textContent = T("Не удалось сохранить запись в телефоне.");
+  else offerReminder(e);
 });
 
 let jTab = "journal", jShown = 40, jFilter = "all";
@@ -2971,7 +3061,7 @@ const DRAFT_KEYS = ["at", "inj", "bg", "bgAfter", "afterH", "mark", "note", "ins
 function draftFrom(e) {
   const d = {};
   for (const k of DRAFT_KEYS) d[k] = e[k] == null || e[k] === "" ? null : e[k];
-  if (!d.afterH) d.afterH = 2;
+  if (!d.afterH) d.afterH = Math.min(4, Math.max(1, Math.round(remMin() / 60)));
   // Инсулин не указан — предлагаем тот, что выбран в настройках.
   if (!d.ins && settings.ins) { d.ins = settings.ins; d.insName = settings.ins === "other" ? settings.insName || null : null; }
   return d;
@@ -3019,6 +3109,7 @@ function openEntry(id) {
   fillInsSelect($("e-ins"), T("Не указан"), draft.insName || settings.insName); $("e-ins").value = draft.ins || "";
   fillPauseSelect(draft.ins); $("e-pause").value = draft.pause == null ? "" : String(draft.pause); renderEntryInsHint();
   setEMsg("");
+  $("e-remind").hidden = e.bgAfter != null || e.at + remMin() * 60e3 < Date.now();
   renderMarks(); renderRise(); renderEntrySave();
   $("e-steps").innerHTML = entrySteps(e);
   document.querySelector("#entry-dlg .e-how").open = false;
@@ -3092,6 +3183,7 @@ async function leaveEntry(then) {
   draft = null; closeDialog("entry-dlg"); if (then) then();
 }
 $("e-back").addEventListener("click", () => leaveEntry());
+$("e-remind").addEventListener("click", () => addSugarReminder(curEntry.at + remMin() * 60e3, curEntry.at));
 $("entry-dlg").addEventListener("cancel", ev => { ev.preventDefault(); leaveEntry(); });
 $("entry-dlg").addEventListener("close", () => { draft = null; if (curView() === "journal") renderJournalView(); });
 $("e-plate").addEventListener("click", () => { const e = curEntry; leaveEntry(() => loadToPlate(e.items)); });
