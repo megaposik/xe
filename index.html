@@ -134,7 +134,7 @@ p { margin: 0; }
 .topbar .gear, .topbar .clear-top { margin-left: 0; }
 
 /* Cards */
-.panel, .entry, .item, .results, .gi-sum {
+.panel, .entry, .item, .res-card, .results > .empty, .gi-sum {
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: var(--r); box-shadow: var(--card-shadow);
 }
 .panel { padding: 13px; display: grid; gap: 9px; min-width: 0; }
@@ -204,13 +204,15 @@ button:disabled { cursor: default; }
 .chip[aria-pressed=true] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
 .chip.tpl { background: var(--accent-soft); color: var(--accent-deep); }
 :root.dark .chip.tpl { color: var(--accent-2); }
-.results { overflow: hidden; }
+.results { display: grid; gap: 12px; }
+.res-card { overflow: hidden; }
+button.wide { width: 100%; }
 .cat, .food { display: grid; grid-template-columns: minmax(0, 1fr) 58px 40px; column-gap: 10px; align-items: center; }
 .cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 11px 52px 4px 13px; background: var(--surface); font-weight: 600; }
 .cat .per { text-transform: none; letter-spacing: 0; white-space: nowrap; font-weight: 500; }
 .fk, .fg { text-align: right; white-space: nowrap; }
 .food-row { display: flex; border-top: 1px solid var(--line); }
-.cat + .food-row, .results > .food-row:first-child, .collapsible-in > .food-row:first-child { border-top: 0; }
+.cat + .food-row, .res-card > .food-row:first-child, .collapsible-in > .food-row:first-child { border-top: 0; }
 .food { flex: 1; min-width: 0; border: 0; border-radius: 0; text-align: left; padding: 8px 10px 8px 13px; background: var(--surface); min-height: 40px; }
 .food:not(:disabled):active { transform: none; background: var(--accent-soft); }
 .food .fn { display: grid; gap: 3px; min-width: 0; }
@@ -281,28 +283,26 @@ button:disabled { cursor: default; }
   transition: transform .35s var(--ease); }
 .deck-card + .deck-card { margin-top: -26px; }
 .deck-card:last-child { padding-bottom: 8px; box-shadow: 0 -10px 26px rgba(16, 52, 102, .10), 0 18px 40px rgba(16, 82, 160, .12); }
-.deck-card.k-tpl { background: linear-gradient(150deg, var(--accent-2), var(--accent-deep)); color: #fff; border-color: transparent; }
 .deck-card.k-fav { background: linear-gradient(180deg, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)), var(--surface) 70px); }
 .deck-head { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 0; background: none; color: inherit; padding: 9px 14px 8px 11px; border-radius: 26px; box-shadow: none; }
 .deck-head .chev { margin-right: 6px; width: 9px; height: 9px; }
 .deck-ico { width: 34px; height: 34px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.k-tpl .deck-ico { background: rgba(255, 255, 255, .2); color: #fff; }
+.k-tpl .deck-ico { background: var(--accent-soft); color: var(--accent); }
 .k-fav .deck-ico { background: var(--warn-soft); color: #e3a008; }
 .k-rec .deck-ico { background: var(--surface-2); color: var(--muted); }
 .deck-tt { display: grid; min-width: 0; }
 .deck-tt b { font-family: var(--font-display); font-size: 1.08rem; font-weight: 650; }
 .deck-tt small { font-size: .8rem; color: var(--muted); }
-.k-tpl .deck-tt small { color: rgba(255, 255, 255, .82); }
-.deck-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 16px 14px; }
-.deck-chips .chip { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); font-size: .93rem; padding: 9px 15px; }
+.deck-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 14px; }
+.deck-chips .chip { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); font-size: .84rem; padding: 6px 11px; }
 .deck-rows { display: grid; gap: 8px; padding: 2px 12px 14px; }
 .deck-row { display: grid; grid-template-columns: 1fr auto 36px; gap: 12px; align-items: center; text-align: left; padding: 10px 10px 10px 14px; border-radius: 18px;
-  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); box-shadow: none; }
 .dr-name { display: grid; min-width: 0; }
 .dr-name b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dr-name small { font-size: .78rem; opacity: .8; }
-.dr-val { font-weight: 650; }
-.dr-plus { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--accent-deep); display: grid; place-items: center; font-size: 1.4rem; line-height: 1; }
+.dr-name small { font-size: .78rem; color: var(--muted); }
+.dr-val { font-weight: 650; color: var(--accent); }
+.dr-plus { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 1.4rem; line-height: 1; }
 .deck-card.open .deck-chips > *, .deck-card.open .deck-rows > * { animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 60ms); }
 .view.enter .deck > * { animation: deck-in .6s var(--spring) both; }
 .view.enter .deck > :nth-child(2) { animation-delay: .1s; }
@@ -395,7 +395,7 @@ button:disabled { cursor: default; }
 .bar-coef { max-width: 560px; margin: 3px auto 0; text-align: center; font-size: .76rem; color: var(--muted); }
 
 /* Dialogs */
-dialog::backdrop { background: rgba(8, 18, 36, .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog::backdrop { background: rgba(6, 12, 26, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 dialog[open]::backdrop { animation: fade .3s ease-out; }
 @keyframes fade { from { opacity: 0; } }
 dialog.confirm { width: min(390px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 28px; background: var(--surface); color: var(--fg); box-shadow: 0 30px 80px rgba(0, 30, 80, .3); }
@@ -487,6 +487,12 @@ dialog[open] .sheet-body > *:nth-child(n+5) { animation-delay: .2s; }
 .more-link .gi-arrow { color: var(--accent); }
 .filebtn { display: inline-block; font-size: 1rem; color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; background: var(--surface); cursor: pointer; }
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.about-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.about-list li { display: grid; gap: 2px; padding-left: 14px; position: relative; }
+.about-list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.about-list b { font-weight: 650; }
+.about-list span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.note:empty { display: none; }
 .fine { font-size: .82rem; color: var(--muted); line-height: 1.5; display: grid; gap: 6px; }
 .sec-row .sec-name { min-width: 0; display: grid; }
 .sec-row small { color: var(--muted); font-size: .78rem; }
@@ -522,19 +528,49 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 8px; padding: 9px 14px; background: var(--surface); border-radius: 14px; box-shadow: var(--card-shadow); }
 .day-head h2 { font-size: 1rem; }
 .day-head span { color: var(--muted); font-size: .8rem; }
-.entry { padding: 11px; display: grid; gap: 7px; min-width: 0; }
-.entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.entry-time { font-weight: 650; font-size: 1.02rem; }
-.entry-dose { text-align: right; flex: none; }
-.entry-dose b { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; display: block; color: var(--accent); }
-.entry-dose span { font-size: .74rem; color: var(--muted); }
-.entry-items { font-size: .88rem; color: var(--muted); }
-.entry details summary { cursor: pointer; color: var(--accent); font-size: .88rem; font-weight: 500; }
-.entry details .steps { margin-top: 10px; font-size: .85rem; }
-.entry details[open] .steps { animation: rise .35s var(--ease); }
-.entry-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.entry-actions button { font-size: .88rem; padding: 8px 14px; border-radius: 999px; }
-.entry-actions .del { margin-left: auto; color: var(--danger); border-color: transparent; background: none; }
+.entry { padding: 13px 14px; display: grid; gap: 10px; min-width: 0; cursor: pointer; transition: transform .2s var(--ease), background-color .2s; }
+.entry:active { transform: scale(.985); }
+@media (hover: hover) { .entry:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); } }
+.entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.entry-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.entry-time { font-weight: 650; font-size: 1.05rem; }
+.entry-time span { color: var(--muted); font-weight: 500; font-size: .88rem; }
+.entry-dose { text-align: right; flex: none; display: flex; align-items: baseline; gap: 4px; }
+.entry-dose b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; color: var(--accent); }
+.entry-dose span { font-size: .8rem; color: var(--muted); }
+.entry-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.entry-stats > div { background: var(--surface-2); border-radius: 12px; padding: 7px 10px; display: grid; gap: 1px; min-width: 0; }
+.entry-stats small { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-stats b { font-weight: 650; font-size: .95rem; white-space: nowrap; }
+.entry-stats b i { font-style: normal; font-weight: 500; font-size: .78rem; color: var(--muted); }
+.entry-stats .empty-v { color: var(--muted); font-weight: 500; }
+.entry-items { font-size: .86rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.entry-foot { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .84rem; }
+.entry-foot .e-note { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry-foot .add-hint { color: var(--accent); font-weight: 500; }
+.mark { flex: none; border-radius: 999px; padding: 2px 9px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.mark.m-hypo { background: var(--danger-soft); color: var(--danger); }
+.mark.m-low, .mark.m-high { background: var(--warn-soft); color: var(--warn); }
+.mark.m-ok { background: var(--ok-soft); color: var(--ok); }
+.mark.m-vhigh { background: var(--danger-soft); color: var(--danger); }
+/* Entry detail */
+.e-sum { gap: 12px; }
+.e-sum .entry-dose b { font-size: 1.9rem; }
+.e-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .92rem; }
+.e-items li { display: flex; justify-content: space-between; gap: 12px; }
+.e-items li span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.e-after { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; align-items: end; }
+.e-cap { font-size: .84rem; color: var(--muted); }
+.marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.marks button { border-radius: 999px; padding: 8px 13px; font-size: .88rem; font-weight: 500; background: var(--surface-2); border: 1px solid var(--line); box-shadow: none; color: var(--fg); }
+.marks button[aria-pressed=true].m-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.marks button[aria-pressed=true].m-low, .marks button[aria-pressed=true].m-high { background: var(--warn); border-color: var(--warn); color: #fff; }
+.marks button[aria-pressed=true].m-hypo, .marks button[aria-pressed=true].m-vhigh { background: var(--danger); border-color: var(--danger); color: #fff; }
+#e-note { font-family: inherit; font-size: 1rem; min-height: 84px; }
+.e-how summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.e-how .steps { margin-top: 12px; font-size: .86rem; }
+.e-acts { display: grid; gap: 10px; }
+.e-acts button { min-height: 46px; }
 .j-save:disabled { opacity: 1; box-shadow: none; background: var(--ok-soft); color: var(--ok); }
 /* Floating «Записать в журнал» over the dose sheet */
 #calc-dlg .sheet-in { position: relative; }
@@ -566,6 +602,7 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 /* Hover (mouse and trackpad only) and pressed states */
 @media (hover: hover) and (pointer: fine) {
   button:not(:disabled):hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background-color: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); }
+  .ink-card:not(:disabled):hover { background-color: var(--ink); filter: brightness(1.15); }
   button.primary:not(:disabled):hover, .bar-dose:not(:disabled):hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 85%, #fff), var(--accent-2)); box-shadow: 0 14px 30px rgba(10, 132, 255, .45); transform: translateY(-1px); }
   button.danger:not(:disabled):hover { background: var(--danger-soft); border-color: var(--danger); }
   button.danger-fill:not(:disabled):hover { filter: brightness(1.08); background-color: var(--danger); }
@@ -586,7 +623,7 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
   .menu-item:not([aria-current=page]):hover .ico { background: color-mix(in srgb, var(--accent) 16%, var(--accent-soft)); }
   .menu-item[aria-current=page]:hover { background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); filter: brightness(1.06); }
   .deck .deck-head:hover { background: color-mix(in srgb, currentColor 6%, transparent) !important; border-color: transparent !important; color: inherit; }
-  .deck .deck-row:hover { background: rgba(255, 255, 255, .26) !important; border-color: rgba(255, 255, 255, .5) !important; color: #fff; }
+  .deck .deck-row:hover { background: var(--accent-soft) !important; border-color: color-mix(in srgb, var(--accent) 30%, var(--line)) !important; color: var(--fg); }
   .deck-row:hover .dr-plus { transform: scale(1.08); }
   .dr-plus { transition: transform .2s var(--spring); }
   .item .x:hover, .mini:not(:disabled):hover { background: var(--accent-soft); color: var(--accent); }
@@ -610,7 +647,7 @@ button.primary:not(:disabled):active, .bar-dose:not(:disabled):active { transfor
 .chip:not(:disabled):active, .por:active, .mini:not(:disabled):active, .item .x:active { transform: scale(.92); }
 .food:active, .food-row:active .edit, .cat-toggle:active, .menu-item:active { filter: none; background-color: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)); }
 .menu-item[aria-current=page]:active { filter: brightness(.95); }
-.deck .deck-row:active { transform: scale(.98); background: rgba(255, 255, 255, .3) !important; color: #fff; }
+.deck .deck-row:active { transform: scale(.98); background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)) !important; color: var(--fg); }
 .deck .deck-head:active { background: color-mix(in srgb, currentColor 10%, transparent) !important; filter: none; transform: none; }
 .fab:active { transform: scale(.92); filter: brightness(.95); }
 .plus-btn:active { animation-play-state: paused; filter: brightness(.95); }
@@ -656,8 +693,13 @@ summary { cursor: pointer; }
 .step-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: .95rem; color: #fff;
   background: linear-gradient(160deg, var(--accent-2), var(--accent-deep)); box-shadow: 0 4px 10px rgba(10, 132, 255, .3); margin-top: 1px; }
 .step-head .note { margin-top: 2px; }
-.coef-save { padding: 2px 4px; }
-.coef-save .primary { min-width: 140px; min-height: 44px; }
+.coef-save .primary { min-height: 48px; font-weight: 600; }
+.coef-save:not([hidden]) { animation: rise .35s var(--ease) both; }
+.coef-saved { text-align: center; }
+.ink-card { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; width: 100%; text-align: left; padding: 14px; border: 0; border-radius: var(--r);
+  background: var(--ink); color: var(--on-ink); box-shadow: var(--card-shadow); font: inherit; }
+.ink-card .ink-more { justify-self: start; color: #7cc0ff; font-weight: 600; padding-top: 4px; font-size: .92rem; }
+:root.dark .ink-card .ink-more { color: var(--accent); }
 /* Ratios help */
 .help-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .help-steps li::marker { color: var(--accent); font-weight: 700; }
@@ -789,7 +831,7 @@ summary { cursor: pointer; }
   <div class="topbar"><h1 class="view-title">Коэффициенты</h1></div>
 
   <section class="panel step-card" aria-labelledby="h-units">
-    <div class="step-head"><span class="step-n" aria-hidden="true">1</span><div><h2 id="h-units">Что считать</h2><p class="note">Хлебные единицы или граммы — как привыкли вы и ваш врач.</p></div></div>
+    <div class="step-head"><span class="step-n" aria-hidden="true">1</span><div><h2 id="h-units">Что считать</h2></div></div>
     <div class="seg" id="s-unit" role="group" aria-label="Единицы">
       <button type="button" data-u="xe">Хлебные единицы</button>
       <button type="button" data-u="g">Граммы углеводов</button>
@@ -801,7 +843,7 @@ summary { cursor: pointer; }
   </section>
 
   <section class="panel step-card" aria-labelledby="h-coef">
-    <div class="step-head"><span class="step-n" aria-hidden="true">2</span><div><h2 id="h-coef">Инсулин на еду</h2><p class="note">Возьмите эти числа у вашего эндокринолога. Без них приложение дозу не считает.</p></div></div>
+    <div class="step-head"><span class="step-n" aria-hidden="true">2</span><div><h2 id="h-coef">Инсулин на еду</h2><p class="note">Числа от вашего эндокринолога. Без них доза не считается.</p></div></div>
     <div id="coef-xe">
       <label style="margin-bottom:6px">Единиц инсулина на 1 ХЕ</label>
       <div class="grid3">
@@ -818,21 +860,23 @@ summary { cursor: pointer; }
         <label>Вечер<input id="s-gEvening" type="text" inputmode="decimal" placeholder="—"></label>
       </div>
     </div>
-    <p class="note">Если коэффициент один на весь день, впишите его во все три поля. Утро — с 5 до 11 часов, день — с 11 до 17, вечер — с 17 до 5.</p>
+    <p class="note">Утро — 5–11 ч, день — 11–17 ч, вечер — 17–5 ч. Один коэффициент на весь день — впишите его во все три поля.</p>
   </section>
 
   <section class="panel step-card" aria-labelledby="h-corr">
-    <div class="step-head"><span class="step-n" aria-hidden="true">3</span><div><h2 id="h-corr">Подколка на высокий сахар</h2><p class="note">Необязательно. Без этих чисел доза считается только на еду.</p></div></div>
+    <div class="step-head"><span class="step-n" aria-hidden="true">3</span><div><h2 id="h-corr">Подколка на высокий сахар</h2><p class="note">Необязательно. Без этих чисел доза — только на еду.</p></div></div>
     <div class="grid2">
       <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
       <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
     </div>
   </section>
 
-  <div class="row coef-save"><button class="primary" id="save" type="button">Сохранить</button><span class="saved" id="saved" hidden></span></div>
+  <div class="coef-save" id="coef-save" hidden><button class="primary wide" id="save" type="button">Сохранить изменения</button></div>
+  <p class="saved coef-saved" id="saved" role="status" hidden></p>
 
-  <button class="panel home-card" type="button" data-go="coef-help">
-    <span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 16.8v.1"/></svg></span><span><b>Как подобрать коэффициенты</b><small>Объяснение и калькулятор-ориентир</small></span><span class="gi-arrow" aria-hidden="true">›</span>
+  <button class="ink-card" type="button" data-go="coef-help">
+    <span class="it-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 16.8v.1"/></svg></span>
+    <span class="it-text"><b>Как подобрать коэффициенты</b><small>Что значат эти числа и калькулятор-ориентир для разговора с врачом.</small><span class="ink-more">Подробнее ›</span></span>
   </button>
 </main>
 
@@ -956,7 +1000,7 @@ summary { cursor: pointer; }
   </div>
 
   <div class="ios-group">
-    <button type="button" class="ios-row" data-go="set-dose"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span class="ios-label">Доза</span><span class="ios-value" id="dose-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
+    <button type="button" class="ios-row" data-go="set-dose"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg></span><span class="ios-label">Дозировка инсулина</span><span class="ios-value" id="dose-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
     <button type="button" class="ios-row" data-go="set-db"><span class="ios-ico" style="background:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></span><span class="ios-label">База продуктов</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
     <button type="button" class="ios-row" data-go="set-backup"><span class="ios-ico" style="background:#64d2ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17 18z"/><path d="M12 15v-5M9.8 12 12 9.8l2.2 2.2"/></svg></span><span class="ios-label">Резервная копия</span><span class="ios-value"></span><span class="ios-chev" aria-hidden="true">›</span></button>
   </div>
@@ -978,8 +1022,8 @@ summary { cursor: pointer; }
 </main>
 
 <main class="wrap view has-nav" id="view-set-dose" hidden>
-  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Доза</h1></div>
-  <section class="panel" aria-label="Доза">
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Дозировка инсулина</h1></div>
+  <section class="panel" aria-label="Дозировка инсулина">
     <span class="saved" id="saved2" hidden></span>
     <div class="grid2">
       <label>Шаг шприц-ручки
@@ -989,8 +1033,13 @@ summary { cursor: pointer; }
         <select id="s-round"><option value="nearest">До ближайшего</option><option value="down">Всегда вниз</option></select>
       </label>
     </div>
-    <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
+    <p class="note">Шаг — с какой точностью набирает ваша ручка. Доза в расчёте округляется до этого шага.</p>
     <p class="note">Сохраняется сразу.</p>
+  </section>
+  <section class="panel" aria-labelledby="h-max">
+    <h3 id="h-max">Страховка от ошибки</h3>
+    <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
+    <p class="note">Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы или оставьте пустым.</p>
   </section>
 </main>
 
@@ -1004,8 +1053,14 @@ summary { cursor: pointer; }
   <p class="note ios-note" id="db-note"></p>
 
   <section class="panel" aria-label="База продуктов">
-    <p class="note">Табличная база защищена: её значения нельзя изменить. Свои цифры живут отдельно — в «Моих продуктах», а в тарелке углеводы меняются только для этого расчёта. Сброс возвращает каталог к исходному виду. Журнал, шаблоны и коэффициенты он не трогает.</p>
-    <div class="row"><button class="danger" type="button" id="db-reset">Сбросить базу продуктов…</button></div>
+    <h3>Сброс базы продуктов</h3>
+    <p class="note">Табличные продукты защищены: их значения и разделы не меняются — ни вами, ни сбросом. Свои цифры живут в «Моих продуктах».</p>
+    <ul class="about-list">
+      <li><b>Обычный сброс</b><span>Удаляет ваши разделы и возвращает исходный порядок разделов в каталоге.</span></li>
+      <li><b>Полный сброс</b><span>То же самое, плюс удаляет «Мои продукты», избранное и недавние.</span></li>
+      <li><b>Не трогает</b><span>Журнал, шаблоны и коэффициенты.</span></li>
+    </ul>
+    <button class="danger wide" type="button" id="db-reset">Сбросить базу продуктов…</button>
     <p class="note" id="db-msg" aria-live="polite"></p>
   </section>
 </main>
@@ -1062,12 +1117,17 @@ summary { cursor: pointer; }
 
 <main class="wrap view has-nav" id="view-set-about" hidden>
   <div class="topbar"><button type="button" class="gear back-btn" data-go="settings" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">О приложении</h1></div>
-  <section class="panel fine" aria-label="О приложении">
-    <p><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь.</p>
-    <p>Углеводы — по российским таблицам состава (справочник Скурихина и основанные на нём базы); «≈» перед углеводами — ориентир для блюд, у которых состав бывает разным. ГИ — по международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета; «≈» — оценка по похожему продукту. У конкретной марки значения могут отличаться: проверяйте упаковку.</p>
-    <p>Доза округляется до ближайшего шага ручки (или всегда вниз, если так выбрано). Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</p>
-    <p id="about-src"></p>
-    <p id="about-build"></p>
+  <div class="alert warn"><b>Важно.</b> Это помощник для счёта, а не медицинское изделие. Он не учитывает остаток действующего инсулина, жиры и белки, физическую нагрузку, болезнь и алкоголь. Если результат кажется странным, пересчитайте вручную и посоветуйтесь с врачом.</div>
+  <section class="panel" aria-label="О приложении">
+    <ul class="about-list">
+      <li><b>Зачем</b><span>Быстро посчитать углеводы в тарелке и дозу короткого инсулина по коэффициентам, которые дал ваш врач.</span></li>
+      <li><b>Углеводы</b><span>По российским таблицам состава (справочник Скурихина и основанные на нём базы). «≈» — ориентир для блюд, у которых состав бывает разным. У конкретной марки значения могут отличаться: проверяйте упаковку.</span></li>
+      <li><b>Гликемический индекс</b><span>По международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета. «≈» — оценка по похожему продукту.</span></li>
+      <li><b>Доза</b><span>Округляется до шага вашей ручки — до ближайшего или всегда вниз, как выбрано в «Дозировке инсулина».</span></li>
+      <li><b>Данные</b><span>Всё хранится только на этом телефоне. Регистрации нет, на сервер ничего не отправляется.</span></li>
+    </ul>
+    <p class="note" id="about-src"></p>
+    <p class="note" id="about-build"></p>
   </section>
 </main>
 
@@ -1118,6 +1178,37 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
+<!-- ======================= Запись журнала ======================= -->
+<dialog class="sheet" id="entry-dlg" aria-labelledby="e-title">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <button class="icon" type="button" data-close aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="e-title"></h2>
+    </div>
+    <div class="sheet-body">
+      <section class="panel e-sum" id="e-sum"></section>
+      <section class="panel">
+        <h3>Как прошло</h3>
+        <div class="e-after">
+          <label>Сахар после еды, ммоль/л<input id="e-bg" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+          <label>Через<select id="e-h"><option value="1">1 ч</option><option value="2">2 ч</option><option value="3">3 ч</option><option value="4">4 ч</option></select></label>
+        </div>
+        <p class="note num" id="e-rise" hidden></p>
+        <div class="e-cap">Как сработала доза</div>
+        <div class="marks" id="e-marks" role="group" aria-label="Как сработала доза"></div>
+        <label>Заметка<textarea id="e-note" rows="3" placeholder="Например: была тренировка, съел больше, болел"></textarea></label>
+        <p class="saved" id="e-msg" aria-live="polite"></p>
+      </section>
+      <details class="panel e-how"><summary>Как посчитано</summary><ul class="steps" id="e-steps"></ul></details>
+      <div class="e-acts">
+        <button class="primary" type="button" id="e-plate">Положить в тарелку</button>
+        <button type="button" id="e-tpl">☆ Сделать шаблоном</button>
+        <button class="danger" type="button" id="e-del">Удалить запись</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <!-- ======================= Действия с продуктом ======================= -->
 <dialog class="confirm" id="food-dlg" aria-labelledby="fd-title">
   <div class="confirm-in fd">
@@ -1125,7 +1216,7 @@ summary { cursor: pointer; }
     <p class="note num" id="fd-info"></p>
     <button class="primary" type="button" id="fd-add">Положить в тарелку</button>
     <button type="button" id="fd-fav"></button>
-    <label>Раздел в каталоге<select id="fd-cat"></select></label>
+    <label id="fd-cat-wrap">Раздел в каталоге<select id="fd-cat"></select></label>
     <p class="saved" id="fd-msg" aria-live="polite"></p>
     <button type="button" id="fd-edit"></button>
     <button type="button" class="link" data-close>Закрыть</button>
@@ -1168,7 +1259,7 @@ summary { cursor: pointer; }
           <label>Углеводов на 100 г<input id="f-k" type="text" inputmode="decimal" placeholder="например, 55"></label>
         </div>
         <label>ГИ, если знаете<input id="f-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
-        <div class="row"><button class="primary" id="f-add" type="button">Положить в тарелку</button></div>
+        <button class="primary wide" id="f-add" type="button">Положить в тарелку</button>
         <p class="note" id="f-msg" aria-live="polite"></p>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Разделы" hidden></div>
@@ -1219,10 +1310,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=45"></script>
-<script src="data-us.js?v=45"></script>
-<script src="i18n.js?v=45"></script>
-<script src="calc.js?v=45"></script>
+<script src="data.js?v=46"></script>
+<script src="data-us.js?v=46"></script>
+<script src="i18n.js?v=46"></script>
+<script src="calc.js?v=46"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1238,7 +1329,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "45", BUILT = "03.12.2026";
+const BUILD = "46", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1476,7 +1567,8 @@ function migrateOverrides() {
   overrides = {};
   return true;
 }
-function applyMove(f) { const s = catMove[f.n]; return s && s !== f.c && sectionExists(s) ? { ...f, c: s } : f; }
+// Продукты исходной базы всегда остаются в своём разделе (старые переносы из catMove больше не применяются).
+function applyMove(f) { return f; }
 function allFoods() {
   const fav = new Set(favs);
   return [...custom.map(customToFood), ...BASE.map(applyMove)].map(f => fav.has(f.n) ? { ...f, fav: true } : f);
@@ -1535,16 +1627,16 @@ const DECK_ICONS = {
   rec: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
 };
 let deckOpen = LS.get("xe.deckOpen", null);
-// Стартовый экран: стопка карточек «Шаблоны / Избранное / Недавние». Открыта одна, остальные лежат стопкой.
+// Стартовый экран: стопка карточек «Недавние / Избранное / Шаблоны». Открыта одна, остальные лежат стопкой.
 function renderRecent0() {
   const box = $("recent0"); box.innerHTML = "";
   const foods = allFoods();
   const fav = foods.filter(f => f.fav);
   const rec = recent.map(n => foods.find(f => f.n === n)).filter(f => f && !f.fav).slice(0, 8);
   const cards = [];
-  if (templates.length) cards.push({ key: "tpl", title: T("Шаблоны"), sub: T("{0} {1} · вся тарелка одним нажатием", templates.length, plural(templates.length, T("шаблон"), T("шаблона"), T("шаблонов"))), n: templates.length });
-  if (fav.length) cards.push({ key: "fav", title: T("Избранное"), sub: `${fav.length} ${plural(fav.length, "продукт", "продукта", "продуктов")}`, n: fav.length });
   if (rec.length) cards.push({ key: "rec", title: T("Недавние"), sub: T("что вы добавляли последним"), n: rec.length });
+  if (fav.length) cards.push({ key: "fav", title: T("Избранное"), sub: `${fav.length} ${plural(fav.length, "продукт", "продукта", "продуктов")}`, n: fav.length });
+  if (templates.length) cards.push({ key: "tpl", title: T("Шаблоны"), sub: T("{0} {1} · вся тарелка одним нажатием", templates.length, plural(templates.length, T("шаблон"), T("шаблона"), T("шаблонов"))), n: templates.length });
   if (!cards.length) return;
   if (!cards.some(c => c.key === deckOpen) && deckOpen !== "") deckOpen = cards[0].key;
   const deck = document.createElement("div"); deck.className = "deck";
@@ -1649,9 +1741,12 @@ function renderResults() {
     for (const c of order) { const items = rest.filter(f => f.c === c); if (items.length) groups.push([T("Ещё в разделе «{0}»", tc(c)), items]); }
   }
   if (!groups.length) { box.innerHTML = T("<div class=\"empty\">Ничего не нашлось. Добавьте продукт без базы или создайте свой.</div>"); return; }
+  // Каждый раздел — своя карточка.
   for (const [title, items] of groups) {
-    box.appendChild(catHead(title));
-    for (const f of items) box.appendChild(foodRow(f));
+    const card = document.createElement("div"); card.className = "res-card";
+    card.appendChild(catHead(title));
+    for (const f of items) card.appendChild(foodRow(f));
+    box.appendChild(card);
   }
 }
 
@@ -2009,8 +2104,22 @@ function animateEnter(el) {
   el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter");
   clearTimeout(enterTimer); enterTimer = setTimeout(() => el.classList.remove("enter"), 1000);
 }
+let prevView = null;
+const COEF_GROUP = ["coef", "coef-help"];
+// Уход из раздела «Инсулин» с несохранёнными коэффициентами: спросить, сохранить ли.
+async function confirmLeaveCoef(target) {
+  history.replaceState(null, "", "#" + prevView);
+  const ans = await ask({ title: T("Сохранить изменения?"), text: T("Вы изменили коэффициенты, но не сохранили их. Без сохранения расчёт останется по старым числам."),
+    buttons: [{ label: T("Сохранить"), value: "save", cls: "primary" }, { label: T("Не сохранять"), value: "drop" }, { label: T("Остаться"), value: null, cls: "link" }] });
+  if (ans === "save") saveCoefs();
+  else if (ans === "drop") loadSettingsForm();
+  else return;
+  goView(target);
+}
 function showView() {
   const v = curView();
+  if (COEF_GROUP.includes(prevView) && !COEF_GROUP.includes(v) && coefDirty()) { confirmLeaveCoef(v); return; }
+  const from = prevView; prevView = v;
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== v;
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
@@ -2019,7 +2128,8 @@ function showView() {
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
   if (v === "home") renderHome();
-  if (v === "coef" || v === "set-dose" || v === "set-backup") { loadSettingsForm(); renderDiag(); }
+  if (v === "coef" && COEF_GROUP.includes(from)) renderDiag(); // вернулись из справки — правки в форме не трогаем
+  else if (v === "coef" || v === "set-dose" || v === "set-backup") { loadSettingsForm(); renderDiag(); }
   if (v === "settings") { renderSettingsRoot(); $("install-tip").hidden = !!lsGet("xe.installTipClosed", false); syncTabbarH(); }
   if (v === "set-db") renderDbPage();
   if (v === "coef-help") renderHelpCalc();
@@ -2082,30 +2192,45 @@ function renderUnitSeg() {
   const g = (formUnit || settings.unit) === "g";
   $("coef-xe").hidden = g; $("coef-g").hidden = !g; $("s-xe-wrap").hidden = g;
   $("unit-note").textContent = g
-    ? T("Везде показываются граммы углеводов. Коэффициент: сколько граммов углеводов покрывает 1 единица инсулина (например, 1 ед. на 10 г).")
-    : T("Везде показываются хлебные единицы и граммы. Коэффициент: сколько единиц инсулина нужно на 1 ХЕ.");
+    ? T("Коэффициент — сколько граммов углеводов покрывает 1 ед. инсулина.")
+    : T("Коэффициент — сколько единиц инсулина нужно на 1 ХЕ.");
 }
 let formUnit = null;
-document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => { formUnit = b.dataset.u; renderUnitSeg(); }));
+document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => { formUnit = b.dataset.u; renderUnitSeg(); renderCoefSave(); }));
+// Коэффициенты: что сейчас в форме и отличается ли это от сохранённого.
+const COEF_KEYS = ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf"];
+function coefForm() {
+  const s = { unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value) };
+  for (const k of COEF_KEYS) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
+  return s;
+}
+function coefDirty() {
+  if (formUnit == null) return false;
+  const f = coefForm();
+  return f.unit !== (settings.unit === "g" ? "g" : "xe") || f.xe !== Number(settings.xe || 12) || COEF_KEYS.some(k => f[k] !== (settings[k] == null ? null : Number(settings[k])));
+}
+// Кнопка «Сохранить» видна только при несохранённых изменениях.
+function renderCoefSave() { $("coef-save").hidden = !coefDirty(); }
+for (const id of ["s-xe", ...COEF_KEYS.map(k => "s-" + k)]) { $(id).addEventListener("input", renderCoefSave); $(id).addEventListener("change", renderCoefSave); }
 function loadSettingsForm() {
   formUnit = settings.unit === "g" ? "g" : "xe";
   $("s-xe").value = String(settings.xe || 12);
   for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : numIn(settings[k]);
   $("s-step").value = String(settings.step || 1);
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
-  renderUnitSeg();
+  renderUnitSeg(); renderCoefSave();
 }
 function flash(id, text) { const el = $(id); el.textContent = text; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3000); }
 // Коэффициенты: сохраняются кнопкой (важные числа — только осознанно).
-$("save").addEventListener("click", () => {
-  const s = { ...settings, unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value) };
-  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf"]) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
-  settings = s;
+function saveCoefs() {
+  settings = { ...settings, ...coefForm() };
   const ok = persist();
   loadSettingsForm();
-  flash("saved", ok ? T("Сохранено в телефоне") : T("Не удалось сохранить: числа действуют до закрытия приложения"));
+  flash("saved", ok ? T("Сохранено в телефоне ✓") : T("Не удалось сохранить: числа действуют до закрытия приложения"));
   renderDiag();
-});
+  return ok;
+}
+$("save").addEventListener("click", saveCoefs);
 // Настройки дозы: сохраняются сразу при изменении.
 function saveMisc() {
   const v = parseNum($("s-max").value);
@@ -2307,9 +2432,10 @@ function openFoodDlg(f) {
   $("fd-title").textContent = tn(f.n);
   $("fd-info").textContent = T("{0}{1} г углеводов на 100 г · ", f.kEst ? "≈" : "", fmt(f.k)) + (f.gi != null ? T("ГИ {0}{1}", f.giEst ? "≈" : "", f.gi) : T("ГИ неизвестен")) + (f.mine ? T(" · свой продукт") : T(" · табличное значение"));
   if (f.us && f.fiber != null) $("fd-info").textContent += " · " + T(NET_CARBS ? "клетчатка {0} г вычтена" : "в т. ч. клетчатка {0} г", fmt(f.fiber));
+  // Раздел можно менять только у своих продуктов.
   const sel = $("fd-cat"); sel.innerHTML = "";
-  const orig = f.mine ? null : baseCat(f.n);
-  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = tc(c) + (c === orig ? T(" (исходный)") : ""); sel.appendChild(o); }
+  $("fd-cat-wrap").hidden = !f.mine;
+  for (const c of sectionOrder()) { const o = document.createElement("option"); o.value = c; o.textContent = tc(c); sel.appendChild(o); }
   sel.value = f.c;
   $("fd-edit").innerHTML = f.mine ? T("<span class=\"i-pen\" aria-hidden=\"true\"></span> Изменить мой продукт") : T("＋ Свой продукт на его основе");
   $("fd-msg").textContent = "";
@@ -2331,9 +2457,8 @@ function toggleFav(name) {
 $("fd-fav").addEventListener("click", () => { fdFood.fav = toggleFav(fdFood.n); renderFdFav(); $("fd-msg").textContent = fdFood.fav ? T("Добавлено в избранное.") : T("Убрано из избранного."); refreshCatalog(); });
 $("fd-cat").addEventListener("change", () => {
   const v = $("fd-cat").value, f = fdFood;
-  if (f.mine) custom = custom.map(c => c.id === f.id ? { ...c, cat: v } : c);
-  else if (v === baseCat(f.n)) delete catMove[f.n];
-  else catMove[f.n] = v;
+  if (!f.mine) return;
+  custom = custom.map(c => c.id === f.id ? { ...c, cat: v } : c);
   f.c = v; persist();
   $("fd-msg").textContent = T("Теперь в разделе «{0}».", tc(v));
   refreshCatalog();
@@ -2510,21 +2635,44 @@ function renderJournal() {
     box.appendChild(more);
   }
 }
+const MARKS = [["hypo", T("Гипо")], ["low", T("Низковато")], ["ok", T("Точно")], ["high", T("Высоковато")], ["vhigh", T("Высоко")]];
+const markName = k => (MARKS.find(m => m[0] === k) || [, ""])[1];
+function entryCarbsShort(e) { const xs = e.xeSize || 12; return e.unit === "g" ? T("{0} г", fmt(e.carbs)) : T("{0} ХЕ", fmt(e.carbs / xs)); }
+function riseText(e) {
+  if (e.bg == null || e.bgAfter == null) return "";
+  const d = e.bgAfter - e.bg;
+  return (d >= 0 ? "+" : "−") + fmt(Math.abs(d));
+}
+function entryStats(e) {
+  const after = e.bgAfter != null ? `${fmt(e.bgAfter)}${riseText(e) ? ` <i>${riseText(e)}</i>` : ""}` : `<span class="empty-v">—</span>`;
+  return `<div class="entry-stats num">
+    <div><small>${T("Углеводы")}</small><b>${entryCarbsShort(e)}</b></div>
+    <div><small>${T("Сахар до")}</small><b>${e.bg != null ? fmt(e.bg) : `<span class="empty-v">—</span>`}</b></div>
+    <div><small>${e.bgAfter != null ? T("Через {0} ч", e.afterH || 2) : T("Сахар после")}</small><b>${after}</b></div>
+  </div>`;
+}
+function entryDoseHtml(e) {
+  return e.dose ? `<b>${fmt(e.dose.total, 1)}</b><span>${T("ед.")}</span>` : `<span>${T("доза не считалась")}</span>`;
+}
+// Превью записи: время и доза, три цифры, продукты, итог. Всё остальное — внутри записи.
 function entryCard(e) {
   const card = document.createElement("article"); card.className = "entry";
+  card.tabIndex = 0; card.setAttribute("role", "button");
+  card.setAttribute("aria-label", T("Запись {0}, открыть", hm(e.at)));
+  let foot = "";
+  if (e.mark || e.note) foot = (e.mark ? `<span class="mark m-${e.mark}">${esc(markName(e.mark))}</span>` : "") + (e.note ? `<span class="e-note">${esc(e.note)}</span>` : "");
+  else foot = `<span class="add-hint">${T("+ Сахар после и заметка")}</span>`;
+  card.innerHTML = `<div class="entry-top"><div class="entry-time num">${hm(e.at)} <span>· ${PERIOD_NAMES[e.period] || ""}</span></div><div class="entry-dose num">${entryDoseHtml(e)}</div></div>
+    ${entryStats(e)}
+    <p class="entry-items">${esc(itemsList(e.items))}</p>
+    <div class="entry-foot">${foot}</div>`;
+  const open = () => openEntry(e.id);
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+  return card;
+}
+function entrySteps(e) {
   const xs = e.xeSize || 12;
-  const top = document.createElement("div"); top.className = "entry-top";
-  const left = document.createElement("div");
-  left.innerHTML = `<div class="entry-time num">${hm(e.at)} · ${PERIOD_NAMES[e.period] || ""}</div>
-    <div class="note num">${carbsLine(e.carbs, e.unit, xs)}${e.bg != null ? T(" · сахар {0}", fmt(e.bg)) : ""}</div>`;
-  const right = document.createElement("div"); right.className = "entry-dose num";
-  right.innerHTML = e.dose ? T("<b>{0}</b><span>ед. по расчёту</span>", fmt(e.dose.total, 1)) : T("<span>доза не считалась:<br>не было коэффициента</span>");
-  top.append(left, right);
-  const items = document.createElement("p"); items.className = "entry-items"; items.textContent = itemsList(e.items);
-  card.append(top, items);
-  // Подробности расчёта
-  const det = document.createElement("details");
-  const sum = document.createElement("summary"); sum.textContent = T("Как посчитано");
   let rows = "";
   if (e.dose) {
     const d = e.dose;
@@ -2535,24 +2683,80 @@ function entryCard(e) {
     else if (d.corrNote) rows += `<li><span class="wrap" style="white-space:normal;text-align:left">${esc(d.corrNote)}</span></li>`;
     rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>", fmt(d.raw, 2));
     rows += T("<li><span>{0}, шаг {1} ед.</span><span><b>{2} ед.</b></span></li>", d.round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(d.step), fmt(d.total, 1));
-  }
+  } else rows += T("<li><span>Доза не считалась: не было коэффициента</span><span></span></li>");
   if (e.recentInj) rows += T("<li><span>Отмечено: короткий инсулин меньше 3–4 ч назад</span><span></span></li>");
   if (e.gi != null) rows += T("<li><span>ГИ блюда · нагрузка</span><span>≈ {0} · {1}</span></li>", e.gi, e.gl);
   for (const it of e.items) rows += T("<li><span>{0}, {1} г × {2} г/100 г</span><span>{3} г</span></li>", esc(tn(it.n)), fmt(parseNum(it.g) || 0, 0), fmt(parseNum(it.k) || 0), fmt(itemCarbs(it)));
-  const ul = document.createElement("ul"); ul.className = "steps"; ul.innerHTML = rows;
-  det.append(sum, ul); card.appendChild(det);
-  const act = document.createElement("div"); act.className = "entry-actions";
-  const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = T("В тарелку"); b1.addEventListener("click", () => loadToPlate(e.items));
-  const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = T("☆ Сделать шаблоном"); b2.addEventListener("click", () => makeTemplate(e.items));
-  const b3 = document.createElement("button"); b3.type = "button"; b3.className = "del"; b3.textContent = T("Удалить");
-  b3.addEventListener("click", async () => {
-    const ok = await ask({ title: T("Удалить запись?"), text: T("{0}, {1}. Это нельзя отменить.", dayLabel(e.at), hm(e.at)), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
-    if (!ok) return;
-    journal = journal.filter(x => x !== e); persist(); renderJournalView();
-  });
-  act.append(b1, b2, b3); card.appendChild(act);
-  return card;
+  return rows;
 }
+// ---- Открытая запись: итог (сахар после, оценка, заметка) и действия
+let curEntry = null;
+function openEntry(id) {
+  const e = journal.find(x => x.id === id); if (!e) return;
+  curEntry = e;
+  $("e-title").textContent = `${dayLabel(e.at)}, ${hm(e.at)}`;
+  $("e-sum").innerHTML = `<div class="entry-top"><div class="entry-time num">${hm(e.at)} <span>· ${PERIOD_NAMES[e.period] || ""}</span></div><div class="entry-dose num">${entryDoseHtml(e)}</div></div>
+    ${entryStats(e)}
+    <ul class="e-items num">${e.items.map(it => `<li><span>${esc(tn(it.n))}</span><span>${T("{0} г", fmt(parseNum(it.g) || 0, 0))} · ${T("{0} г угл.", fmt(itemCarbs(it)))}</span></li>`).join("")}</ul>`;
+  $("e-bg").value = e.bgAfter != null ? numIn(e.bgAfter) : "";
+  $("e-h").value = String(e.afterH || 2);
+  $("e-note").value = e.note || "";
+  $("e-msg").textContent = "";
+  renderMarks(); renderRise();
+  $("e-steps").innerHTML = entrySteps(e);
+  document.querySelector("#entry-dlg .e-how").open = false;
+  showDialog("entry-dlg");
+  $("entry-dlg").querySelector(".sheet-body").scrollTop = 0;
+}
+function renderMarks() {
+  const box = $("e-marks"); box.innerHTML = "";
+  for (const [k, name] of MARKS) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "m-" + k; b.textContent = name;
+    b.setAttribute("aria-pressed", String(curEntry.mark === k));
+    b.addEventListener("click", () => { curEntry.mark = curEntry.mark === k ? null : k; renderMarks(); saveEntry(); });
+    box.appendChild(b);
+  }
+}
+function renderRise() {
+  const e = curEntry, r = $("e-rise");
+  if (e.bg != null && e.bgAfter != null) {
+    const d = e.bgAfter - e.bg;
+    r.textContent = d >= 0 ? T("Сахар поднялся на {0} ммоль/л (до еды {1}).", fmt(d), fmt(e.bg)) : T("Сахар снизился на {0} ммоль/л (до еды {1}).", fmt(-d), fmt(e.bg));
+    r.hidden = false;
+  } else if (e.bgAfter != null) { r.textContent = T("Сахар до еды не записан — подъём не посчитать."); r.hidden = false; }
+  else r.hidden = true;
+}
+let eMsgT = 0;
+function saveEntry() {
+  const ok = persist();
+  $("e-msg").textContent = ok ? T("Сохранено ✓") : T("Не удалось сохранить запись в телефоне.");
+  clearTimeout(eMsgT); eMsgT = setTimeout(() => { $("e-msg").textContent = ""; }, 1800);
+  // Обновить карточку и итоги в стопке «Как прошло»
+  const top = $("e-sum").querySelector(".entry-stats"); if (top) top.outerHTML = entryStats(curEntry);
+}
+$("e-bg").addEventListener("change", () => {
+  const v = parseNum($("e-bg").value);
+  if ($("e-bg").value.trim() !== "" && (v == null || v < 1 || v > 35)) { $("e-msg").textContent = T("Проверьте сахар: ожидается число от 1 до 35 ммоль/л."); return; }
+  curEntry.bgAfter = v == null ? null : r2(v);
+  if (curEntry.bgAfter != null && !curEntry.afterH) curEntry.afterH = +$("e-h").value;
+  renderRise(); saveEntry();
+});
+$("e-h").addEventListener("change", () => { curEntry.afterH = +$("e-h").value; saveEntry(); });
+let eNoteT = 0;
+$("e-note").addEventListener("input", () => { clearTimeout(eNoteT); eNoteT = setTimeout(() => { curEntry.note = $("e-note").value.trim(); saveEntry(); }, 500); });
+$("e-note").addEventListener("blur", () => { clearTimeout(eNoteT); const v = $("e-note").value.trim(); if (v !== (curEntry.note || "")) { curEntry.note = v; saveEntry(); } });
+$("entry-dlg").addEventListener("close", () => {
+  if (curEntry) { const v = $("e-note").value.trim(); if (v !== (curEntry.note || "")) { curEntry.note = v; persist(); } }
+  if (curView() === "journal") renderJournalView();
+});
+$("e-plate").addEventListener("click", () => { const e = curEntry; closeDialog("entry-dlg"); loadToPlate(e.items); });
+$("e-tpl").addEventListener("click", () => { const e = curEntry; closeDialog("entry-dlg"); makeTemplate(e.items); });
+$("e-del").addEventListener("click", async () => {
+  const e = curEntry;
+  const ok = await ask({ title: T("Удалить запись?"), text: T("{0}, {1}. Это нельзя отменить.", dayLabel(e.at), hm(e.at)), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
+  if (!ok) return;
+  journal = journal.filter(x => x !== e); persist(); curEntry = null; closeDialog("entry-dlg"); renderJournalView();
+});
 
 function renderTemplates() {
   const box = $("t-pane"); box.innerHTML = "";
@@ -2627,8 +2831,8 @@ async function loadToPlate(items) {
 
 // ---- Сброс базы продуктов ----
 $("db-reset").addEventListener("click", async () => {
-  const mode = await ask({ title: T("Сбросить базу продуктов?"), text: T("Табличные значения не меняются никогда. Выберите, что вернуть к исходному виду. Журнал, шаблоны и коэффициенты останутся."),
-    buttons: [{ label: T("Разделы и порядок каталога"), value: "cats", cls: "primary" }, { label: T("Всё: ещё мои продукты и избранное"), value: "all", cls: "danger-fill" }, { label: T("Отмена"), value: null }] });
+  const mode = await ask({ title: T("Сбросить базу продуктов?"), text: T("Обычный — удалит ваши разделы и вернёт исходный порядок. Полный — ещё удалит мои продукты, избранное и недавние. Журнал, шаблоны и коэффициенты останутся."),
+    buttons: [{ label: T("Обычный сброс"), value: "cats", cls: "primary" }, { label: T("Полный сброс"), value: "all", cls: "danger-fill" }, { label: T("Отмена"), value: null }] });
   if (!mode) return;
   if (mode === "all") {
     const sure = await ask({ title: T("Удалить мои продукты и избранное?"), text: T("Удалится {0} {1} и избранное. Это нельзя отменить. Если сомневаетесь, сначала сохраните резервную копию.", custom.length, plural(custom.length, T("свой продукт"), T("своих продукта"), T("своих продуктов"))),
@@ -2638,7 +2842,7 @@ $("db-reset").addEventListener("click", async () => {
   }
   ownCats = []; catOrder = []; catMove = {}; overrides = {};
   const ok = persist();
-  $("db-msg").textContent = (mode === "all" ? T("База продуктов сброшена полностью: только табличные продукты в исходных разделах.") : T("Разделы и порядок каталога сброшены. Мои продукты и избранное на месте.")) + (ok ? "" : T(" Внимание: сохранить не удалось."));
+  $("db-msg").textContent = (mode === "all" ? T("Полный сброс сделан: остались только табличные продукты.") : T("Обычный сброс сделан: ваши разделы удалены, порядок исходный. Мои продукты и избранное на месте.")) + (ok ? "" : T(" Внимание: сохранить не удалось."));
 });
 
 // ---- Произвольный продукт (без базы) ----
