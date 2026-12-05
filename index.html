@@ -583,6 +583,9 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .e-how summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .e-how .steps { margin-top: 12px; font-size: .86rem; }
 .e-inj { display: block; font-size: .8rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.e-plate { width: 100%; min-height: 44px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-color: transparent; box-shadow: none; }
+:root.dark .e-plate { color: var(--accent-2); }
+.e-sum > div { display: grid; gap: 12px; }
 .head-acts { margin-left: auto; display: flex; gap: 8px; }
 .e-date { font-weight: 650; font-size: 1.05rem; }
 .e-date span { color: var(--muted); font-weight: 500; font-size: .88rem; }
@@ -1201,15 +1204,17 @@ summary { cursor: pointer; }
 <dialog class="sheet" id="entry-dlg" aria-labelledby="e-title">
   <div class="sheet-in">
     <div class="sheet-head">
-      <button class="icon" type="button" data-close aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon" type="button" id="e-back" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 id="e-title">Запись</h2>
       <span class="head-acts">
         <button class="icon" type="button" id="e-tpl" aria-label="Сделать шаблоном" title="Сделать шаблоном"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>
         <button class="icon" type="button" id="e-del" aria-label="Удалить запись" title="Удалить запись"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10.3 11v5.5M13.7 11v5.5"/></svg></button>
       </span>
     </div>
-    <div class="sheet-body has-float">
-      <section class="panel e-sum" id="e-sum"></section>
+    <div class="sheet-body" id="e-body">
+      <section class="panel e-sum"><div id="e-sum"></div>
+        <button type="button" class="e-plate" id="e-plate"><span aria-hidden="true">＋</span> Положить в тарелку</button>
+      </section>
       <section class="panel">
         <h3>Укол</h3>
         <div class="grid2">
@@ -1220,6 +1225,8 @@ summary { cursor: pointer; }
       </section>
       <section class="panel">
         <h3>Как прошло</h3>
+        <label>Сахар до еды, ммоль/л<input id="e-bg0" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+        <p class="note" id="e-bg0-note" hidden>Доза в записи не пересчитывается — она осталась такой, какой была посчитана.</p>
         <div class="e-after">
           <label>Сахар после еды, ммоль/л<input id="e-bg" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></label>
           <label>Через<select id="e-h"><option value="1">1 ч</option><option value="2">2 ч</option><option value="3">3 ч</option><option value="4">4 ч</option></select></label>
@@ -1228,12 +1235,12 @@ summary { cursor: pointer; }
         <div class="e-cap">Как сработала доза</div>
         <div class="marks" id="e-marks" role="group" aria-label="Как сработала доза"></div>
         <label>Заметка<textarea id="e-note" rows="3" placeholder="Например: была тренировка, съел больше, болел"></textarea></label>
-        <p class="saved" id="e-msg" aria-live="polite"></p>
+        <p class="alert warn" id="e-msg" aria-live="polite" hidden></p>
       </section>
       <details class="panel e-how"><summary>Как посчитано</summary><ul class="steps" id="e-steps"></ul></details>
     </div>
-    <div class="sheet-float">
-      <button class="primary j-save" type="button" id="e-plate">Положить в тарелку</button>
+    <div class="sheet-float" id="e-save-wrap" hidden>
+      <button class="primary j-save" type="button" id="e-save">Сохранить изменения</button>
     </div>
   </div>
 </dialog>
@@ -1372,10 +1379,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=52"></script>
-<script src="data-us.js?v=52"></script>
-<script src="i18n.js?v=52"></script>
-<script src="calc.js?v=52"></script>
+<script src="data.js?v=53"></script>
+<script src="data-us.js?v=53"></script>
+<script src="i18n.js?v=53"></script>
+<script src="calc.js?v=53"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1391,7 +1398,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "52", BUILT = "05.12.2026";
+const BUILD = "53", BUILT = "05.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2305,12 +2312,21 @@ function renderInsHint() {
 }
 $("s-ins").addEventListener("change", renderInsHint);
 // Пауза: число минут до еды или "after" — укол после начала еды.
-const PAUSES = ["after", 0, 5, 10, 15, 20, 30, 45, 60];
+const PAUSES = ["after", 0, 2, 5, 10, 15, 20, 30, 45, 60];
+// Какие варианты соответствуют российской инструкции препарата (отмечаются «по инструкции»).
+const PAUSE_REC = { aspart: [0, "after"], rinfast: [0, "after"], lispro: [0, "after"], glulisine: [0, 5, 10, 15, "after"],
+  faspart: [2, "after"], urlispro: [0, 2, "after"], human: [30] };
 function pauseText(p) { return p === "after" ? T("после начала еды") : p === 0 ? T("сразу перед едой") : T("за {0} мин до еды", p); }
-function fillPauseSelect() {
-  const sel = $("e-pause"); sel.innerHTML = "";
+function fillPauseSelect(insId) {
+  const sel = $("e-pause"), cur = sel.value; sel.innerHTML = "";
+  const rec = PAUSE_REC[insId] || [];
   const o0 = document.createElement("option"); o0.value = ""; o0.textContent = T("Не указана"); sel.appendChild(o0);
-  for (const p of PAUSES) { const o = document.createElement("option"); o.value = String(p); o.textContent = pauseText(p); sel.appendChild(o); }
+  for (const p of PAUSES) {
+    const o = document.createElement("option"); o.value = String(p);
+    o.textContent = pauseText(p) + (rec.includes(p) ? T(" · по инструкции") : "");
+    sel.appendChild(o);
+  }
+  sel.value = cur;
 }
 function injText(e) {
   const parts = [];
@@ -2322,16 +2338,6 @@ function renderEntryInsHint() {
   const id = $("e-ins").value, t = insHowText(id), h = $("e-ins-hint");
   h.innerHTML = t ? `${esc(t)} ${insLink(id)}` : ""; h.hidden = !t;
 }
-$("e-ins").addEventListener("change", () => {
-  const v = $("e-ins").value || null;
-  curEntry.ins = v; curEntry.insName = v === "other" ? (curEntry.insName || settings.insName || null) : null;
-  renderEntryInsHint(); saveEntry();
-});
-$("e-pause").addEventListener("change", () => {
-  const v = $("e-pause").value;
-  curEntry.pause = v === "" ? null : v === "after" ? "after" : Number(v);
-  saveEntry();
-});
 
 // ================= Настройки =================
 function renderUnitSeg() {
@@ -2888,73 +2894,116 @@ function entrySteps(e) {
   return rows;
 }
 // ---- Открытая запись: итог (сахар после, оценка, заметка) и действия
-let curEntry = null;
-function openEntry(id) {
-  const e = journal.find(x => x.id === id); if (!e) return;
-  curEntry = e;
+// Открытая запись: правки копятся в черновике и сохраняются кнопкой «Сохранить изменения».
+let curEntry = null, draft = null, draftBase = null;
+const DRAFT_KEYS = ["bg", "bgAfter", "afterH", "mark", "note", "ins", "insName", "pause"];
+function draftFrom(e) {
+  const d = {};
+  for (const k of DRAFT_KEYS) d[k] = e[k] == null || e[k] === "" ? null : e[k];
+  if (!d.afterH) d.afterH = 2;
+  // Инсулин не указан — предлагаем тот, что выбран в настройках.
+  if (!d.ins && settings.ins) { d.ins = settings.ins; d.insName = settings.ins === "other" ? settings.insName || null : null; }
+  return d;
+}
+const entryDirty = () => !!draft && DRAFT_KEYS.some(k => draft[k] !== draftBase[k]);
+function renderEntrySave() {
+  const dirty = entryDirty();
+  $("e-save-wrap").hidden = !dirty; $("e-body").classList.toggle("has-float", dirty);
+  $("e-bg0-note").hidden = draft.bg === draftBase.bg || curEntry.dose == null;
+}
+function renderEntrySum() {
+  const e = curEntry;
   $("e-sum").innerHTML = `<div class="entry-top"><div class="e-date num">${esc(dayLabel(e.at))}, ${hm(e.at)} <span>· ${PERIOD_NAMES[e.period] || ""}</span></div><div class="entry-dose num">${entryDoseHtml(e)}</div></div>
     ${entryStats(e)}
     <ul class="e-items num">${e.items.map(it => `<li><span>${esc(tn(it.n))}</span><span>${T("{0} г", fmt(parseNum(it.g) || 0, 0))} · ${T("{0} г угл.", fmt(itemCarbs(it)))}</span></li>`).join("")}</ul>`;
-  $("e-bg").value = e.bgAfter != null ? numIn(e.bgAfter) : "";
-  $("e-h").value = String(e.afterH || 2);
-  $("e-note").value = e.note || "";
-  fillInsSelect($("e-ins"), T("Не указан"), e.insName || settings.insName); $("e-ins").value = e.ins || "";
-  fillPauseSelect(); $("e-pause").value = e.pause == null ? "" : String(e.pause); renderEntryInsHint();
-  $("e-msg").textContent = "";
-  renderMarks(); renderRise();
+}
+function openEntry(id) {
+  const e = journal.find(x => x.id === id); if (!e) return;
+  curEntry = e; draft = draftFrom(e); draftBase = { ...draft };
+  renderEntrySum();
+  $("e-bg0").value = draft.bg != null ? numIn(draft.bg) : "";
+  $("e-bg").value = draft.bgAfter != null ? numIn(draft.bgAfter) : "";
+  $("e-h").value = String(draft.afterH);
+  $("e-note").value = draft.note || "";
+  fillInsSelect($("e-ins"), T("Не указан"), draft.insName || settings.insName); $("e-ins").value = draft.ins || "";
+  fillPauseSelect(draft.ins); $("e-pause").value = draft.pause == null ? "" : String(draft.pause); renderEntryInsHint();
+  setEMsg("");
+  renderMarks(); renderRise(); renderEntrySave();
   $("e-steps").innerHTML = entrySteps(e);
   document.querySelector("#entry-dlg .e-how").open = false;
   showDialog("entry-dlg");
-  $("entry-dlg").querySelector(".sheet-body").scrollTop = 0;
+  $("e-body").scrollTop = 0;
 }
+function setEMsg(t) { $("e-msg").textContent = t; $("e-msg").hidden = !t; }
 function renderMarks() {
   const box = $("e-marks"); box.innerHTML = "";
   for (const [k, name] of MARKS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "m-" + k; b.textContent = name;
-    b.setAttribute("aria-pressed", String(curEntry.mark === k));
-    b.addEventListener("click", () => { curEntry.mark = curEntry.mark === k ? null : k; renderMarks(); saveEntry(); });
+    b.setAttribute("aria-pressed", String(draft.mark === k));
+    b.addEventListener("click", () => { draft.mark = draft.mark === k ? null : k; renderMarks(); renderEntrySave(); });
     box.appendChild(b);
   }
 }
+const bgOk = v => typeof v === "number" && v >= 1 && v <= 35;
 function renderRise() {
-  const e = curEntry, r = $("e-rise");
-  if (e.bg != null && e.bgAfter != null) {
-    const d = e.bgAfter - e.bg;
-    r.textContent = d >= 0 ? T("Сахар поднялся на {0} ммоль/л (до еды {1}).", fmt(d), fmt(e.bg)) : T("Сахар снизился на {0} ммоль/л (до еды {1}).", fmt(-d), fmt(e.bg));
+  const r = $("e-rise"), b0 = draft.bg, b1 = draft.bgAfter;
+  if (bgOk(b0) && bgOk(b1)) {
+    const d = b1 - b0;
+    r.textContent = d >= 0 ? T("Сахар поднялся на {0} ммоль/л (до еды {1}).", fmt(d), fmt(b0)) : T("Сахар снизился на {0} ммоль/л (до еды {1}).", fmt(-d), fmt(b0));
     r.hidden = false;
-  } else if (e.bgAfter != null) { r.textContent = T("Сахар до еды не записан — подъём не посчитать."); r.hidden = false; }
+  } else if (bgOk(b1) && b0 == null) { r.textContent = T("Сахар до еды не записан — подъём не посчитать."); r.hidden = false; }
   else r.hidden = true;
 }
-let eMsgT = 0;
+// Поле сахара: пусто — null, число — округлено до сотых, мусор — NaN (проверяется при сохранении).
+function bgField(id) { const t = $(id).value.trim(); if (!t) return null; const v = parseNum(t); return v == null ? NaN : r2(v); }
+$("e-bg0").addEventListener("input", () => { draft.bg = bgField("e-bg0"); renderRise(); renderEntrySave(); });
+$("e-bg").addEventListener("input", () => { draft.bgAfter = bgField("e-bg"); renderRise(); renderEntrySave(); });
+$("e-h").addEventListener("change", () => { draft.afterH = +$("e-h").value; renderEntrySave(); });
+$("e-note").addEventListener("input", () => { draft.note = $("e-note").value.trim() || null; renderEntrySave(); });
+$("e-ins").addEventListener("change", () => {
+  const v = $("e-ins").value || null;
+  draft.ins = v; draft.insName = v === "other" ? (draft.insName || settings.insName || null) : null;
+  fillPauseSelect(v); renderEntryInsHint(); renderEntrySave();
+});
+$("e-pause").addEventListener("change", () => {
+  const v = $("e-pause").value;
+  draft.pause = v === "" ? null : v === "after" ? "after" : Number(v);
+  renderEntrySave();
+});
 function saveEntry() {
+  for (const [k, label] of [["bg", T("до еды")], ["bgAfter", T("после еды")]]) {
+    const v = draft[k];
+    if (v != null && !bgOk(v)) { setEMsg(T("Проверьте сахар {0}: ожидается число от 1 до 35 ммоль/л.", label)); return false; }
+  }
+  setEMsg("");
+  for (const k of DRAFT_KEYS) curEntry[k] = draft[k];
   const ok = persist();
-  $("e-msg").textContent = ok ? T("Сохранено ✓") : T("Не удалось сохранить запись в телефоне.");
-  clearTimeout(eMsgT); eMsgT = setTimeout(() => { $("e-msg").textContent = ""; }, 1800);
-  // Обновить карточку и итоги в стопке «Как прошло»
-  const top = $("e-sum").querySelector(".entry-stats"); if (top) top.outerHTML = entryStats(curEntry);
+  draftBase = { ...draft };
+  renderEntrySum(); renderEntrySave(); $("e-steps").innerHTML = entrySteps(curEntry);
+  toast(ok ? T("Запись сохранена") : T("Не удалось сохранить запись в телефоне."));
+  return true;
 }
-$("e-bg").addEventListener("change", () => {
-  const v = parseNum($("e-bg").value);
-  if ($("e-bg").value.trim() !== "" && (v == null || v < 1 || v > 35)) { $("e-msg").textContent = T("Проверьте сахар: ожидается число от 1 до 35 ммоль/л."); return; }
-  curEntry.bgAfter = v == null ? null : r2(v);
-  if (curEntry.bgAfter != null && !curEntry.afterH) curEntry.afterH = +$("e-h").value;
-  renderRise(); saveEntry();
-});
-$("e-h").addEventListener("change", () => { curEntry.afterH = +$("e-h").value; saveEntry(); });
-let eNoteT = 0;
-$("e-note").addEventListener("input", () => { clearTimeout(eNoteT); eNoteT = setTimeout(() => { curEntry.note = $("e-note").value.trim(); saveEntry(); }, 500); });
-$("e-note").addEventListener("blur", () => { clearTimeout(eNoteT); const v = $("e-note").value.trim(); if (v !== (curEntry.note || "")) { curEntry.note = v; saveEntry(); } });
-$("entry-dlg").addEventListener("close", () => {
-  if (curEntry) { const v = $("e-note").value.trim(); if (v !== (curEntry.note || "")) { curEntry.note = v; persist(); } }
-  if (curView() === "journal") renderJournalView();
-});
-$("e-plate").addEventListener("click", () => { const e = curEntry; closeDialog("entry-dlg"); loadToPlate(e.items); });
-$("e-tpl").addEventListener("click", () => { const e = curEntry; closeDialog("entry-dlg"); makeTemplate(e.items); });
+$("e-save").addEventListener("click", saveEntry);
+// Уход из записи с несохранёнными правками: спросить.
+async function leaveEntry(then) {
+  if (entryDirty()) {
+    const ans = await ask({ title: T("Сохранить изменения?"), text: T("В записи есть несохранённые правки."),
+      buttons: [{ label: T("Сохранить"), value: "save", cls: "primary" }, { label: T("Не сохранять"), value: "drop" }, { label: T("Остаться"), value: null, cls: "link" }] });
+    if (!ans) return;
+    if (ans === "save" && !saveEntry()) return;
+  }
+  draft = null; closeDialog("entry-dlg"); if (then) then();
+}
+$("e-back").addEventListener("click", () => leaveEntry());
+$("entry-dlg").addEventListener("cancel", ev => { ev.preventDefault(); leaveEntry(); });
+$("entry-dlg").addEventListener("close", () => { draft = null; if (curView() === "journal") renderJournalView(); });
+$("e-plate").addEventListener("click", () => { const e = curEntry; leaveEntry(() => loadToPlate(e.items)); });
+$("e-tpl").addEventListener("click", () => { const e = curEntry; leaveEntry(() => makeTemplate(e.items)); });
 $("e-del").addEventListener("click", async () => {
   const e = curEntry;
   const ok = await ask({ title: T("Удалить запись?"), text: T("{0}, {1}. Это нельзя отменить.", dayLabel(e.at), hm(e.at)), buttons: [{ label: T("Отмена"), value: false }, { label: T("Удалить"), value: true, cls: "danger-fill" }] });
   if (!ok) return;
-  journal = journal.filter(x => x !== e); persist(); curEntry = null; closeDialog("entry-dlg"); renderJournalView();
+  journal = journal.filter(x => x !== e); persist(); curEntry = null; draft = null; closeDialog("entry-dlg"); renderJournalView();
 });
 
 function renderTemplates() {
