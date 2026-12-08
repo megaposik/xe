@@ -720,7 +720,15 @@ summary { cursor: pointer; }
 .ios-2l small { color: var(--muted); font-size: .8rem; font-weight: 400; }
 .ios-value { color: var(--muted); font-size: .92rem; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ios-chev { color: var(--muted); font-size: 1.3rem; line-height: 1; opacity: .7; }
-.ios-note { padding: 0 6px; }
+.ios-note { padding: 0 16px; }
+/* Пояснение внутри карточки, под строками: на белом фоне и с тем же отступом, что и текст строк */
+.ios-foot { position: relative; margin: 0; padding: 11px 16px 13px; font-size: .84rem; line-height: 1.42; color: var(--muted); background: var(--surface-2); }
+.ios-foot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--line); }
+.ios-foot[hidden] { display: none; }
+/* Воздух между разделами настроек */
+.view > .ios-caption { margin-top: 18px; }
+.view > .topbar + .ios-caption { margin-top: 4px; }
+#view-settings > .ios-group + .ios-group, #view-settings > .ios-group + .ios-caption { margin-top: 14px; }
 /* Подписи и пояснения прямо на фоне страницы: серый --muted на синей шапке не читается. */
 .view > .ios-caption { color: var(--page-text); }
 .view > .note, .view > .saved { color: var(--page-muted); }
@@ -910,8 +918,8 @@ summary { cursor: pointer; }
     <label class="ios-row"><span class="ios-label">Короткий инсулин</span><span class="ios-value" id="ins-value"></span><span class="ios-chev" aria-hidden="true">›</span>
       <select id="s-ins" aria-label="Короткий инсулин"></select></label>
     <label class="ios-row ios-in" id="s-insName-wrap" hidden><span class="ios-label">Название</span><span class="ios-field wide"><input id="s-insName" type="text" placeholder="например, Росинсулин Аспарт" aria-label="Название"></span></label>
+    <p class="note ios-foot" id="ins-hint" hidden></p>
   </div>
-  <p class="note ios-note" id="ins-hint" hidden></p>
 
   <p class="ios-caption">Углеводы</p>
   <div class="unit-box"><div class="seg" id="s-unit" role="group" aria-label="Единицы">
@@ -928,20 +936,21 @@ summary { cursor: pointer; }
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-morning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>ед.</small></span></label>
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-day" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>ед.</small></span></label>
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-evening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>ед.</small></span></label>
+    <p class="note ios-foot">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
   </div>
   <div class="ios-group plain" id="coef-g" hidden>
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-gMorning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>г</small></span></label>
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-gDay" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>г</small></span></label>
     <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-gEvening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>г</small></span></label>
+    <p class="note ios-foot">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
   </div>
-  <p class="note ios-note">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
 
   <p class="ios-caption">Подколка на высокий сахар</p>
   <div class="ios-group plain">
     <label class="ios-row ios-in"><span class="ios-label">Целевой сахар</span><span class="ios-field"><input id="s-target" type="text" inputmode="decimal" placeholder="—" aria-label="Целевой сахар"><small>ммоль/л</small></span></label>
     <label class="ios-row ios-in"><span class="ios-label">1 ед. снижает сахар на</span><span class="ios-field"><input id="s-isf" type="text" inputmode="decimal" placeholder="—" aria-label="1 ед. снижает сахар на"><small>ммоль/л</small></span></label>
+    <p class="note ios-foot">Необязательно. Без этих чисел доза — только на еду.</p>
   </div>
-  <p class="note ios-note">Необязательно. Без этих чисел доза — только на еду.</p>
 
   <div class="coef-save" id="coef-save" hidden><button class="primary wide" id="save" type="button">Сохранить изменения</button></div>
   <p class="saved coef-saved" id="saved" role="status" hidden></p>
@@ -1126,8 +1135,8 @@ summary { cursor: pointer; }
     <label class="ios-row"><span class="ios-ico" style="background:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><span class="ios-label">Источник данных</span><span class="ios-value" id="db-value"></span><span class="ios-chev" aria-hidden="true">›</span>
       <select id="s-db" aria-label="Источник данных"><option value="auto"></option><option value="ru">Россия (Скурихин)</option><option value="us">США (USDA)</option></select></label>
     <label class="ios-row" id="net-row"><span class="ios-ico" style="background:#ff9f0a" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="ios-label">Вычитать клетчатку</span><input type="checkbox" id="s-net" class="ios-switch"></label>
+    <p class="note ios-foot" id="db-note"></p>
   </div>
-  <p class="note ios-note" id="db-note"></p>
 
   <section class="panel" aria-label="База продуктов">
     <h3>Вернуть каталог к исходному виду</h3>
@@ -1456,10 +1465,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=67"></script>
-<script src="data-us.js?v=67"></script>
-<script src="i18n.js?v=67"></script>
-<script src="calc.js?v=67"></script>
+<script src="data.js?v=68"></script>
+<script src="data-us.js?v=68"></script>
+<script src="i18n.js?v=68"></script>
+<script src="calc.js?v=68"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1475,7 +1484,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "67", BUILT = "08.12.2026";
+const BUILD = "68", BUILT = "08.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
