@@ -49,6 +49,8 @@
   --ink: #0f1b2d;
   --on-ink: #ffffff;
   --hero-1: #0a84ff;
+  /* Текст прямо на фоне страницы (не на карточке): под ним бывает и синяя шапка, и светлый фон. */
+  --page-text: #0f1b2d; --page-muted: #1f2d44;
   --hero-2: #2e98ff;
   --hero-3: #cfe5ff;
   --glass: rgba(255, 255, 255, .2);
@@ -75,6 +77,7 @@
   --accent: #4da6ff; --accent-2: #6bb6ff; --accent-deep: #1f7ae0; --accent-soft: #15294a; --on-accent: #ffffff;
   --ink: #e9f0fa; --on-ink: #0b1220;
   --hero-1: #0f3c7c; --hero-2: #0d3166; --hero-3: #0e2140;
+  --page-text: #e9f0fa; --page-muted: #c3cfdf;
   --glass: rgba(255, 255, 255, .12); --glass-line: rgba(255, 255, 255, .22);
   --bar-bg: rgba(20, 29, 46, .86); --ring: #141d2e;
   --warn: #f0b75a; --warn-soft: #33270f; --danger: #ff8a80; --danger-soft: #3a1a18; --ok: #6fd3a0; --ok-soft: #15301f;
@@ -112,14 +115,19 @@ p { margin: 0; }
 .saved { color: var(--ok); font-size: .85rem; font-weight: 500; }
 
 /* Top bar on the blue: white title, glass round buttons */
-.topbar { display: flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; }
-.topbar > h1 { margin-right: auto; }
+/* Заголовок как в iOS: небольшой, строго по центру, кнопки по краям. */
+.topbar { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; }
+.topbar > h1 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 112px); margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; pointer-events: none; }
+.topbar > *:not(h1) { margin-left: 0; }
+.topbar > .back-btn { margin-right: auto; }
+/* Справа две кнопки — заголовку меньше места. */
+#view-plate .topbar > h1, #entry-dlg .sheet-head h2 { max-width: calc(100% - 200px); }
 .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 58px); z-index: 60; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px);
   background: var(--ink); color: var(--on-ink); font-size: .86rem; padding: 10px 16px; border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 20, 60, .3); text-align: center; }
 .toast.show { animation: toast-in .35s var(--spring); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -10px) scale(.96); } }
-.topbar h1, .view-title { color: #fff; font-size: 1.45rem; }
-#plate-title { font-size: 1.45rem; }
+.topbar h1, .view-title { color: #fff; font-family: var(--font-body); font-size: 1.06rem; font-weight: 600; letter-spacing: -.01em; }
 .gear, .glass {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; padding: 0; flex: none; margin-left: auto;
   color: #fff; background: var(--glass); border: 1px solid var(--glass-line);
@@ -131,7 +139,7 @@ p { margin: 0; }
   padding: 7px 13px !important; border-radius: 999px !important; background: var(--glass) !important; border: 1px solid var(--glass-line) !important;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
-.topbar .gear, .topbar .clear-top { margin-left: 0; }
+
 
 /* Cards */
 .panel, .entry, .item, .res-card, .results > .empty, .gi-sum {
@@ -179,9 +187,10 @@ button:disabled { cursor: default; }
 .view > .seg button[aria-pressed=true] { background: var(--surface); color: var(--fg); }
 /* Notices: one pattern everywhere — tinted background, round icon on the left (i / !), text, actions below */
 .alert { position: relative; border-radius: var(--r); padding: 12px 14px 12px 48px; font-size: .9rem; line-height: 1.45; font-weight: 400; min-height: 50px; }
-.alert::before { content: ""; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; border-radius: 50%; background: currentColor; }
+/* Значок — контурный кружок, чтобы не путать с залитыми номерами продуктов в тарелке. */
+.alert::before { content: ""; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; border-radius: 50%; border: 1.8px solid currentColor; box-sizing: border-box; }
 .alert::after { content: "i"; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; display: grid; place-items: center;
-  font-family: var(--font-display); font-weight: 800; font-size: .85rem; line-height: 1; color: var(--surface); }
+  font-family: var(--font-display); font-weight: 800; font-size: .82rem; line-height: 1; color: currentColor; }
 .alert.warn::after, .alert.danger::after { content: "!"; }
 .alert.info { background: var(--accent-soft); color: var(--accent-deep); }
 :root.dark .alert.info { color: var(--accent-2); }
@@ -190,8 +199,9 @@ button:disabled { cursor: default; }
 .alert b { font-weight: 700; }
 .alert-text { display: block; }
 .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.alert-actions button { font-size: .86rem; padding: 6px 14px; border-radius: 999px; font-weight: 600; min-height: 34px; }
-.alert-actions button:not(.primary) { background: var(--surface); color: var(--fg); border-color: transparent; }
+/* Кнопки в плашках — одного вида: белая «таблетка» с текстом в цвет плашки. */
+.alert-actions button, .alert-actions button.primary { font-size: .86rem; padding: 6px 14px; border-radius: 999px; font-weight: 600; min-height: 34px;
+  background: var(--surface); color: inherit; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); box-shadow: none; }
 
 /* Search & results */
 .search {
@@ -259,8 +269,8 @@ button.wide { width: 100%; }
 
 /* Start screen (empty plate): glass orb + two-tone title */
 .start { min-height: calc(100dvh - 150px); display: grid; align-content: start; justify-items: center; gap: 22px; text-align: center; padding-top: 4vh; }
-.start-title { font-family: var(--font-display); font-weight: 500; font-size: 1.55rem; line-height: 1.25; max-width: 13em; color: var(--muted); }
-.start-title b { color: var(--fg); font-weight: 700; }
+.start-title { font-family: var(--font-display); font-weight: 500; font-size: 1.55rem; line-height: 1.25; max-width: 13em; color: var(--page-muted); }
+.start-title b { color: var(--page-text); font-weight: 700; }
 .plus-btn {
   position: relative; width: 132px; height: 132px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; color: #fff;
   background:
@@ -439,9 +449,11 @@ dialog.sheet[open] { animation: sheet-up .45s var(--ease); }
 @keyframes sheet-up { from { opacity: 0; transform: translateY(40px); } }
 @media (min-width: 640px) { dialog.sheet { width: min(560px, 100% - 32px); height: min(900px, 100% - 32px); margin: auto; border-radius: 30px; } }
 .sheet-in { display: flex; flex-direction: column; height: 100%; border-radius: inherit; }
-.sheet-head { display: flex; align-items: center; justify-content: flex-start; gap: 10px; color: #fff;
+.sheet-head { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 10px; color: #fff; min-height: 52px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
-.sheet-head h2 { font-size: 1.25rem; font-weight: 700; color: #fff; }
+.sheet-head h2 { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); height: 36px; line-height: 36px; max-width: calc(100% - 112px); margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; pointer-events: none;
+  font-family: var(--font-body); font-size: 1.06rem; font-weight: 600; letter-spacing: -.01em; color: #fff; }
 .sheet-head .icon { width: 36px; height: 36px; border-radius: 50%; color: #fff; background: var(--glass); border: 1px solid var(--glass-line); display: grid; place-items: center; font-size: 1.6rem; padding: 0;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .sheet-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-auto-rows: max-content; gap: 14px; align-content: start;
@@ -620,6 +632,9 @@ dialog.drawer[open] .drawer-in > *:nth-child(n+6) { animation-delay: .2s; }
 .sheet-float .j-save { min-height: 44px; border-radius: 18px; font-size: 1.02rem; }
 .sheet-float .note { text-align: center; padding: 2px 8px 0; font-size: .78rem; }
 .sheet-float .note:empty { display: none; }
+/* После записи: статус строкой, кнопка «На главный» — вторичная, чтобы не путать с «Записать». */
+.sheet-float .j-home { font-weight: 600; background: var(--surface); border: 1px solid var(--line); color: var(--fg); box-shadow: none; }
+.sheet-float .note.j-done { color: var(--ok); font-size: .86rem; font-weight: 500; }
 
 /* Screen entrance: children rise one after another */
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -706,6 +721,21 @@ summary { cursor: pointer; }
 .ios-value { color: var(--muted); font-size: .92rem; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ios-chev { color: var(--muted); font-size: 1.3rem; line-height: 1; opacity: .7; }
 .ios-note { padding: 0 6px; }
+/* Подписи и пояснения прямо на фоне страницы: серый --muted на синей шапке не читается. */
+.view > .ios-caption { color: var(--page-text); }
+.view > .note, .view > .saved { color: var(--page-muted); }
+.view > .note a, .view > .note .link { color: var(--page-text); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.view > .coef-help-link { color: var(--page-text); text-decoration: underline; text-underline-offset: 2px; }
+/* Группы без иконок (экран «Инсулин»): строки с полем ввода справа */
+.ios-group.plain .ios-row { grid-template-columns: 1fr auto 10px; }
+.ios-group.plain .ios-row + .ios-row::before { left: 16px; }
+.ios-row.ios-in { grid-template-columns: minmax(0, 1fr) auto; cursor: text; }
+.ios-field { display: flex; align-items: center; gap: 6px; }
+.ios-field input { width: 76px; text-align: right; padding: 7px 10px; }
+.ios-field.wide input { width: min(210px, 48vw); text-align: left; }
+.ios-field small { color: var(--muted); font-size: .84rem; min-width: 54px; }
+.unit-box { background: var(--surface); border-radius: 18px; padding: 6px; box-shadow: var(--card-shadow); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.unit-box .seg { border: 0; }
 .ios-switch { -webkit-appearance: none; appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .2s; margin: 0; grid-column: 3 / 5; justify-self: end; }
 .ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .2s var(--ease); }
 .ios-switch:checked { background: #30b158; }
@@ -838,13 +868,13 @@ summary { cursor: pointer; }
   <div class="topbar">
     <button type="button" class="gear back-btn" id="plate-back" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="plate-title">Тарелка</h1>
-    <button class="link clear-top" id="clear" type="button" hidden>Очистить</button>
+    <button type="button" class="gear" id="clear" aria-label="Очистить тарелку" title="Очистить тарелку" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10.3 11v5.5M13.7 11v5.5"/></svg></button>
     <button type="button" class="gear" id="tpl-from-plate" aria-label="Сохранить тарелку как шаблон" title="Сохранить тарелку как шаблон" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6-5.38-2.83-5.38 2.83 1.03-6L3.3 9.6l6-.9z"/></svg></button>
   </div>
 
   <div class="alert info" id="setup-banner" hidden>
     <span class="alert-text">Чтобы считать дозу, впишите коэффициенты от врача.</span>
-    <div class="alert-actions"><button class="primary" type="button" data-go="coef">Настроить</button></div>
+    <div class="alert-actions"><button type="button" data-go="coef">Настроить</button><button type="button" id="setup-later">Позже</button></div>
   </div>
 
   <!-- Пустая тарелка: стартовый экран -->
@@ -875,53 +905,43 @@ summary { cursor: pointer; }
 <main class="wrap view has-nav" id="view-coef" hidden>
   <div class="topbar"><h1 class="view-title">Инсулин</h1></div>
 
-  <section class="panel step-card" aria-labelledby="h-ins">
-    <div class="step-head"><span class="step-n" aria-hidden="true">1</span><div><h2 id="h-ins">Ваш короткий инсулин</h2><p class="note">Для журнала и подсказки, сколько ждать перед едой.</p></div></div>
-    <label>Препарат<select id="s-ins"></select></label>
-    <label id="s-insName-wrap" hidden>Название<input id="s-insName" type="text" placeholder="например, Росинсулин Аспарт"></label>
-    <div class="alert info" id="ins-hint" hidden></div>
-  </section>
+  <p class="ios-caption">Препарат</p>
+  <div class="ios-group plain">
+    <label class="ios-row"><span class="ios-label">Короткий инсулин</span><span class="ios-value" id="ins-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-ins" aria-label="Короткий инсулин"></select></label>
+    <label class="ios-row ios-in" id="s-insName-wrap" hidden><span class="ios-label">Название</span><span class="ios-field wide"><input id="s-insName" type="text" placeholder="например, Росинсулин Аспарт" aria-label="Название"></span></label>
+  </div>
+  <p class="note ios-note" id="ins-hint" hidden></p>
 
-  <section class="panel step-card" aria-labelledby="h-units">
-    <div class="step-head"><span class="step-n" aria-hidden="true">2</span><div><h2 id="h-units">Что считать</h2></div></div>
-    <div class="seg" id="s-unit" role="group" aria-label="Единицы">
-      <button type="button" data-u="xe">Хлебные единицы</button>
-      <button type="button" data-u="g">Граммы углеводов</button>
-    </div>
-    <label id="s-xe-wrap">Сколько граммов углеводов в 1 ХЕ
-      <select id="s-xe"><option value="10">10 г</option><option value="12">12 г</option><option value="15">15 г</option></select>
-    </label>
-    <p class="note" id="unit-note"></p>
-  </section>
+  <p class="ios-caption">Углеводы</p>
+  <div class="unit-box"><div class="seg" id="s-unit" role="group" aria-label="Единицы">
+    <button type="button" data-u="g">Граммы углеводов</button>
+    <button type="button" data-u="xe">Хлебные единицы</button>
+  </div></div>
+  <div class="ios-group plain" id="s-xe-wrap">
+    <label class="ios-row"><span class="ios-label">Граммов в 1 ХЕ</span><span class="ios-value num" id="xe-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-xe" aria-label="Граммов в 1 ХЕ"><option value="10">10 г</option><option value="12">12 г</option><option value="15">15 г</option></select></label>
+  </div>
 
-  <section class="panel step-card" aria-labelledby="h-coef">
-    <div class="step-head"><span class="step-n" aria-hidden="true">3</span><div><h2 id="h-coef">Инсулин на еду</h2><p class="note">Числа от вашего эндокринолога. Без них доза не считается.</p></div></div>
-    <div id="coef-xe">
-      <label style="margin-bottom:6px">Единиц инсулина на 1 ХЕ</label>
-      <div class="grid3">
-        <label>Утро<input id="s-morning" type="text" inputmode="decimal" placeholder="—"></label>
-        <label>День<input id="s-day" type="text" inputmode="decimal" placeholder="—"></label>
-        <label>Вечер<input id="s-evening" type="text" inputmode="decimal" placeholder="—"></label>
-      </div>
-    </div>
-    <div id="coef-g" hidden>
-      <label style="margin-bottom:6px">Сколько граммов углеводов покрывает 1 ед. инсулина</label>
-      <div class="grid3">
-        <label>Утро<input id="s-gMorning" type="text" inputmode="decimal" placeholder="—"></label>
-        <label>День<input id="s-gDay" type="text" inputmode="decimal" placeholder="—"></label>
-        <label>Вечер<input id="s-gEvening" type="text" inputmode="decimal" placeholder="—"></label>
-      </div>
-    </div>
-    <p class="note">Утро — 5–11 ч, день — 11–17 ч, вечер — 17–5 ч. Один коэффициент на весь день — впишите его во все три поля.</p>
-  </section>
+  <p class="ios-caption" id="coef-cap"></p>
+  <div class="ios-group plain" id="coef-xe">
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-morning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>ед.</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-day" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>ед.</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-evening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>ед.</small></span></label>
+  </div>
+  <div class="ios-group plain" id="coef-g" hidden>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-gMorning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>г</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-gDay" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>г</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-gEvening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>г</small></span></label>
+  </div>
+  <p class="note ios-note">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
 
-  <section class="panel step-card" aria-labelledby="h-corr">
-    <div class="step-head"><span class="step-n" aria-hidden="true">4</span><div><h2 id="h-corr">Подколка на высокий сахар</h2><p class="note">Необязательно. Без этих чисел доза — только на еду.</p></div></div>
-    <div class="grid2">
-      <label>Целевой сахар, ммоль/л<input id="s-target" type="text" inputmode="decimal" placeholder="—"></label>
-      <label>1 ед. снижает сахар на, ммоль/л<input id="s-isf" type="text" inputmode="decimal" placeholder="—"></label>
-    </div>
-  </section>
+  <p class="ios-caption">Подколка на высокий сахар</p>
+  <div class="ios-group plain">
+    <label class="ios-row ios-in"><span class="ios-label">Целевой сахар</span><span class="ios-field"><input id="s-target" type="text" inputmode="decimal" placeholder="—" aria-label="Целевой сахар"><small>ммоль/л</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label">1 ед. снижает сахар на</span><span class="ios-field"><input id="s-isf" type="text" inputmode="decimal" placeholder="—" aria-label="1 ед. снижает сахар на"><small>ммоль/л</small></span></label>
+  </div>
+  <p class="note ios-note">Необязательно. Без этих чисел доза — только на еду.</p>
 
   <div class="coef-save" id="coef-save" hidden><button class="primary wide" id="save" type="button">Сохранить изменения</button></div>
   <p class="saved coef-saved" id="saved" role="status" hidden></p>
@@ -937,7 +957,7 @@ summary { cursor: pointer; }
 
 <!-- ======================= Как подобрать коэффициенты ======================= -->
 <main class="wrap view has-nav" id="view-coef-help" hidden>
-  <div class="topbar"><button type="button" class="gear back-btn" data-go="coef" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Как подобрать коэффициенты</h1></div>
+  <div class="topbar"><button type="button" class="gear back-btn" data-go="coef" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Подбор коэффициентов</h1></div>
 
   <div class="alert warn help-warn"><b>Это не медицинское приложение.</b> Коэффициенты подбирает врач. Всё, что ниже, — только ориентир для разговора с эндокринологом. Не меняйте дозы самостоятельно.</div>
 
@@ -1431,14 +1451,15 @@ summary { cursor: pointer; }
     <div class="sheet-float" aria-label="Журнал">
       <p class="note" id="j-save-msg" aria-live="polite"></p>
       <button type="button" class="primary j-save" id="j-save">Записать в журнал</button>
+      <button type="button" class="j-save j-home" id="j-home" hidden>На главный экран</button>
     </div>
   </div>
 </dialog>
 
-<script src="data.js?v=62"></script>
-<script src="data-us.js?v=62"></script>
-<script src="i18n.js?v=62"></script>
-<script src="calc.js?v=62"></script>
+<script src="data.js?v=67"></script>
+<script src="data-us.js?v=67"></script>
+<script src="i18n.js?v=67"></script>
+<script src="calc.js?v=67"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1454,7 +1475,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "62", BUILT = "08.12.2026";
+const BUILD = "67", BUILT = "08.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2116,6 +2137,10 @@ function renderBarInner() {
   const d = computeDose();
   btn.innerHTML = d ? T("<b>{0}</b><span>ед. инсулина ›</span>", fmt(d.r.total, 1)) : T("<b>—</b><span>ед.</span>");
 }
+$("setup-later").addEventListener("click", () => {
+  LS.set("xe.setupLater", Date.now()); $("setup-banner").hidden = true;
+  toast(T("Напомним завтра. Настроить можно во вкладке «Инсулин»."));
+});
 $("bar-dose").addEventListener("click", () => {
   if (!hasCoefs() || coefFor(period) == null) { goView("coef"); return; }
   openCalc();
@@ -2410,12 +2435,15 @@ function insLink(id) {
   return `<a class="ins-link" href="${url}" target="_blank" rel="noopener">${esc(what)} (${src}) ↗</a>`;
 }
 function renderInsHint() {
-  const id = $("s-ins").value, h = $("ins-hint");
+  const sel = $("s-ins"), id = sel.value, h = $("ins-hint");
   $("s-insName-wrap").hidden = id !== "other";
+  const x = insById(id);
+  $("ins-value").textContent = !id ? T("Не выбран") : id === "other" ? ($("s-insName").value.trim() || T("Другой")) : x ? x.name : "";
   const t = insHowText(id);
-  h.innerHTML = t ? `<span class="alert-text">${esc(t)} ${esc(T("Ваш врач может назначить другую паузу — следуйте его рекомендации."))}</span><div class="alert-actions">${insLink(id)}</div>` : "";
+  h.innerHTML = t ? `${esc(t)} ${esc(T("Ваш врач может назначить другую паузу — следуйте его рекомендации."))} ${insLink(id)}` : "";
   h.hidden = !t;
 }
+$("s-insName").addEventListener("input", renderInsHint);
 $("s-ins").addEventListener("change", renderInsHint);
 // Пауза: число минут до еды или "after" — укол после начала еды.
 const PAUSES = ["after", 0, 2, 5, 10, 15, 20, 30, 45, 60];
@@ -2527,10 +2555,10 @@ function renderUnitSeg() {
   document.querySelectorAll("#s-unit button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.u === (formUnit || settings.unit))));
   const g = (formUnit || settings.unit) === "g";
   $("coef-xe").hidden = g; $("coef-g").hidden = !g; $("s-xe-wrap").hidden = g;
-  $("unit-note").textContent = g
-    ? T("Коэффициент — сколько граммов углеводов покрывает 1 ед. инсулина.")
-    : T("Коэффициент — сколько единиц инсулина нужно на 1 ХЕ.");
+  $("coef-cap").textContent = g ? T("Граммов углеводов на 1 ед. инсулина") : T("Единиц инсулина на 1 ХЕ");
+  $("xe-value").textContent = T("{0} г", $("s-xe").value);
 }
+$("s-xe").addEventListener("change", () => { $("xe-value").textContent = T("{0} г", $("s-xe").value); });
 let formUnit = null;
 document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => { formUnit = b.dataset.u; renderUnitSeg(); renderCoefSave(); }));
 // Коэффициенты: что сейчас в форме и отличается ли это от сохранённого.
@@ -2591,7 +2619,8 @@ function coefSummary() {
 function renderUnitsSub() {
   $("units-sub").textContent = coefSummary();
   const empty = plate.length === 0;
-  $("setup-banner").hidden = hasCoefs() || empty;
+  // «Позже» прячет напоминание о коэффициентах на сутки.
+  $("setup-banner").hidden = hasCoefs() || empty || Date.now() - (Number(LS.get("xe.setupLater", 0)) || 0) < 86400e3;
   $("clear").hidden = empty;
 }
 
@@ -2949,14 +2978,16 @@ let lastJSig = null, lastJAt = 0, lastJId = null;
 function journalSig() { return JSON.stringify([plateSnap(), $("bg").value.trim(), $("recent").checked, period, settings, $("k-inj").value.trim(), $("k-ins").value, $("k-pause").value]); }
 function renderJSave() {
   const b = $("j-save"), m = $("j-save-msg");
-  if (lastJSig && lastJSig === journalSig() && journal.some(e => e.id === lastJId)) {
-    b.disabled = true; b.textContent = T("Записано в журнал ✓");
-    m.innerHTML = T("Запись от {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm((journal.find(e => e.id === lastJId) || {}).at || lastJAt));
+  const saved = !!(lastJSig && lastJSig === journalSig() && journal.some(e => e.id === lastJId));
+  b.hidden = saved; $("j-home").hidden = !saved; m.classList.toggle("j-done", saved);
+  if (saved) {
+    m.innerHTML = T("✓ Записано в журнал в {0}. <button class=\"link\" type=\"button\" data-go=\"journal\">Открыть журнал</button>", hm((journal.find(e => e.id === lastJId) || {}).at || lastJAt));
   } else {
     b.disabled = !plate.length; b.textContent = T("Записать в журнал");
     m.textContent = T("Запишутся время, продукты, сахар, расчёт и укол");
   }
 }
+$("j-home").addEventListener("click", () => { closeDialog("calc-dlg"); goView("home"); });
 $("j-save").addEventListener("click", () => {
   if (!plate.length) return;
   if (!injOk(injField("k-inj"))) {
