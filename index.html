@@ -817,6 +817,19 @@ summary { cursor: pointer; }
 
 /* Bottom navigation (all screens except the plate) */
 .view.has-nav { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+/* Второй уровень (подстраницы со стрелкой «назад»): без нижнего меню */
+body.no-nav .view.has-nav { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.bottom-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; padding: 10px max(16px, calc((100% - 560px) / 2)) calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bar-bg); border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+.view[hidden] .bottom-cta { display: none; }
+/* «Мои продукты»: сплошной список, без карточки в карточке */
+#view-foods-own .own-group { background: var(--surface); border-radius: 18px; padding: 2px 16px; box-shadow: var(--card-shadow); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+#view-foods-own .own-row { padding: 12px 0; }
+#view-foods-own .own-list.single .own-head { display: none; }
+#view-foods-own .own-list.single .own-head + .own-row { border-top: 0; }
+#view-foods-own .own-group > .note { padding: 12px 0; margin: 0; }
 .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
   padding-left: max(2px, env(safe-area-inset-left, 0px), calc((100% - 560px) / 2)); padding-right: max(2px, env(safe-area-inset-right, 0px), calc((100% - 560px) / 2)); }
 .tabbar button { border: 0; background: none; box-shadow: none; color: var(--muted); display: grid; justify-items: center; gap: 3px; padding: 5px 0 3px; border-radius: 16px; min-width: 0;
@@ -1052,10 +1065,8 @@ summary { cursor: pointer; }
 
 <main class="wrap view has-nav" id="view-foods-own" hidden>
   <div class="topbar"><button type="button" class="gear back-btn" data-go="foods" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="view-title">Мои продукты</h1></div>
-  <section class="panel" aria-label="Мои продукты">
-    <button class="primary wide" type="button" id="own-new">+ Добавить свой продукт</button>
-    <div class="own-list" id="own-list"></div>
-  </section>
+  <div class="own-list" id="own-list"></div>
+  <div class="bottom-cta"><button class="primary wide" type="button" id="own-new">+ Добавить свой продукт</button></div>
 </main>
 
 <main class="wrap view has-nav" id="view-foods-secs" hidden>
@@ -1495,10 +1506,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=73"></script>
-<script src="data-us.js?v=73"></script>
-<script src="i18n.js?v=73"></script>
-<script src="calc.js?v=73"></script>
+<script src="data.js?v=74"></script>
+<script src="data-us.js?v=74"></script>
+<script src="i18n.js?v=74"></script>
+<script src="calc.js?v=74"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1514,7 +1525,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "73", BUILT = "09.12.2026";
+const BUILD = "74", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2374,7 +2385,9 @@ function showView() {
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== v;
   animateEnter($(VIEWS[v]));
   $("bar").hidden = v !== "plate" || plate.length === 0;
-  $("tabbar").hidden = v === "plate";
+  const lvl2 = v.startsWith("foods-") || v === "list" || v.startsWith("set-") || v === "coef-help";
+  document.body.classList.toggle("no-nav", lvl2);
+  $("tabbar").hidden = v === "plate" || lvl2;
   document.querySelectorAll("#tabbar [data-view]").forEach(b => { if (b.dataset.view === (v === "list" || v.startsWith("foods-") ? "foods" : v.startsWith("set-") ? "settings" : v === "coef-help" ? "coef" : v)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (v === "plate") { renderAll(); return; }
   window.scrollTo(0, 0);
@@ -2736,8 +2749,10 @@ function moreLink(n, kind) {
 }
 function renderOwn() {
   const box = $("own-list"); box.innerHTML = "";
-  if (!custom.length) { box.innerHTML = T("<p class=\"note\">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>"); return; }
-  for (const [sec, items] of ownGroups()) box.appendChild(ownGroupEl(sec, items, 0));
+  const groups = ownGroups();
+  box.classList.toggle("single", groups.length <= 1);
+  if (!custom.length) { box.innerHTML = '<div class="own-group">' + T("<p class=\"note\">Пока нет. Добавьте продукт, который часто едите, с цифрами со своей упаковки.</p>") + "</div>"; return; }
+  for (const [sec, items] of groups) box.appendChild(ownGroupEl(sec, items, 0));
 }
 // Отдельная страница с полным списком (избранное или мои продукты одного раздела).
 let listKind = "fav", listCat = null;
