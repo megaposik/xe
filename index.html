@@ -395,10 +395,11 @@ button.wide { width: 100%; }
 .bar-total span, .bar-dose span { font-size: .74rem; white-space: nowrap; }
 .bar-total span { white-space: normal; font-size: .7rem; line-height: 1.15; text-align: center; max-width: 100%; }
 .bar-total span { color: var(--muted); }
-.bar-dose { border-radius: 14px !important; position: relative; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; column-gap: 4px; padding: 6px 8px 6px 14px; text-align: left; }
-.bar-dose .bd-text { display: grid; gap: 1px; min-width: 0; }
-.bar-dose span { opacity: .95; font-weight: 600; white-space: normal; line-height: 1.15; }
-.bar-dose .bd-chev { font-style: normal; font-size: 1.9rem; font-weight: 300; line-height: 1; margin-top: -3px; }
+.bar-dose { border-radius: 14px !important; position: relative; }
+.bar-dose .bd-text { display: grid; gap: 1px; justify-items: center; min-width: 0; text-align: center; }
+.bar-dose span { opacity: .95; font-weight: 600; white-space: nowrap; line-height: 1.15; }
+.bar-dose .bd-text > span { display: inline-flex; align-items: center; gap: 3px; }
+.bar-dose .bd-chev { flex: none; width: 7px; height: 11px; opacity: .85; margin-top: 1px; }
 /* Левая плашка — просто информация, без фона; правая — кнопка-действие */
 .bar-total { background: none; }
 /* Первая доза: кнопка мягко «дышит», над ней подсказка — пока человек ни разу не нажал */
@@ -1478,10 +1479,10 @@ summary { cursor: pointer; }
   </div>
 </dialog>
 
-<script src="data.js?v=69"></script>
-<script src="data-us.js?v=69"></script>
-<script src="i18n.js?v=69"></script>
-<script src="calc.js?v=69"></script>
+<script src="data.js?v=70"></script>
+<script src="data-us.js?v=70"></script>
+<script src="i18n.js?v=70"></script>
+<script src="calc.js?v=70"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1497,7 +1498,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "69", BUILT = "08.12.2026";
+const BUILD = "70", BUILT = "08.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2155,12 +2156,12 @@ function renderBarInner() {
     ? T("<b>{0} ХЕ</b><span>{1} г углеводов в тарелке</span>", fmt(c / xeSize()), fmt(c))
     : T("<b>{0} г</b><span>углеводов в тарелке</span>", fmt(c));
   const btn = $("bar-dose");
-  const chev = '<i class="bd-chev" aria-hidden="true">›</i>';
+  const chev = '<svg class="bd-chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.2 1.2 5.8 6l-4.6 4.8"/></svg>';
   let d = null;
-  if (!hasCoefs() || coefFor(period) == null) btn.innerHTML = '<span class="bd-text">' + T("<b style=\"font-size:1rem\">Настроить</b><span>коэффициенты</span>") + "</span>" + chev;
+  if (!hasCoefs() || coefFor(period) == null) btn.innerHTML = '<span class="bd-text">' + T("<b style=\"font-size:1rem\">Настроить</b><span>коэффициенты</span>").replace(/<\/span>$/, chev + "</span>") + "</span>";
   else {
     d = computeDose();
-    btn.innerHTML = '<span class="bd-text">' + (d ? T("<b>{0} ед.</b><span>Записать</span>", fmt(d.r.total, 1)) : T("<b>—</b><span>ед.</span>")) + "</span>" + (d ? chev : "");
+    btn.innerHTML = '<span class="bd-text">' + (d ? T("<b>{0} ед.</b><span>Записать</span>", fmt(d.r.total, 1)).replace(/<\/span>$/, chev + "</span>") : T("<b>—</b><span>ед.</span>")) + "</span>";
   }
   // Подсказка показывается, пока человек ни разу не открыл расчёт
   const nudge = !!d && !LS.get("xe.doseTapped");
