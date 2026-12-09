@@ -651,7 +651,12 @@ self.L10N = {
 "<div class=\"alert danger\">Доза {0} ед. — необычно большая. Проверьте вес продуктов и коэффициенты: возможна опечатка (например, 1500 г вместо 150 г). Свой предел можно задать в «Настройки → Шаг и округление дозы».</div>": "<div class=\"alert danger\">Eine Dosis von {0} IE ist ungewöhnlich hoch. Prüfen Sie die Gewichte und Ihre Faktoren: vielleicht ein Tippfehler (etwa 1500 g statt 150 g). Eine eigene Grenze stellen Sie unter Einstellungen → Dosisschritt und Runden ein.</div>",
 "Если оставить пустым, приложение предупредит о дозе больше 20 ед. или в полтора раза больше самой большой дозы в журнале за 90 дней.": "Wenn leer, warnt die App bei einer Dosis über 20 IE oder über dem 1,5-Fachen Ihrer größten Dosis im Tagebuch der letzten 90 Tage.",
 "Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы.": "Wenn eine berechnete Dosis größer ist als diese Zahl, erscheint in der Berechnung eine rote Warnung. Das hilft, einen Tippfehler — etwa 1500 g statt 150 g — oder einen falschen Faktor zu bemerken. Die Dosis selbst ändert das nicht. Stellen Sie eine Zahl etwas über Ihrer üblichen größten Dosis ein.",
-"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "KH zählen und die Dosis schnell wirkenden Insulins nach eigenen Faktoren berechnen"
+"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "KH zählen und die Dosis schnell wirkenden Insulins nach eigenen Faktoren berechnen",
+"Утро начинается в": "Morgen beginnt um",
+"День начинается в": "Tag beginnt um",
+"Вечер начинается в": "Abend beginnt um",
+"Коэффициент выбирается по времени еды. Вечер длится до начала утра. Границы согласуйте с врачом.": "Der Faktor richtet sich nach der Essenszeit. Der Abend dauert bis zum Beginn des Morgens. Stimmen Sie die Zeiten mit Ihrem Arzt ab.",
+"Проверьте время суток: утро должно начинаться раньше дня, а день — раньше вечера.": "Prüfen Sie die Tageszeiten: der Morgen muss vor dem Tag beginnen und der Tag vor dem Abend."
 },
 "food": {
 "Хлеб белый, батон": "Weißbrot, Baguette-Laib",

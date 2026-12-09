@@ -651,7 +651,12 @@ self.L10N = {
 "<div class=\"alert danger\">Доза {0} ед. — необычно большая. Проверьте вес продуктов и коэффициенты: возможна опечатка (например, 1500 г вместо 150 г). Свой предел можно задать в «Настройки → Шаг и округление дозы».</div>": "<div class=\"alert danger\">A dose of {0} U is unusually large. Check the food weights and your ratios: there may be a typo (say, 1500 g instead of 150 g). You can set your own limit in Settings → Dose step and rounding.</div>",
 "Если оставить пустым, приложение предупредит о дозе больше 20 ед. или в полтора раза больше самой большой дозы в журнале за 90 дней.": "If left empty, the app warns about a dose above 20 U or 1.5 times your largest dose in the journal over 90 days.",
 "Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы.": "If a calculated dose is larger than this number, a red warning appears in the calculation. It helps you notice a typo — say, 1500 g instead of 150 g — or a wrong ratio. It doesn't change the dose itself. Set a number a little above your usual largest dose.",
-"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "Count carbs and calculate your rapid-acting insulin dose from your own ratios"
+"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "Count carbs and calculate your rapid-acting insulin dose from your own ratios",
+"Утро начинается в": "Morning starts at",
+"День начинается в": "Afternoon starts at",
+"Вечер начинается в": "Evening starts at",
+"Коэффициент выбирается по времени еды. Вечер длится до начала утра. Границы согласуйте с врачом.": "The ratio is chosen by the time you eat. Evening lasts until morning starts. Agree on the times with your doctor.",
+"Проверьте время суток: утро должно начинаться раньше дня, а день — раньше вечера.": "Check the times of day: morning must start before afternoon, and afternoon before evening."
 },
 "food": {
 "Хлеб белый, батон": "White bread, loaf",

@@ -1,8 +1,8 @@
-// Офлайн-режим «Считалки углеводов», сборка 83.
+// Офлайн-режим «Считалки углеводов», сборка 84.
 // Страница: сначала сеть (новая сборка приходит сразу), без сети — сохранённая копия.
 // Остальные файлы и шрифты: сначала сохранённая копия.
-const CACHE = "xe-build-83";
-const FILES = ["./", "./index.html", "./data.js?v=83", "./i18n.js?v=83", "./data-us.js?v=83", "./calc.js?v=83", "./lang-de.js?v=83", "./lang-en.js?v=83", "./lang-es.js?v=83", "./lang-pl.js?v=83", "./manifest.webmanifest", "./manifest-en.webmanifest", "./manifest-es.webmanifest", "./manifest-pl.webmanifest", "./manifest-de.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable.png"];
+const CACHE = "xe-build-84";
+const FILES = ["./", "./index.html", "./data.js?v=84", "./i18n.js?v=84", "./data-us.js?v=84", "./calc.js?v=84", "./lang-de.js?v=84", "./lang-en.js?v=84", "./lang-es.js?v=84", "./lang-pl.js?v=84", "./manifest.webmanifest", "./manifest-en.webmanifest", "./manifest-es.webmanifest", "./manifest-pl.webmanifest", "./manifest-de.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

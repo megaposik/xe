@@ -122,3 +122,17 @@ function carbRules(tdd, xeSize) {
   };
 }
 
+
+// Время суток для коэффициентов: начало утра, дня и вечера в минутах от полуночи.
+// По умолчанию утро 5:00–11:00, день 11:00–17:00, вечер 17:00–5:00. Пользователь может сдвинуть границы (шаг 30 минут).
+// Правило: утро < день < вечер; вечер длится до начала утра следующего дня. Неверные границы → по умолчанию.
+const PERIOD_DEFAULT = [300, 660, 1020];
+function periodBounds(b) {
+  return Array.isArray(b) && b.length === 3 && b.every(m => Number.isInteger(m) && m >= 0 && m < 1440 && m % 30 === 0) && b[0] < b[1] && b[1] < b[2]
+    ? b : PERIOD_DEFAULT;
+}
+function periodOfMinute(min, b) {
+  const [m, d, e] = periodBounds(b);
+  return min >= m && min < d ? "morning" : min >= d && min < e ? "day" : "evening";
+}
+function minToTime(min) { return Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"); }

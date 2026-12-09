@@ -965,16 +965,27 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
 
   <p class="ios-caption" id="coef-cap"></p>
   <div class="ios-group plain" id="coef-xe">
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-morning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>ед.</small></span></label>
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-day" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>ед.</small></span></label>
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-evening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>ед.</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num p-range" data-p="morning">5:00–11:00</small></span><span class="ios-field"><input id="s-morning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>ед.</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num p-range" data-p="day">11:00–17:00</small></span><span class="ios-field"><input id="s-day" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>ед.</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num p-range" data-p="evening">17:00–5:00</small></span><span class="ios-field"><input id="s-evening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>ед.</small></span></label>
     <p class="note ios-foot">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
   </div>
   <div class="ios-group plain" id="coef-g" hidden>
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num">5:00–11:00</small></span><span class="ios-field"><input id="s-gMorning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>г</small></span></label>
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num">11:00–17:00</small></span><span class="ios-field"><input id="s-gDay" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>г</small></span></label>
-    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num">17:00–5:00</small></span><span class="ios-field"><input id="s-gEvening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>г</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Утро</span><small class="num p-range" data-p="morning">5:00–11:00</small></span><span class="ios-field"><input id="s-gMorning" type="text" inputmode="decimal" placeholder="—" aria-label="Утро"><small>г</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>День</span><small class="num p-range" data-p="day">11:00–17:00</small></span><span class="ios-field"><input id="s-gDay" type="text" inputmode="decimal" placeholder="—" aria-label="День"><small>г</small></span></label>
+    <label class="ios-row ios-in"><span class="ios-label ios-2l"><span>Вечер</span><small class="num p-range" data-p="evening">17:00–5:00</small></span><span class="ios-field"><input id="s-gEvening" type="text" inputmode="decimal" placeholder="—" aria-label="Вечер"><small>г</small></span></label>
     <p class="note ios-foot">Числа от вашего эндокринолога, без них доза не считается. Если коэффициент один на весь день — впишите его во все три строки.</p>
+  </div>
+
+  <p class="ios-caption">Время суток</p>
+  <div class="ios-group plain" id="periods-box">
+    <label class="ios-row"><span class="ios-label">Утро начинается в</span><span class="ios-value num" id="s-pMorning-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-pMorning" aria-label="Утро начинается в"></select></label>
+    <label class="ios-row"><span class="ios-label">День начинается в</span><span class="ios-value num" id="s-pDay-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-pDay" aria-label="День начинается в"></select></label>
+    <label class="ios-row"><span class="ios-label">Вечер начинается в</span><span class="ios-value num" id="s-pEvening-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-pEvening" aria-label="Вечер начинается в"></select></label>
+    <p class="note ios-foot">Коэффициент выбирается по времени еды. Вечер длится до начала утра. Границы согласуйте с врачом.</p>
   </div>
 
   <p class="ios-caption">Подколка на высокий сахар</p>
@@ -1512,10 +1523,10 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=83"></script>
-<script src="data-us.js?v=83"></script>
-<script src="i18n.js?v=83"></script>
-<script src="calc.js?v=83"></script>
+<script src="data.js?v=84"></script>
+<script src="data-us.js?v=84"></script>
+<script src="i18n.js?v=84"></script>
+<script src="calc.js?v=84"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1533,7 +1544,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "83", BUILT = "09.12.2026";
+const BUILD = "84", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1688,7 +1699,8 @@ let activeCat = "all";
 let editingId = null;
 loadPlate(LS.get("xe.plate", []));
 
-function autoPeriod() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : "evening"; }
+// Утро, день или вечер — по границам из «Инсулина» (по умолчанию 5:00, 11:00, 17:00; см. periodOfMinute в calc.js).
+function autoPeriod() { return periodAt(Date.now()); }
 // Время суток пересчитывается при каждом возвращении приложения на экран и раз в минуту.
 // Ручной выбор в «Расчёте» действует час, потом снова автоматически.
 let periodManualAt = 0;
@@ -1885,7 +1897,7 @@ function searchFoods(query, cat) {
 
 // «Обычно в это время»: продукты, которые чаще всего были в журнале в это же время суток.
 // Считается на телефоне из журнала. Свежие записи весят больше: запись месячной давности — вполовину.
-function periodAt(t) { const h = new Date(t).getHours(); return h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : "evening"; }
+function periodAt(t) { const d = new Date(t); return periodOfMinute(d.getHours() * 60 + d.getMinutes(), settings.periods); }
 const USUAL_TITLE = { morning: T("Обычно утром"), day: T("Обычно днём"), evening: T("Обычно вечером") };
 function usualFoods(per = periodAt(Date.now())) {
   const byName = new Map(allFoods().map(f => [f.n, f])), now = Date.now(), st = new Map();
@@ -2708,6 +2720,7 @@ function coefForm() {
     if ((k === "target" || k === "isf") && $("s-" + k).value.trim() === bgIn(settings[k])) { s[k] = settings[k] == null ? null : Number(settings[k]); continue; }
     const v = k === "target" || k === "isf" ? bgNum($("s-" + k).value) : parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null;
   }
+  s.periods = PERIOD_SELS.map(id => Number($(id).value));
   s.ins = $("s-ins").value || null;
   s.insName = s.ins === "other" ? $("s-insName").value.trim() || null : null;
   return s;
@@ -2715,8 +2728,17 @@ function coefForm() {
 function coefDirty() {
   if (formUnit == null) return false;
   const f = coefForm();
-  return f.unit !== (settings.unit === "g" ? "g" : "xe") || f.xe !== Number(settings.xe || 12) || f.ins !== (settings.ins || null) || f.insName !== (settings.insName || null) || COEF_KEYS.some(k => f[k] !== (settings[k] == null ? null : Number(settings[k])));
+  return f.unit !== (settings.unit === "g" ? "g" : "xe") || f.xe !== Number(settings.xe || 12) || f.ins !== (settings.ins || null) || f.insName !== (settings.insName || null) || COEF_KEYS.some(k => f[k] !== (settings[k] == null ? null : Number(settings[k]))) || String(f.periods) !== String(periodBounds(settings.periods));
 }
+// Время суток: три списка с шагом 30 минут; подписи «5:00–11:00» у коэффициентов следуют за выбором.
+const PERIOD_SELS = ["s-pMorning", "s-pDay", "s-pEvening"];
+for (const id of PERIOD_SELS) for (let m = 0; m < 1440; m += 30) $(id).add(new Option(minToTime(m), String(m)));
+function renderPeriods(b) {
+  PERIOD_SELS.forEach((id, i) => { $(id + "-value").textContent = minToTime(b[i]); });
+  const rng = { morning: [b[0], b[1]], day: [b[1], b[2]], evening: [b[2], b[0]] };
+  document.querySelectorAll(".p-range").forEach(el => { const [x, y] = rng[el.dataset.p]; el.textContent = minToTime(x) + "–" + minToTime(y); });
+}
+for (const id of PERIOD_SELS) $(id).addEventListener("change", () => { renderPeriods(PERIOD_SELS.map(x => Number($(x).value))); renderCoefSave(); });
 // Кнопка «Сохранить» видна только при несохранённых изменениях.
 function renderCoefSave() { $("coef-save").hidden = !coefDirty(); }
 for (const id of ["s-xe", "s-ins", "s-insName", ...COEF_KEYS.map(k => "s-" + k)]) { $(id).addEventListener("input", renderCoefSave); $(id).addEventListener("change", renderCoefSave); }
@@ -2726,6 +2748,7 @@ function loadSettingsForm() {
   $("s-xe").value = String(settings.xe || 12);
   for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "max"]) $("s-" + k).value = settings[k] == null ? "" : numIn(settings[k]);
   for (const k of ["target", "isf"]) $("s-" + k).value = bgIn(settings[k]);
+  const pb = periodBounds(settings.periods); PERIOD_SELS.forEach((id, i) => { $(id).value = String(pb[i]); }); renderPeriods(pb);
   $("s-step").value = String(settings.step || 1);
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
   renderUnitSeg(); renderCoefSave();
@@ -2745,9 +2768,11 @@ function saveCoefs() {
   }
   if (f.target != null && !inLimits("target", f.target)) { flash("saved", T("Проверьте целевой сахар: ожидается число от {0} до {1} {2}.", bgShow(LIMITS.target[0]), bgShow(LIMITS.target[1]), BG_U)); return false; }
   if (f.isf != null && !inLimits("isf", f.isf)) { flash("saved", T("Проверьте, на сколько 1 ед. снижает сахар: ожидается число от {0} до {1} {2}.", bgShow(LIMITS.isf[0], 1), bgShow(LIMITS.isf[1]), BG_U)); return false; }
+  if (periodBounds(f.periods) !== f.periods) { flash("saved", T("Проверьте время суток: утро должно начинаться раньше дня, а день — раньше вечера.")); return false; }
   settings = { ...settings, ...f };
   const ok = persist();
   loadSettingsForm();
+  onPeriodMaybeChanged();
   flash("saved", ok ? T("Сохранено в телефоне ✓") : T("Не удалось сохранить: числа действуют до закрытия приложения"));
   renderDiag();
   return ok;

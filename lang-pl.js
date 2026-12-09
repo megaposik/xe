@@ -651,7 +651,12 @@ self.L10N = {
 "<div class=\"alert danger\">Доза {0} ед. — необычно большая. Проверьте вес продуктов и коэффициенты: возможна опечатка (например, 1500 г вместо 150 г). Свой предел можно задать в «Настройки → Шаг и округление дозы».</div>": "<div class=\"alert danger\">Dawka {0} j. jest wyjątkowo duża. Sprawdź wagi produktów i współczynniki: możliwa literówka (np. 1500 g zamiast 150 g). Własny limit ustawisz w Ustawienia → Krok i zaokrąglanie dawki.</div>",
 "Если оставить пустым, приложение предупредит о дозе больше 20 ед. или в полтора раза больше самой большой дозы в журнале за 90 дней.": "Jeśli zostawisz puste, aplikacja ostrzeże o dawce większej niż 20 j. lub 1,5 raza większej od największej dawki w dzienniku z 90 dni.",
 "Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы.": "Jeśli obliczona dawka jest większa od tej liczby, w obliczeniu pojawi się czerwone ostrzeżenie. Pomaga zauważyć literówkę — np. 1500 g zamiast 150 g — albo błędny współczynnik. Nie zmienia samej dawki. Ustaw liczbę trochę większą od twojej zwykłej największej dawki.",
-"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "Licz węglowodany i dawkę szybkiej insuliny według własnych współczynników"
+"Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам": "Licz węglowodany i dawkę szybkiej insuliny według własnych współczynników",
+"Утро начинается в": "Rano zaczyna się o",
+"День начинается в": "Dzień zaczyna się o",
+"Вечер начинается в": "Wieczór zaczyna się o",
+"Коэффициент выбирается по времени еды. Вечер длится до начала утра. Границы согласуйте с врачом.": "Współczynnik wybierany jest według pory posiłku. Wieczór trwa do początku rana. Ustal godziny z lekarzem.",
+"Проверьте время суток: утро должно начинаться раньше дня, а день — раньше вечера.": "Sprawdź pory dnia: rano musi zaczynać się przed dniem, a dzień przed wieczorem."
 },
 "food": {
 "Хлеб белый, батон": "Chleb biały, bułka paryska",
