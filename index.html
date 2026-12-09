@@ -1563,11 +1563,11 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=86"></script>
-<script src="data-us.js?v=86"></script>
-<script src="i18n.js?v=86"></script>
-<script src="calc.js?v=86"></script>
-<script src="barcode.js?v=86"></script>
+<script src="data.js?v=87"></script>
+<script src="data-us.js?v=87"></script>
+<script src="i18n.js?v=87"></script>
+<script src="calc.js?v=87"></script>
+<script src="barcode.js?v=87"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1585,7 +1585,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "86", BUILT = "09.12.2026";
+const BUILD = "87", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -3107,6 +3107,9 @@ async function scanFound(code) {
   if (scanFrom !== "own") resetForm();
   else { editingId = null; }
   editingBc = code; plateAfterSave = scanFrom === "add"; $("c-scan").hidden = true;
+  // Открыто из «Добавить»: продукт сохранится в «Мои продукты» и сразу ляжет в тарелку — так и подписываем кнопку.
+  const saveLabel = plateAfterSave ? T("Добавить в тарелку") : T("Сохранить продукт");
+  $("c-add").textContent = saveLabel;
   if (r.status === "found") {
     const p = r.product;
     if (p.name) $("c-name").value = p.name;
@@ -3115,6 +3118,7 @@ async function scanFound(code) {
     const head = T("Нашли в Open Food Facts. Эти данные вносят люди, в них бывают ошибки.");
     const tail = p.k == null
       ? (p.warn ? T("Цифра углеводов там выглядит неправдоподобно, поэтому не подставлена: впишите её с упаковки.") : T("Углеводов в базе нет: впишите их с упаковки."))
+      : plateAfterSave ? T("Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».", fmt(p.k))
       : T("Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Сохранить продукт».", fmt(p.k));
     setCMsg(head + " " + tail);
   } else {

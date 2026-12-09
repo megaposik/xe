@@ -678,7 +678,9 @@ self.L10N = {
 "Штрихкод {0} не нашли в Open Food Facts. Впишите название и углеводы с упаковки — в следующий раз продукт найдётся по штрихкоду сразу.": "Kodu {0} nie ma w Open Food Facts. Wpisz nazwę i węglowodany z opakowania — następnym razem kod od razu znajdzie produkt.",
 "Штрихкод {0}. Ищу продукт в Open Food Facts…": "Kod {0}. Szukam w Open Food Facts…",
 "Этот штрихкод уже есть в ваших продуктах.": "Ten kod jest już w Twoich produktach.",
-"например, 4601234567893": "np. 5901234123457"
+"например, 4601234567893": "np. 5901234123457",
+"Добавить в тарелку": "Dodaj na talerz",
+"Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».": "Porównaj węglowodany z opakowaniem ({0} g na 100 g) i naciśnij „Dodaj na talerz”."
 },
 "food": {
 "Хлеб белый, батон": "Chleb biały, bułka paryska",
