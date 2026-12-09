@@ -1102,6 +1102,8 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
       <select id="s-lang" aria-label="Язык"><option value="auto"></option><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option></select></label>
     <label class="ios-row"><span class="ios-ico" style="background:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="ios-label">Тема</span><span class="ios-value" id="theme-value"></span><span class="ios-chev" aria-hidden="true">›</span>
       <select id="s-theme" aria-label="Тема"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+    <label class="ios-row"><span class="ios-ico" style="background:#ff375f" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/><path d="M9.5 14.5h5"/></svg></span><span class="ios-label">Единицы сахара</span><span class="ios-value" id="bgu-value"></span><span class="ios-chev" aria-hidden="true">›</span>
+      <select id="s-bgu" aria-label="Единицы сахара"><option value="mmol">ммоль/л</option><option value="mgdl">мг/дл</option></select></label>
   </div>
 
   <div class="ios-group">
@@ -1145,7 +1147,8 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   <section class="panel" aria-labelledby="h-max">
     <h3 id="h-max">Страховка от ошибки</h3>
     <label>Предупреждать, если доза больше, ед.<input id="s-max" type="text" inputmode="decimal" placeholder="необязательно"></label>
-    <p class="note">Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы или оставьте пустым.</p>
+    <p class="note">Если посчитанная доза окажется больше этого числа, в расчёте появится красное предупреждение. Это помогает заметить опечатку — например, 1500 г вместо 150 г — или неверный коэффициент. На саму дозу не влияет. Поставьте число чуть больше вашей обычной самой большой дозы.</p>
+    <p class="note">Если оставить пустым, приложение предупредит о дозе больше 20 ед. или в полтора раза больше самой большой дозы в журнале за 90 дней.</p>
   </section>
 </main>
 
@@ -1248,12 +1251,11 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   <section class="panel" aria-label="О приложении">
     <ul class="about-list">
       <li><b>Зачем</b><span>Быстро посчитать углеводы в тарелке и дозу короткого инсулина по коэффициентам, которые дал ваш врач.</span></li>
-      <li><b>Углеводы</b><span>По российским таблицам состава (справочник Скурихина и основанные на нём базы). «≈» — ориентир для блюд, у которых состав бывает разным. У конкретной марки значения могут отличаться: проверяйте упаковку.</span></li>
+      <li><b>Углеводы</b><span id="about-carbs">По российским таблицам состава (справочник Скурихина и основанные на нём базы). «≈» — ориентир для блюд, у которых состав бывает разным. У конкретной марки значения могут отличаться: проверяйте упаковку.</span></li>
       <li><b>Гликемический индекс</b><span>По международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета. «≈» — оценка по похожему продукту.</span></li>
       <li><b>Доза</b><span>Округляется до шага вашей ручки — до ближайшего или всегда вниз, как выбрано в настройке «Шаг и округление дозы».</span></li>
       <li><b>Данные</b><span>Всё хранится только на этом телефоне. Регистрации нет, на сервер ничего не отправляется.</span></li>
     </ul>
-    <p class="note" id="about-src"></p>
     <p class="note" id="about-build"></p>
   </section>
 </main>
@@ -1506,10 +1508,10 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=74"></script>
-<script src="data-us.js?v=74"></script>
-<script src="i18n.js?v=74"></script>
-<script src="calc.js?v=74"></script>
+<script src="data.js?v=78"></script>
+<script src="data-us.js?v=78"></script>
+<script src="i18n.js?v=78"></script>
+<script src="calc.js?v=78"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1525,11 +1527,29 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "74", BUILT = "09.12.2026";
+const BUILD = "78", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
 translateDOM(document.body);
+// ================= Единицы сахара =================
+// Внутри приложения (настройки, журнал, расчёт) сахар всегда хранится в ммоль/л.
+// мг/дл — только при вводе и показе. По умолчанию: русский интерфейс — ммоль/л, остальные — мг/дл (как в США).
+const BG_PICK = ["mmol", "mgdl"].includes(lsGet("xe.bgUnit", null)) ? lsGet("xe.bgUnit", null) : null;
+const BG_MG = (BG_PICK || (LANG === "ru" ? "mmol" : "mgdl")) === "mgdl";
+const BG_U = BG_MG ? T("мг/дл") : T("ммоль/л");
+// Подменяет «ммоль/л» в уже переведённом тексте на выбранную единицу.
+function bgU(str) { return BG_MG ? String(str).replace(/ммоль\/л|mmol\/L/g, BG_U) : str; }
+// ммоль/л → строка для показа и для поля ввода.
+function bgShow(v, d) { return v == null ? "" : BG_MG ? fmt(bgFromMmol(v, true), 0) : fmt(v, d); }
+function bgIn(v) { return v == null || v === "" ? "" : BG_MG ? String(bgFromMmol(Number(v), true)) : String(Math.round(Number(v) * 100) / 100).replace(".", DEC); }
+// Строка из поля → ммоль/л: null — пусто или не число (как parseNum).
+function bgNum(t) { return bgToMmol(parseNum(t), BG_MG); }
+if (BG_MG) {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (/ммоль\/л|mmol\/L/.test(n.nodeValue)) n.nodeValue = bgU(n.nodeValue);
+  const bgi = document.getElementById("bg"); bgi.placeholder = bgi.placeholder.replace(/\d+[.,]\d+/, "130");
+}
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
 // Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
 // Язык и тема — системные выпадающие списки в стиле iOS.
@@ -1562,6 +1582,7 @@ function renderSettingsRoot() {
   $("lang-value").textContent = LANG_PICK === "auto" ? T("Как в системе") : LANG_NAMES[LANG_PICK];
   const th = $("s-theme"); th.value = window.THEME ? THEME() : "auto";
   $("theme-value").textContent = th.options[th.selectedIndex].textContent;
+  $("s-bgu").value = BG_MG ? "mgdl" : "mmol"; $("bgu-value").textContent = BG_U;
   const step = Number(settings.step) || 1;
   // Значение — второй строкой под названием: справа оно не помещается рядом с длинным названием.
   $("dose-value").textContent = T("шаг {0} ед.", fmt(step)) + " · " + (settings.round === "down" ? T("округление вниз") : T("до ближайшего"));
@@ -1570,6 +1591,11 @@ function renderSettingsRoot() {
 document.getElementById("s-lang").addEventListener("change", () => {
   const v = document.getElementById("s-lang").value;
   try { if (v === "auto") localStorage.removeItem("xe.lang"); else localStorage.setItem("xe.lang", JSON.stringify(v)); } catch (e) {}
+  location.reload();
+});
+// Единицы сахара: всё хранится в ммоль/л, меняется только ввод и показ — поэтому достаточно перезапуска.
+document.getElementById("s-bgu").addEventListener("change", () => {
+  try { localStorage.setItem("xe.bgUnit", JSON.stringify(document.getElementById("s-bgu").value)); } catch (e) {}
   location.reload();
 });
 document.getElementById("s-theme").addEventListener("change", () => { setTheme(document.getElementById("s-theme").value); renderSettingsRoot(); });
@@ -1604,7 +1630,24 @@ let overrides = LS.get("xe.overrides", {});
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const normNames = v => (Array.isArray(v) ? v : []).filter(x => typeof x === "string" && x);
 const normTemplates = v => (Array.isArray(v) ? v : []).filter(t => t && t.name && Array.isArray(t.items));
-const normJournal = v => (Array.isArray(v) ? v : []).filter(e => e && e.at && Array.isArray(e.items));
+// Журнал из хранилища или резервной копии: числа — только числа, оценка и время суток — только из списка.
+// Защищает от испорченного или подделанного файла копии (в том числе от HTML-кода в полях).
+const finNum = v => { if (v == null || v === "" || typeof v === "boolean") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const strOrNull = v => v == null || v === "" ? null : String(v);
+function normEntry(e) {
+  const d = isObj(e.dose) ? e.dose : null;
+  return { ...e, id: String(e.id || "j" + Number(e.at).toString(36)), at: Number(e.at),
+    items: e.items.filter(isObj).map(it => ({ ...it, n: String(it.n || "") })),
+    carbs: finNum(e.carbs) || 0, unit: e.unit === "g" ? "g" : "xe", xeSize: finNum(e.xeSize) || 12,
+    period: ["morning", "day", "evening"].includes(e.period) ? e.period : "day",
+    bg: finNum(e.bg), bgAfter: finNum(e.bgAfter), afterH: [1, 1.5, 2, 2.5, 3, 4].includes(finNum(e.afterH)) ? finNum(e.afterH) : null,
+    mark: ["hypo", "low", "ok", "high", "vhigh"].includes(e.mark) ? e.mark : null, note: strOrNull(e.note),
+    gi: finNum(e.gi), gl: finNum(e.gl), inj: finNum(e.inj), ins: strOrNull(e.ins), insName: strOrNull(e.insName),
+    pause: e.pause === "after" ? "after" : finNum(e.pause),
+    dose: d ? { ...d, total: finNum(d.total) ?? 0, raw: finNum(d.raw), food: finNum(d.food), corr: finNum(d.corr), corrNote: strOrNull(d.corrNote),
+      coef: finNum(d.coef), step: finNum(d.step) || 1, round: d.round === "down" ? "down" : "nearest", target: finNum(d.target), isf: finNum(d.isf) } : null };
+}
+const normJournal = v => (Array.isArray(v) ? v : []).filter(e => isObj(e) && finNum(e.at) && Array.isArray(e.items)).map(normEntry);
 let favs = normNames(LS.get("xe.favs", []));
 let ownCats = normNames(LS.get("xe.ownCats", []));
 let catOrder = normNames(LS.get("xe.catOrder", []));
@@ -2255,12 +2298,13 @@ function renderGI(box = $("gi")) {
 // Чистая функция: все входы явные. unit "xe": coef — единиц на 1 ХЕ; unit "g": coef — граммов углеводов на 1 ед.
 // Тексты к причине, по которой подколка не посчитана (сам расчёт — calcDose в calc.js).
 function corrNoteText(reason) {
-  return { "no-bg": T("Сахар не введён: доза посчитана только на еду."), "no-target": T("Не заданы целевой сахар или чувствительность: подколка не посчитана."), "recent": T("Подколка не добавлена: прошлая доза ещё действует.") }[reason] || null;
+  return { "no-bg": T("Сахар не введён: доза посчитана только на еду."), "no-target": T("Не заданы целевой сахар или чувствительность: подколка не посчитана."), "recent": T("Подколка не добавлена: прошлая доза ещё действует."),
+    "bad-bg": T("Сахар {0} — вне диапазона {1}–{2} {3}. Проверьте число и единицы: подколка не посчитана, доза только на еду.", bgShow(bgNum($("bg").value)), bgShow(BG_MIN), bgShow(BG_MAX), BG_U) }[reason] || null;
 }
 function computeDose() {
   const coef = coefFor(period);
   if (coef == null) return null;
-  const bg = parseNum($("bg").value);
+  const bg = bgNum($("bg").value);
   const step = Number(settings.step) || 1;
   const round = settings.round === "down" ? "down" : "nearest";
   const r = calcDose({ carbs: totalCarbs(), unit: isXE() ? "xe" : "g", xeSize: xeSize(), coef, bg, target: parseNum(settings.target), isf: parseNum(settings.isf), recent: $("recent").checked, step, round });
@@ -2293,8 +2337,8 @@ function renderCalc() {
   renderJSave();
   const box = $("dose");
   const parts = [];
-  const bg = parseNum($("bg").value);
-  if (doseAlerts({ bg }).includes("hypo")) parts.push(T("<div class=\"alert danger\">Сахар {0} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>", fmt(bg)));
+  const bg = bgNum($("bg").value);
+  if (doseAlerts({ bg }).includes("hypo")) parts.push(bgU(T("<div class=\"alert danger\">Сахар {0} ммоль/л — это гипогликемия. Сначала примите 1–2 ХЕ быстрых углеводов (сок, сахар) и перемерьте сахар через 15 минут. Не колите инсулин, пока сахар низкий.</div>", bgShow(bg))));
   const d = computeDose();
   if (!d) {
     parts.push(T("<div class=\"alert info\">Не задан коэффициент на {0}. <button class=\"link\" type=\"button\" data-go=\"coef\">Открыть коэффициенты</button></div>", PERIOD_NAMES[period]));
@@ -2308,16 +2352,21 @@ function renderCalc() {
   let rows = isXE()
     ? T("<li><span>На еду: {0} ХЕ × {1} ед. ({2})</span><span>{3} ед.</span></li>", fmt(r.xe), fmt(coef, 2), PERIOD_NAMES[period], fmt(r.food, 2))
     : T("<li><span>На еду: {0} г ÷ {1} г на 1 ед. ({2})</span><span>{3} ед.</span></li>", fmt(c), fmt(coef, 1), PERIOD_NAMES[period], fmt(r.food, 2));
-  if (r.corrUsed) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", fmt(bg), fmt(parseNum(settings.target)), fmt(parseNum(settings.isf), 2), sign, fmt(Math.abs(r.corr), 2));
+  if (r.corrUsed) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", bgShow(bg), bgShow(parseNum(settings.target)), bgShow(parseNum(settings.isf), 2), sign, fmt(Math.abs(r.corr), 2));
   rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>\n    <li><span>{1}, шаг {2} ед.</span><span><b>{3} ед.</b></span></li>", fmt(r.raw, 2), round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(step), fmt(r.total, 1));
   parts.push(`<ul class="steps">${rows}</ul>`);
-  if (r.corrReason) parts.push(`<div class="alert info">${corrNoteText(r.corrReason)}</div>`);
-  const al = doseAlerts({ bg, r, step, max: parseNum(settings.max) });
+  if (r.corrReason) parts.push(`<div class="alert ${r.corrReason === "bad-bg" ? "warn" : "info"}">${esc(corrNoteText(r.corrReason))}</div>`);
+  // Свой предел из настроек; если не задан — предел по умолчанию (autoMax в calc.js) по журналу за 90 дней.
+  const userMax = parseNum(settings.max) > 0 ? parseNum(settings.max) : null;
+  const since = Date.now() - 90 * 86400e3;
+  const limit = userMax != null ? userMax : autoMax(journal.filter(e => e.at >= since).map(entryUnits));
+  const al = doseAlerts({ bg, r, step, max: limit });
   if (al.includes("rounding")) parts.push(T("<div class=\"alert warn\">Округление меняет дозу на {0} ед. ({1} расчёта). С ручкой с шагом 0,5 ед. доза будет точнее.</div>", fmt(Math.abs(r.total - r.raw), 2), roundedUp ? T("больше") : T("меньше")));
   if (al.includes("negative")) parts.push(T("<div class=\"alert warn\">Сахар ниже целевого настолько, что подколка «съела» всю дозу на еду. Возможно, стоит поесть без инсулина или уменьшить дозу; уточните у врача, как поступать в этой ситуации.</div>"));
-  if (al.includes("ketones")) parts.push(T("<div class=\"alert warn\">Сахар {0} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>", fmt(bg)));
-  const max = parseNum(settings.max);
-  if (al.includes("max")) parts.push(T("<div class=\"alert danger\">Доза больше {0} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>", fmt(max)));
+  if (al.includes("ketones")) parts.push(bgU(T("<div class=\"alert warn\">Сахар {0} ммоль/л. Проверьте кетоны, если врач так рекомендовал.</div>", bgShow(bg))));
+  if (al.includes("max")) parts.push(userMax != null
+    ? T("<div class=\"alert danger\">Доза больше {0} ед., которые вы указали как предел. Проверьте граммы и коэффициенты ещё раз.</div>", fmt(userMax))
+    : T("<div class=\"alert danger\">Доза {0} ед. — необычно большая. Проверьте вес продуктов и коэффициенты: возможна опечатка (например, 1500 г вместо 150 г). Свой предел можно задать в «Настройки → Шаг и округление дозы».</div>", fmt(r.total, 1)));
   box.innerHTML = parts.join("");
 }
 function renderPeriodButtons() { document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === period))); }
@@ -2373,7 +2422,7 @@ async function confirmLeaveCoef(target) {
   history.replaceState(null, "", "#" + prevView);
   const ans = await ask({ title: T("Сохранить изменения?"), text: T("Вы изменили коэффициенты, но не сохранили их. Без сохранения расчёт останется по старым числам."),
     buttons: [{ label: T("Сохранить"), value: "save", cls: "primary" }, { label: T("Не сохранять"), value: "drop" }, { label: T("Остаться"), value: null, cls: "link" }] });
-  if (ans === "save") saveCoefs();
+  if (ans === "save") { if (saveCoefs() === false) return; }
   else if (ans === "drop") loadSettingsForm();
   else return;
   goView(target);
@@ -2399,7 +2448,9 @@ function showView() {
   if (v === "set-db") renderDbPage();
   if (v === "set-remind") renderRemindPage();
   if (v === "coef-help") renderHelpCalc();
-  if (v === "set-about") $("about-src").textContent = DB_SRC === "us" ? T("Сейчас выбрана американская база: углеводы и клетчатка — USDA FoodData Central, SR Legacy (данные в общественном достоянии).") : "";
+  if (v === "set-about" && DB_SRC === "us") $("about-carbs").textContent = (NET_CARBS
+    ? T("По американским таблицам USDA FoodData Central (SR Legacy, данные в общественном достоянии). Включено «Вычитать клетчатку»: показываются «чистые» углеводы (net carbs).")
+    : T("По американским таблицам USDA FoodData Central (SR Legacy, данные в общественном достоянии). Углеводы общие, вместе с клетчаткой, как на этикетках США.")) + " " + T("У конкретной марки значения могут отличаться: проверяйте упаковку.");
   if (v === "foods" || v.startsWith("foods-")) renderFoodsView();
   if (v === "list") renderList();
   if (v === "journal") renderJournalView();
@@ -2629,7 +2680,11 @@ document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("cli
 const COEF_KEYS = ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf"];
 function coefForm() {
   const s = { unit: formUnit === "g" ? "g" : "xe", xe: Number($("s-xe").value) };
-  for (const k of COEF_KEYS) { const v = parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null; }
+  for (const k of COEF_KEYS) {
+    // Целевой сахар и чувствительность хранятся в ммоль/л; нетронутое поле не пересчитываем (иначе 6,2 → 112 → 6,22).
+    if ((k === "target" || k === "isf") && $("s-" + k).value.trim() === bgIn(settings[k])) { s[k] = settings[k] == null ? null : Number(settings[k]); continue; }
+    const v = k === "target" || k === "isf" ? bgNum($("s-" + k).value) : parseNum($("s-" + k).value); s[k] = v != null && v > 0 ? v : null;
+  }
   s.ins = $("s-ins").value || null;
   s.insName = s.ins === "other" ? $("s-insName").value.trim() || null : null;
   return s;
@@ -2646,7 +2701,8 @@ function loadSettingsForm() {
   formUnit = settings.unit === "g" ? "g" : "xe";
   fillInsSelect($("s-ins"), T("Не выбран"), settings.insName); $("s-ins").value = settings.ins || ""; $("s-insName").value = settings.insName || ""; renderInsHint();
   $("s-xe").value = String(settings.xe || 12);
-  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "target", "isf", "max"]) $("s-" + k).value = settings[k] == null ? "" : numIn(settings[k]);
+  for (const k of ["morning", "day", "evening", "gMorning", "gDay", "gEvening", "max"]) $("s-" + k).value = settings[k] == null ? "" : numIn(settings[k]);
+  for (const k of ["target", "isf"]) $("s-" + k).value = bgIn(settings[k]);
   $("s-step").value = String(settings.step || 1);
   $("s-round").value = settings.round === "down" ? "down" : "nearest";
   renderUnitSeg(); renderCoefSave();
@@ -2654,7 +2710,19 @@ function loadSettingsForm() {
 function flash(id, text) { const el = $(id); el.textContent = text; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3000); }
 // Коэффициенты: сохраняются кнопкой (важные числа — только осознанно).
 function saveCoefs() {
-  settings = { ...settings, ...coefForm() };
+  const f = coefForm();
+  // Пределы (LIMITS в calc.js) ловят опечатки и путаницу единиц: 15 ед. на ХЕ, 120 «ммоль/л» и т. п.
+  const kind = f.unit === "g" ? "g" : "xe", lim = LIMITS[kind];
+  for (const p of ["morning", "day", "evening"]) {
+    const v = f[coefKey(p, f.unit)];
+    if (v != null && !inLimits(kind, v)) {
+      flash("saved", T("Проверьте коэффициент «{0}»: ожидается число от {1} до {2} {3}.", PERIOD_NAMES[p], fmt(lim[0], 1), fmt(lim[1], 0), kind === "g" ? T("г на 1 ед.") : T("ед. на 1 ХЕ")));
+      return false;
+    }
+  }
+  if (f.target != null && !inLimits("target", f.target)) { flash("saved", T("Проверьте целевой сахар: ожидается число от {0} до {1} {2}.", bgShow(LIMITS.target[0]), bgShow(LIMITS.target[1]), BG_U)); return false; }
+  if (f.isf != null && !inLimits("isf", f.isf)) { flash("saved", T("Проверьте, на сколько 1 ед. снижает сахар: ожидается число от {0} до {1} {2}.", bgShow(LIMITS.isf[0], 1), bgShow(LIMITS.isf[1]), BG_U)); return false; }
+  settings = { ...settings, ...f };
   const ok = persist();
   loadSettingsForm();
   flash("saved", ok ? T("Сохранено в телефоне ✓") : T("Не удалось сохранить: числа действуют до закрытия приложения"));
@@ -3035,7 +3103,7 @@ function makeEntry() {
   return {
     id: "j" + Date.now().toString(36), at: Date.now(), items: plateSnap(), carbs: r2(c),
     unit: isXE() ? "xe" : "g", xeSize: xeSize(), period, periodManual: !!periodManualAt,
-    bg: parseNum($("bg").value), recentInj: $("recent").checked,
+    bg: bgValid(bgNum($("bg").value)) ? bgNum($("bg").value) : null, recentInj: $("recent").checked,
     dose: d ? { total: d.r.total, raw: r2(d.r.raw), food: r2(d.r.food), corr: d.r.corrUsed ? r2(d.r.corr) : null, corrNote: corrNoteText(d.r.corrReason),
       coef: d.coef, step: d.step, round: d.round, target: parseNum(settings.target), isf: parseNum(settings.isf) } : null,
     gi: m.gi != null ? Math.round(m.gi) : null, gl: m.gi != null ? Math.round(m.gl) : null,
@@ -3135,13 +3203,13 @@ function entryCarbsShort(e) { const xs = e.xeSize || 12; return e.unit === "g" ?
 function riseText(e) {
   if (e.bg == null || e.bgAfter == null) return "";
   const d = e.bgAfter - e.bg;
-  return (d >= 0 ? "+" : "−") + fmt(Math.abs(d));
+  return (d >= 0 ? "+" : "−") + bgShow(Math.abs(d));
 }
 function entryStats(e) {
-  const after = e.bgAfter != null ? `${fmt(e.bgAfter)}${riseText(e) ? ` <i>${riseText(e)}</i>` : ""}` : `<span class="empty-v">—</span>`;
+  const after = e.bgAfter != null ? `${bgShow(e.bgAfter)}${riseText(e) ? ` <i>${riseText(e)}</i>` : ""}` : `<span class="empty-v">—</span>`;
   return `<div class="entry-stats num">
     <div><small>${T("Углеводы")}</small><b>${entryCarbsShort(e)}</b></div>
-    <div><small>${T("Сахар до")}</small><b>${e.bg != null ? fmt(e.bg) : `<span class="empty-v">—</span>`}</b></div>
+    <div><small>${T("Сахар до")}</small><b>${e.bg != null ? bgShow(e.bg) : `<span class="empty-v">—</span>`}</b></div>
     <div><small>${e.bgAfter != null ? T("Через {0} ч", e.afterH || 2) : T("Сахар после")}</small><b>${after}</b></div>
   </div>`;
 }
@@ -3180,7 +3248,7 @@ function entrySteps(e) {
     rows += e.unit === "g"
       ? T("<li><span>На еду: {0} г ÷ {1} г на 1 ед. ({2}{3})</span><span>{4} ед.</span></li>", fmt(e.carbs), fmt(d.coef, 1), PERIOD_NAMES[e.period], e.periodManual ? T(", выбрано вручную") : "", fmt(d.food, 2))
       : T("<li><span>На еду: {0} ХЕ × {1} ед. ({2}{3})</span><span>{4} ед.</span></li>", fmt(e.carbs / xs), fmt(d.coef, 2), PERIOD_NAMES[e.period], e.periodManual ? T(", выбрано вручную") : "", fmt(d.food, 2));
-    if (d.corr != null) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", fmt(e.bg), fmt(d.target), fmt(d.isf, 2), d.corr >= 0 ? "+" : "−", fmt(Math.abs(d.corr), 2));
+    if (d.corr != null) rows += T("<li><span>Подколка: ({0} − {1}) ÷ {2}</span><span>{3}{4} ед.</span></li>", bgShow(e.bg), bgShow(d.target), bgShow(d.isf, 2), d.corr >= 0 ? "+" : "−", fmt(Math.abs(d.corr), 2));
     else if (d.corrNote) rows += `<li><span class="wrap" style="white-space:normal;text-align:left">${esc(d.corrNote)}</span></li>`;
     rows += T("<li><span>Точная доза</span><span>{0} ед.</span></li>", fmt(d.raw, 2));
     rows += T("<li><span>{0}, шаг {1} ед.</span><span><b>{2} ед.</b></span></li>", d.round === "down" ? T("Округлено вниз") : T("Округлено до ближайшего"), fmt(d.step), fmt(d.total, 1));
@@ -3238,8 +3306,8 @@ function openEntry(id) {
   $("e-date").value = dateIn(e.at); $("e-time").value = timeIn(e.at); $("e-date").max = dateIn(Date.now());
   $("e-inj").value = draft.inj != null ? numIn(draft.inj) : "";
   $("e-inj").placeholder = e.dose ? T("по расчёту {0}", fmt(e.dose.total, 1)) : "—";
-  $("e-bg0").value = draft.bg != null ? numIn(draft.bg) : "";
-  $("e-bg").value = draft.bgAfter != null ? numIn(draft.bgAfter) : "";
+  $("e-bg0").value = bgIn(draft.bg);
+  $("e-bg").value = bgIn(draft.bgAfter);
   $("e-h").value = String(draft.afterH);
   $("e-note").value = draft.note || "";
   fillInsSelect($("e-ins"), T("Не указан"), draft.insName || settings.insName); $("e-ins").value = draft.ins || "";
@@ -3262,20 +3330,21 @@ function renderMarks() {
     box.appendChild(b);
   }
 }
-const bgOk = v => typeof v === "number" && v >= 1 && v <= 35;
+const bgOk = bgValid;
 function renderRise() {
   const r = $("e-rise"), b0 = draft.bg, b1 = draft.bgAfter;
   if (bgOk(b0) && bgOk(b1)) {
     const d = b1 - b0;
-    r.textContent = d >= 0 ? T("Сахар поднялся на {0} ммоль/л (до еды {1}).", fmt(d), fmt(b0)) : T("Сахар снизился на {0} ммоль/л (до еды {1}).", fmt(-d), fmt(b0));
+    r.textContent = d >= 0 ? bgU(T("Сахар поднялся на {0} ммоль/л (до еды {1}).", bgShow(d), bgShow(b0))) : bgU(T("Сахар снизился на {0} ммоль/л (до еды {1}).", bgShow(-d), bgShow(b0)));
     r.hidden = false;
   } else if (bgOk(b1) && b0 == null) { r.textContent = T("Сахар до еды не записан — подъём не посчитать."); r.hidden = false; }
   else r.hidden = true;
 }
 // Поле сахара: пусто — null, число — округлено до сотых, мусор — NaN (проверяется при сохранении).
-function bgField(id) { const t = $(id).value.trim(); if (!t) return null; const v = parseNum(t); return v == null ? NaN : r2(v); }
-$("e-bg0").addEventListener("input", () => { draft.bg = bgField("e-bg0"); renderRise(); renderEntrySave(); });
-$("e-bg").addEventListener("input", () => { draft.bgAfter = bgField("e-bg"); renderRise(); renderEntrySave(); });
+// Поле сахара → ммоль/л. Если в поле то же, что было показано, берём исходное значение без пересчёта туда-обратно.
+function bgField(id, base) { const t = $(id).value.trim(); if (!t) return null; if (base != null && t === bgIn(base)) return base; const v = bgNum(t); return v == null ? NaN : r2(v); }
+$("e-bg0").addEventListener("input", () => { draft.bg = bgField("e-bg0", draftBase.bg); renderRise(); renderEntrySave(); });
+$("e-bg").addEventListener("input", () => { draft.bgAfter = bgField("e-bg", draftBase.bgAfter); renderRise(); renderEntrySave(); });
 $("e-h").addEventListener("change", () => { draft.afterH = +$("e-h").value; renderEntrySave(); });
 $("e-note").addEventListener("input", () => { draft.note = $("e-note").value.trim() || null; renderEntrySave(); });
 $("e-ins").addEventListener("change", () => {
@@ -3291,7 +3360,7 @@ $("e-pause").addEventListener("change", () => {
 function saveEntry() {
   for (const [k, label] of [["bg", T("до еды")], ["bgAfter", T("после еды")]]) {
     const v = draft[k];
-    if (v != null && !bgOk(v)) { setEMsg(T("Проверьте сахар {0}: ожидается число от 1 до 35 ммоль/л.", label)); return false; }
+    if (v != null && !bgOk(v)) { setEMsg(T("Проверьте сахар {0}: ожидается число от {1} до {2} {3}.", label, bgShow(BG_MIN), bgShow(BG_MAX), BG_U)); return false; }
   }
   if (!injOk(draft.inj)) { setEMsg(T("Проверьте дозу укола: ожидается число от 0 до 100 ед.")); return false; }
   if (!Number.isFinite(draft.at)) { setEMsg(T("Укажите дату и время еды.")); return false; }
@@ -3438,12 +3507,12 @@ function renderHelpCalc() {
   if (!est) { box.innerHTML = `<p class="note">${T("Впишите суточную дозу, чтобы увидеть ориентир.")}</p>`; return; }
   const hint = { 450: T("человеческий инсулин"), 500: T("ультракороткий аналог"), 550: T("высокая чувствительность"), 83: T("человеческий инсулин"), 100: T("ультракороткий аналог") };
   const carbRows = est.carb.map(c => `<tr><th scope="row">${T("Правило {0}", c.rule)}<small>${hint[c.rule] || ""}</small></th><td>${fmt(c.g, 1)}</td><td>${fmt(c.perXE, 2)}</td></tr>`).join("");
-  const isfRows = est.isf.map(c => `<tr><th scope="row">${T("Правило {0}", c.mgRule)}<small>${hint[c.rule] || T("промежуточное")}</small></th><td>${fmt(c.isf, 1)}</td></tr>`).join("");
+  const isfRows = est.isf.map(c => `<tr><th scope="row">${T("Правило {0}", c.mgRule)}<small>${hint[c.rule] || T("промежуточное")}</small></th><td>${BG_MG ? fmt(c.mgRule / tdd, 0) : fmt(c.isf, 1)}</td></tr>`).join("");
   box.innerHTML = `<h3>${T("Углеводный коэффициент")}</h3>
     <table class="rule-table num"><thead><tr><th></th><th>${T("г углеводов на 1 ед.")}</th><th>${T("ед. на 1 ХЕ ({0} г)", xeSize())}</th></tr></thead><tbody>${carbRows}</tbody></table>
     <h3>${T("Чувствительность к инсулину")}</h3>
-    <table class="rule-table num"><thead><tr><th></th><th>${T("ммоль/л снижает 1 ед.")}</th></tr></thead><tbody>${isfRows}</tbody></table>
-    <p class="note">${T("Правила 1500–1800 придуманы для мг/дл; для ммоль/л они делятся на 18 (83, 94 и 100). Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.")}</p>`;
+    <table class="rule-table num"><thead><tr><th></th><th>${bgU(T("ммоль/л снижает 1 ед."))}</th></tr></thead><tbody>${isfRows}</tbody></table>
+    <p class="note">${BG_MG ? T("Правила 1500–1800: 1 ед. снижает сахар примерно на 1500–1800 ÷ суточная доза, мг/дл. Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.") : T("Правила 1500–1800 придуманы для мг/дл; для ммоль/л они делятся на 18 (83, 94 и 100). Это средний ориентир на весь день, а не ваши коэффициенты. Утром, днём и вечером они обычно разные. Подбирайте их вместе с врачом.")}</p>`;
 }
 document.getElementById("h-tdd").addEventListener("input", renderHelpCalc);
 

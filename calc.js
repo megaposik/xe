@@ -15,15 +15,33 @@ function itemK(it) { const k = parseNum(it.k); return k != null && k >= 0 && k <
 // Углеводы продукта в тарелке, г: вес × углеводы на 100 г / 100.
 function itemCarbs(it) { const g = parseNum(it.g), k = itemK(it); return g && g > 0 && k != null ? g * k / 100 : 0; }
 
+// ---- Сахар: внутри всегда ммоль/л; мг/дл — только для ввода и показа ----
+const MGDL = 18;
+// Число из поля (в выбранных единицах) → ммоль/л.
+function bgToMmol(v, mg) { return v == null ? null : mg ? v / MGDL : v; }
+// ммоль/л → число в выбранных единицах (мг/дл — целые).
+function bgFromMmol(v, mg) { return v == null ? null : mg ? Math.round(v * MGDL) : v; }
+// Правдоподобный сахар: 1–35 ммоль/л (18–630 мг/дл). Всё остальное — почти наверняка опечатка или не те единицы.
+const BG_MIN = 1, BG_MAX = 35;
+function bgValid(v) { return typeof v === "number" && Number.isFinite(v) && v >= BG_MIN && v <= BG_MAX; }
+
+// Правдоподобные коэффициенты врача. Вне диапазона — сохранять нельзя (защита от опечатки и путаницы единиц).
+//   xe: единиц инсулина на 1 ХЕ, 0,1–10;  g: граммов углеводов на 1 ед., 1–150;
+//   target: целевой сахар, 3–20 ммоль/л;  isf: на сколько ммоль/л снижает 1 ед., 0,2–20.
+const LIMITS = { xe: [0.1, 10], g: [1, 150], target: [3, 20], isf: [0.2, 20] };
+function inLimits(kind, v) { const l = LIMITS[kind]; return typeof v === "number" && Number.isFinite(v) && v >= l[0] && v <= l[1]; }
+
 // Доза короткого инсулина. Все входы явные.
 // unit "xe": coef — единиц на 1 ХЕ; unit "g": coef — граммов углеводов на 1 единицу.
 // corrReason: почему подколка не посчитана — "no-bg" (нет сахара), "no-target" (нет цели или чувствительности),
-// "recent" (недавний укол: положительная подколка не добавляется); null — подколка учтена.
+// "recent" (недавний укол: положительная подколка не добавляется), "bad-bg" (сахар вне 1–35 ммоль/л — подколку не считаем);
+// null — подколка учтена.
 function calcDose({ carbs, unit, xeSize, coef, bg, target, isf, recent, step, round = "nearest" }) {
   const xe = carbs / xeSize;
   const food = unit === "g" ? carbs / coef : xe * coef;
   let corr = 0, corrReason = null;
   if (bg == null) corrReason = "no-bg";
+  else if (!bgValid(bg)) corrReason = "bad-bg";
   else if (target == null || !isf) corrReason = "no-target";
   else {
     corr = (bg - target) / isf;
@@ -41,13 +59,23 @@ function calcDose({ carbs, unit, xeSize, coef, bg, target, isf, recent, step, ro
 // rounding — округление заметно меняет дозу; max — доза выше предела пользователя.
 function doseAlerts({ bg, r, step, max }) {
   const out = [];
-  if (bg != null && bg < 3.9) out.push("hypo");
+  if (bgValid(bg) && bg < 3.9) out.push("hypo");
+  if (bg != null && !bgValid(bg)) out.push("bad-bg");
   if (!r) return out;
   if (r.lo !== r.hi && Math.abs(r.total - r.raw) >= 0.3 * step && step >= 1 && r.total > 0) out.push("rounding");
   if (r.rawSigned < 0) out.push("negative");
-  if (bg != null && bg >= 13.9) out.push("ketones");
+  if (bgValid(bg) && bg >= 13.9) out.push("ketones");
   if (max != null && r.total > max) out.push("max");
   return out;
+}
+
+// Предел дозы «по умолчанию», если человек не задал свой: 20 ед. или в полтора раза больше самой большой
+// дозы из журнала (за последние 90 дней) — что больше. Это только предупреждение, на саму дозу не влияет.
+const AUTO_MAX_MIN = 20;
+function autoMax(pastDoses) {
+  const xs = (Array.isArray(pastDoses) ? pastDoses : []).filter(v => typeof v === "number" && Number.isFinite(v) && v > 0);
+  const top = xs.length ? Math.max(...xs) : 0;
+  return Math.max(AUTO_MAX_MIN, Math.ceil(top * 1.5));
 }
 
 // Скорость подъёма: ГИ блюда — средний по углеводам; гликемическая нагрузка — сумма ГИ × углеводы / 100.
