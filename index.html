@@ -24,9 +24,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Считалка">
-<meta name="description" content="Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам">
-<title>Считалка углеводов</title>
-<link rel="manifest" href="manifest.webmanifest">
+<!-- По умолчанию (превью ссылок, поисковики) — по-английски; при запуске приложение ставит язык интерфейса. -->
+<meta name="description" content="Count carbs and calculate your rapid-acting insulin dose from your own ratios">
+<meta property="og:title" content="Carb Counter">
+<meta property="og:description" content="Count carbs and calculate your rapid-acting insulin dose from your own ratios">
+<meta property="og:type" content="website">
+<title>Carb Counter</title>
+<link rel="manifest" id="manifest-link" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1099,7 +1103,7 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
 
   <div class="ios-group">
     <label class="ios-row"><span class="ios-ico" style="background:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.5 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.5-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg></span><span class="ios-label">Язык</span><span class="ios-value" id="lang-value"></span><span class="ios-chev" aria-hidden="true">›</span>
-      <select id="s-lang" aria-label="Язык"><option value="auto"></option><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option></select></label>
+      <select id="s-lang" aria-label="Язык"><option value="auto"></option><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option><option value="pl">Polski</option></select></label>
     <label class="ios-row"><span class="ios-ico" style="background:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="ios-label">Тема</span><span class="ios-value" id="theme-value"></span><span class="ios-chev" aria-hidden="true">›</span>
       <select id="s-theme" aria-label="Тема"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
     <label class="ios-row"><span class="ios-ico" style="background:#ff375f" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/><path d="M9.5 14.5h5"/></svg></span><span class="ios-label">Единицы сахара</span><span class="ios-value" id="bgu-value"></span><span class="ios-chev" aria-hidden="true">›</span>
@@ -1508,16 +1512,18 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=78"></script>
-<script src="data-us.js?v=78"></script>
-<script src="i18n.js?v=78"></script>
-<script src="calc.js?v=78"></script>
+<script src="data.js?v=82"></script>
+<script src="data-us.js?v=82"></script>
+<script src="i18n.js?v=82"></script>
+<script src="calc.js?v=82"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 const DB_PICK = ["ru", "us"].includes(lsGet("xe.db", null)) ? lsGet("xe.db", null) : null;
-const DB_SRC = DB_PICK || (LANG === "ru" ? "ru" : "us");
+// Польские этикетки, как и российские таблицы, считают углеводы без клетчатки — поэтому для польского по умолчанию российская база.
+const DB_AUTO = LANG === "ru" || LANG === "pl" ? "ru" : "us";
+const DB_SRC = DB_PICK || DB_AUTO;
 // В американской базе углеводы общие (с клетчаткой), как на этикетках США; по желанию клетчатку вычитаем (net carbs).
 const NET_CARBS = lsGet("xe.net", false) === true;
 function buildUS() {
@@ -1527,10 +1533,13 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "78", BUILT = "09.12.2026";
+const BUILD = "82", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
+// Описание страницы и манифест (название при установке на Android) — на языке интерфейса.
+document.querySelector('meta[name="description"]').setAttribute("content", T("Подсчёт углеводов и хлебных единиц и расчёт дозы короткого инсулина по своим коэффициентам"));
+if (LANG !== "ru") document.getElementById("manifest-link").setAttribute("href", "manifest-" + LANG + ".webmanifest");
 translateDOM(document.body);
 // ================= Единицы сахара =================
 // Внутри приложения (настройки, журнал, расчёт) сахар всегда хранится в ммоль/л.
@@ -1539,7 +1548,7 @@ const BG_PICK = ["mmol", "mgdl"].includes(lsGet("xe.bgUnit", null)) ? lsGet("xe.
 const BG_MG = (BG_PICK || (LANG === "ru" ? "mmol" : "mgdl")) === "mgdl";
 const BG_U = BG_MG ? T("мг/дл") : T("ммоль/л");
 // Подменяет «ммоль/л» в уже переведённом тексте на выбранную единицу.
-function bgU(str) { return BG_MG ? String(str).replace(/ммоль\/л|mmol\/L/g, BG_U) : str; }
+function bgU(str) { return BG_MG ? String(str).replace(/ммоль\/л|mmol\/[Ll]/g, BG_U) : str; }
 // ммоль/л → строка для показа и для поля ввода.
 function bgShow(v, d) { return v == null ? "" : BG_MG ? fmt(bgFromMmol(v, true), 0) : fmt(v, d); }
 function bgIn(v) { return v == null || v === "" ? "" : BG_MG ? String(bgFromMmol(Number(v), true)) : String(Math.round(Number(v) * 100) / 100).replace(".", DEC); }
@@ -1547,17 +1556,17 @@ function bgIn(v) { return v == null || v === "" ? "" : BG_MG ? String(bgFromMmol
 function bgNum(t) { return bgToMmol(parseNum(t), BG_MG); }
 if (BG_MG) {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (/ммоль\/л|mmol\/L/.test(n.nodeValue)) n.nodeValue = bgU(n.nodeValue);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (/ммоль\/л|mmol\/[Ll]/.test(n.nodeValue)) n.nodeValue = bgU(n.nodeValue);
   const bgi = document.getElementById("bg"); bgi.placeholder = bgi.placeholder.replace(/\d+[.,]\d+/, "130");
 }
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
 // Язык: «Авто» (как в телефоне) или выбранный вручную. Смена — перезапуск на новом языке.
 // Язык и тема — системные выпадающие списки в стиле iOS.
-const LANG_NAMES = { ru: "Русский", en: "English", es: "Español" };
+const LANG_NAMES = { ru: "Русский", en: "English", es: "Español", pl: "Polski" };
 const DB_NAMES = { ru: "Россия (Скурихин)", us: "США (USDA)" };
 function renderDbPage() {
   const sel = $("s-db");
-  sel.options[0].textContent = T("Автоматически ({0})", T(DB_NAMES[LANG === "ru" ? "ru" : "us"]));
+  sel.options[0].textContent = T("Автоматически ({0})", T(DB_NAMES[DB_AUTO]));
   sel.value = DB_PICK || "auto";
   $("db-value").textContent = T(DB_NAMES[DB_SRC]);
   $("net-row").hidden = DB_SRC !== "us";
@@ -1622,7 +1631,7 @@ function normCustom(list) {
 }
 
 // ================= Состояние =================
-let settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, LS.get("xe.settings", {}));
+let settings = Object.assign({ unit: "xe", xe: LANG === "pl" ? 10 : 12, step: 1, round: "nearest" }, LS.get("xe.settings", {}));
 let custom = normCustom(LS.get("xe.custom", []));
 let overrides = LS.get("xe.overrides", {});
 // Избранное (названия продуктов), свои разделы, порядок разделов, перенос продуктов из базы в другой раздел,
@@ -1703,7 +1712,7 @@ function stateSnap() { return JSON.parse(JSON.stringify({ settings, custom, over
 function writeLS(s) { let ok = true; for (const k of PKEYS) ok = LS.set("xe." + k, s[k]) && ok; return LS.set("xe.savedAt", savedAt) && ok; }
 // Берёт из сохранённого состояния (IndexedDB или резервной копии) только то, что там есть.
 function applyState(st) {
-  if (isObj(st.settings)) settings = Object.assign({ unit: "xe", xe: 12, step: 1, round: "nearest" }, st.settings);
+  if (isObj(st.settings)) settings = Object.assign({ unit: "xe", xe: LANG === "pl" ? 10 : 12, step: 1, round: "nearest" }, st.settings);
   if (Array.isArray(st.custom)) custom = normCustom(st.custom);
   if (isObj(st.overrides)) overrides = st.overrides;
   if (Array.isArray(st.favs)) favs = normNames(st.favs);
@@ -2136,7 +2145,7 @@ function renderPlate() {
   updateNumbers();
 }
 
-function plural(n, one, few, many) { if (LANG !== "ru") return T(Math.abs(n) === 1 ? one : many); const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
+function plural(n, one, few, many) { if (LANG === "pl") { const a = Math.abs(n) % 10, b = Math.abs(n) % 100; return T(Math.abs(n) === 1 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many); } if (LANG !== "ru") return T(Math.abs(n) === 1 ? one : many); const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
 // Анимация ухода карточек (по очереди), затем действие. Без анимации, если в iPhone включено «Уменьшение движения».
 function leave(rows, done) {
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
