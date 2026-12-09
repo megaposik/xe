@@ -464,6 +464,24 @@ dialog.sheet {
   background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 440px);
 }
 dialog.sheet[open] { animation: sheet-up .45s var(--ease); }
+/* Поиск + кнопка штрихкода */
+.search-row { display: flex; gap: 8px; align-items: center; }
+.search-row[hidden] { display: none; }
+.search-row .search { flex: 1; min-width: 0; }
+.scan-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; color: #fff;
+  background: var(--glass); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+button.scan-fill { display: inline-flex; align-items: center; gap: 8px; justify-self: start; }
+/* Сканер */
+.scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: #0b1420; }
+.scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-frame { position: absolute; left: 8%; right: 8%; top: 30%; bottom: 30%; border: 3px solid rgba(255, 255, 255, .92); border-radius: 16px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, .28); pointer-events: none; }
+.scan-frame::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; animation: scan-line 1.6s ease-in-out infinite alternate; }
+@keyframes scan-line { from { transform: translateY(-28px); } to { transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { .scan-frame::after { animation: none; } }
+.scan-view.off .scan-frame { display: none; }
+.scan-row { display: flex; gap: 8px; align-items: flex-end; }
+.scan-row label { flex: 1; min-width: 0; }
 @keyframes sheet-up { from { opacity: 0; transform: translateY(40px); } }
 @media (min-width: 640px) { dialog.sheet { width: min(560px, 100% - 32px); height: min(900px, 100% - 32px); margin: auto; border-radius: 30px; } }
 .sheet-in { display: flex; flex-direction: column; height: 100%; border-radius: inherit; }
@@ -1269,7 +1287,7 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
       <li><b>Углеводы</b><span id="about-carbs">По российским таблицам состава (справочник Скурихина и основанные на нём базы). «≈» — ориентир для блюд, у которых состав бывает разным. У конкретной марки значения могут отличаться: проверяйте упаковку.</span></li>
       <li><b>Гликемический индекс</b><span>По международным таблицам ГИ (Atkinson и соавт., 2008) и базе ГИ Сиднейского университета. «≈» — оценка по похожему продукту.</span></li>
       <li><b>Доза</b><span>Округляется до шага вашей ручки — до ближайшего или всегда вниз, как выбрано в настройке «Шаг и округление дозы».</span></li>
-      <li><b>Данные</b><span>Всё хранится только на этом телефоне. Регистрации нет, на сервер ничего не отправляется.</span></li>
+      <li><b>Данные</b><span>Всё хранится только на этом телефоне. Регистрации нет. В интернет уходит только номер штрихкода, когда вы сканируете продукт, — в открытую базу Open Food Facts.</span></li>
     </ul>
     <p class="note" id="about-build"></p>
   </section>
@@ -1419,7 +1437,7 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
         <button type="button" role="tab" data-mode="fav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6-5.38-2.83-5.38 2.83 1.03-6L3.3 9.6l6-.9z"/></svg><span>Избранное</span></button>
         <button type="button" role="tab" data-mode="free"><span class="i-pen" aria-hidden="true"></span><span>Произвольный</span></button>
       </div>
-      <input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
+      <div class="search-row" id="q-row"><input class="search" id="q" type="search" placeholder="Гречка, банан, хлеб…" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта"><button class="scan-btn" id="scan-open" type="button" aria-label="Сканировать штрихкод" title="Сканировать штрихкод"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/></svg></button></div>
       <div id="free-form" class="panel" hidden>
         <p class="note">Для разового продукта: впишите цифры с упаковки. Он попадёт только в тарелку, в базу не сохранится.</p>
         <label>Название (необязательно)<input id="f-name" type="text" placeholder="Например, батончик из кафе"></label>
@@ -1440,6 +1458,27 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
+<!-- ======================= Штрихкод ======================= -->
+<dialog class="sheet" id="scan-dlg" aria-labelledby="scan-title">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <button class="icon" type="button" data-close aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="scan-title">Штрихкод</h2>
+    </div>
+    <div class="sheet-body">
+      <div class="scan-view" id="scan-view"><video id="scan-video" playsinline muted autoplay></video><div class="scan-frame"></div></div>
+      <p class="alert info" id="scan-msg" aria-live="polite">Наведите камеру на штрихкод — он должен поместиться в рамку.</p>
+      <section class="panel">
+        <div class="scan-row">
+          <label>Или введите цифры под штрихкодом<input id="scan-code" type="text" inputmode="numeric" autocomplete="off" placeholder="например, 4601234567893" maxlength="14"></label>
+          <button class="primary" id="scan-find" type="button">Найти</button>
+        </div>
+        <p class="note">Наружу уходит только номер штрихкода — в открытую базу продуктов Open Food Facts. Найденный продукт сохраняется в «Мои продукты», и в следующий раз ищется без интернета.</p>
+      </section>
+    </div>
+  </div>
+</dialog>
+
 <!-- ======================= Свой продукт: добавить / изменить ======================= -->
 <dialog class="sheet" id="own-dlg" aria-labelledby="c-title">
   <div class="sheet-in">
@@ -1448,8 +1487,10 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
       <h2 id="c-title">Новый продукт</h2>
     </div>
     <div class="sheet-body has-float">
+      <p class="alert info" id="c-msg" aria-live="polite" hidden></p>
       <section class="panel">
         <p class="note" id="c-intro">Всё нужное есть на упаковке, в строке «углеводы» на 100 г. Ваши продукты хранятся в этом телефоне и появляются в поиске с пометкой «свой».</p>
+        <button class="scan-fill" id="c-scan" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/></svg><span>Заполнить по штрихкоду</span></button>
         <label>Название<input id="c-name" type="text" placeholder="Например, хлеб «Дарницкий»"></label>
         <div class="grid2">
           <label>Углеводов на 100 г<input id="c-k" type="text" inputmode="decimal" placeholder="например, 12,5"></label>
@@ -1464,7 +1505,6 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
           <label>Граммов<input id="c-pg" type="text" inputmode="decimal" placeholder="например, 30"></label>
         </div>
       </section>
-      <p class="alert info" id="c-msg" aria-live="polite" hidden></p>
       <button class="danger wide" id="c-del" type="button" hidden>Удалить продукт</button>
     </div>
     <div class="sheet-float">
@@ -1523,10 +1563,11 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=85"></script>
-<script src="data-us.js?v=85"></script>
-<script src="i18n.js?v=85"></script>
-<script src="calc.js?v=85"></script>
+<script src="data.js?v=86"></script>
+<script src="data-us.js?v=86"></script>
+<script src="i18n.js?v=86"></script>
+<script src="calc.js?v=86"></script>
+<script src="barcode.js?v=86"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1544,7 +1585,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "85", BUILT = "09.12.2026";
+const BUILD = "86", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1653,7 +1694,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 function normCustom(list) {
-  return (Array.isArray(list) ? list : []).filter(c => c && c.n && Number.isFinite(Number(c.k))).map(c => ({ id: c.id || ("c" + Math.random().toString(36).slice(2)), n: String(c.n), k: Number(c.k), gi: c.gi == null ? null : Number(c.gi), cat: c.cat || "Мои продукты", pl: c.pl || "", pg: c.pg || null }));
+  return (Array.isArray(list) ? list : []).filter(c => c && c.n && Number.isFinite(Number(c.k))).map(c => ({ id: c.id || ("c" + Math.random().toString(36).slice(2)), n: String(c.n), k: Number(c.k), gi: c.gi == null ? null : Number(c.gi), cat: c.cat || "Мои продукты", pl: c.pl || "", pg: c.pg || null, ...(/^\d{8,14}$/.test(c.bc) ? { bc: String(c.bc) } : {}) }));
 }
 
 // ================= Состояние =================
@@ -1699,6 +1740,8 @@ let uid = 1;
 let period = autoPeriod();
 let activeCat = "all";
 let editingId = null;
+let editingBc = null;      // штрихкод продукта в форме (из сканера или у изменяемого продукта)
+let plateAfterSave = false; // после сохранения сразу положить в тарелку (открыто сканером из «Добавить»)
 loadPlate(LS.get("xe.plate", []));
 
 // Утро, день или вечер — по границам из «Инсулина» (по умолчанию 5:00, 11:00, 17:00; см. periodOfMinute в calc.js).
@@ -2010,7 +2053,7 @@ let addMode = "search";
 function setMode(m) {
   addMode = m;
   document.querySelectorAll("#add-tabs [data-mode]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
-  $("q").hidden = m !== "search";
+  $("q-row").hidden = m !== "search";
   $("free-form").hidden = m !== "free";
   $("chips").hidden = m !== "catalog";
   $("own-float").hidden = m !== "catalog";
@@ -2895,13 +2938,14 @@ function fillCatSelect() {
 }
 function resetForm() {
   fillCatSelect();
-  editingId = null;
+  editingId = null; editingBc = null; plateAfterSave = false;
+  $("c-scan").hidden = false;
   for (const id of ["c-name", "c-k", "c-gi", "c-pl", "c-pg"]) $(id).value = "";
   $("c-cat").value = "Мои продукты";
   $("c-title").textContent = T("Новый продукт"); $("c-add").textContent = T("Сохранить продукт");
   $("c-del").hidden = true; setCMsg("");
 }
-function setCMsg(t) { $("c-msg").textContent = t; $("c-msg").hidden = !t; }
+function setCMsg(t) { $("c-msg").textContent = t; $("c-msg").hidden = !t; if (t) $("own-dlg").querySelector(".sheet-body").scrollTop = 0; }
 // Свой продукт открывается полноэкранным окном поверх текущего экрана — никуда не уходим.
 function openForm() {
   showDialog("own-dlg");
@@ -2910,7 +2954,7 @@ function openForm() {
 function startNew() { resetForm(); openForm(); }
 function startEdit(id) {
   const c = custom.find(x => x.id === id); if (!c) return;
-  resetForm(); editingId = id;
+  resetForm(); editingId = id; editingBc = c.bc || null; $("c-scan").hidden = true;
   $("c-name").value = c.n; $("c-k").value = numIn(c.k);
   $("c-gi").value = c.gi == null ? "" : String(c.gi); $("c-cat").value = c.cat;
   $("c-pl").value = c.pl || ""; $("c-pg").value = c.pg ? numIn(c.pg) : "";
@@ -2952,10 +2996,13 @@ $("c-add").addEventListener("click", () => {
   if (pgRaw !== "" && !(pg > 0)) { setCMsg(T("Вес порции: число больше 0 или оставьте пустым.")); return; }
   if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { setCMsg(T("Продукт с таким названием уже есть. Добавьте уточнение, например марку.")); return; }
   const rec = { id: editingId || ("c" + Date.now().toString(36)), n, k, gi: gi == null ? null : Math.round(gi), cat: $("c-cat").value, pl: $("c-pl").value.trim(), pg: pg || null };
+  if (editingBc) rec.bc = editingBc;
+  const toPlate = plateAfterSave && !editingId;
   const wasEdit = !!editingId;
   if (wasEdit) { const old = custom.find(c => c.id === editingId); if (old && old.n !== n) favs = favs.map(x => x === old.n ? n : x); }
   custom = wasEdit ? custom.map(c => c.id === editingId ? rec : c) : [rec, ...custom];
   const ok = persist(); closeDialog("own-dlg"); refreshCatalog();
+  if (toPlate) addToPlate(customToFood(rec));
   toast((wasEdit ? T("«{0}» изменён.", n) : T("«{0}» добавлен в раздел «{1}».", n, tc(rec.cat))) + (ok ? "" : T(" Внимание: сохранить не удалось.")));
 });
 $("c-del").addEventListener("click", async () => {
@@ -2966,6 +3013,142 @@ $("c-del").addEventListener("click", async () => {
   favs = favs.filter(n => n !== c.n); persist(); resetForm(); closeDialog("own-dlg"); refreshCatalog();
   toast(T("«{0}» удалён.", c.n));
 });
+
+// ================= Штрихкод =================
+// Камера читает код в самом телефоне: встроенным BarcodeDetector (Android) или своим разбором (barcode.js, iPhone).
+// Сначала ищем среди своих продуктов (без интернета), потом — в Open Food Facts (уходит только номер штрихкода).
+let scanStream = null, scanTimer = null, scanFrom = "add", scanSeen = {}, scanBusy = false, scanDetector = null, scanCanvas = null;
+function setScanMsg(t) { $("scan-msg").textContent = t; }
+function stopScan() {
+  clearTimeout(scanTimer); scanTimer = null;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $("scan-video").srcObject = null;
+}
+async function openScanner(from) {
+  scanFrom = from; scanSeen = {}; scanBusy = false;
+  $("scan-code").value = ""; $("scan-view").hidden = false; $("scan-view").classList.remove("off");
+  setScanMsg(T("Наведите камеру на штрихкод — он должен поместиться в рамку."));
+  showDialog("scan-dlg");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scanNoCamera(T("Камера здесь недоступна. Введите цифры под штрихкодом вручную.")); return; }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    scanNoCamera(e && e.name === "NotAllowedError" ? T("Нет доступа к камере. Разрешите камеру для этого сайта в настройках браузера или введите цифры вручную.") : T("Камера не включилась. Введите цифры под штрихкодом вручную."));
+    return;
+  }
+  if (!$("scan-dlg").open) { stopScan(); return; }
+  const v = $("scan-video"); v.srcObject = scanStream;
+  try { await v.play(); } catch (e) {}
+  scanDetector = null;
+  try {
+    if ("BarcodeDetector" in self) {
+      const f = await BarcodeDetector.getSupportedFormats();
+      if (f.includes("ean_13")) scanDetector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a"].filter(x => f.includes(x)) });
+    }
+  } catch (e) { scanDetector = null; }
+  scanTick();
+}
+function scanNoCamera(msg) { stopScan(); $("scan-view").classList.add("off"); $("scan-view").hidden = true; setScanMsg(msg); }
+// Код принимается, только если прочитан дважды одинаково — защита от случайного неверного прочтения.
+function scanCandidate(code) {
+  if (code.length === 12) code = "0" + code; // UPC-A → EAN-13
+  if (!eanValid(code)) return;
+  scanSeen[code] = (scanSeen[code] || 0) + 1;
+  if (scanSeen[code] >= 2) scanFound(code);
+}
+async function scanTick() {
+  if (!scanStream || scanBusy) return;
+  const v = $("scan-video");
+  if (v.readyState >= 2 && v.videoWidth) {
+    try {
+      if (scanDetector) {
+        for (const b of await scanDetector.detect(v)) if (/^\d+$/.test(b.rawValue)) scanCandidate(b.rawValue);
+      } else scanFrame(v);
+    } catch (e) { scanDetector = null; }
+  }
+  if (scanStream && !scanBusy) scanTimer = setTimeout(scanTick, 120);
+}
+// Свой разбор: строки яркости через середину кадра (и столбцы — если упаковку держат боком).
+function scanFrame(v) {
+  const scale = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight));
+  const w = Math.round(v.videoWidth * scale), h = Math.round(v.videoHeight * scale);
+  if (!scanCanvas) scanCanvas = document.createElement("canvas");
+  if (scanCanvas.width !== w || scanCanvas.height !== h) { scanCanvas.width = w; scanCanvas.height = h; }
+  const ctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, w, h);
+  const lum = d => { const out = new Float32Array(d.length / 4); for (let i = 0; i < out.length; i++) out[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114; return out; };
+  for (let k = 0; k <= 12; k++) {
+    const y = Math.round(h * (0.3 + 0.4 * k / 12));
+    const code = decodeEANRow(lum(ctx.getImageData(0, y, w, 1).data));
+    if (code) { scanCandidate(code); if (scanBusy) return; }
+  }
+  for (let k = 0; k <= 6; k++) {
+    const x = Math.round(w * (0.35 + 0.3 * k / 6));
+    const code = decodeEANRow(lum(ctx.getImageData(x, 0, 1, h).data));
+    if (code) { scanCandidate(code); if (scanBusy) return; }
+  }
+}
+async function scanFound(code) {
+  if (scanBusy) return;
+  scanBusy = true; stopScan();
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  $("scan-code").value = code;
+  const mine = custom.find(c => c.bc === code);
+  if (mine) {
+    closeDialog("scan-dlg");
+    if (scanFrom === "add") { addToPlate(customToFood(mine)); toast(T("Нашлось в ваших продуктах: «{0}».", mine.n)); }
+    else { closeDialog("own-dlg"); startEdit(mine.id); setCMsg(T("Этот штрихкод уже есть в ваших продуктах.")); }
+    return;
+  }
+  setScanMsg(T("Штрихкод {0}. Ищу продукт в Open Food Facts…", code));
+  const r = await offLookup(code);
+  if (!$("scan-dlg").open) return;
+  closeDialog("scan-dlg");
+  if (scanFrom !== "own") resetForm();
+  else { editingId = null; }
+  editingBc = code; plateAfterSave = scanFrom === "add"; $("c-scan").hidden = true;
+  if (r.status === "found") {
+    const p = r.product;
+    if (p.name) $("c-name").value = p.name;
+    $("c-k").value = p.k == null ? "" : numIn(p.k);
+    if (p.pg) { $("c-pl").value = T("порция"); $("c-pg").value = numIn(p.pg); }
+    const head = T("Нашли в Open Food Facts. Эти данные вносят люди, в них бывают ошибки.");
+    const tail = p.k == null
+      ? (p.warn ? T("Цифра углеводов там выглядит неправдоподобно, поэтому не подставлена: впишите её с упаковки.") : T("Углеводов в базе нет: впишите их с упаковки."))
+      : T("Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Сохранить продукт».", fmt(p.k));
+    setCMsg(head + " " + tail);
+  } else {
+    setCMsg(r.status === "none"
+      ? T("Штрихкод {0} не нашли в Open Food Facts. Впишите название и углеводы с упаковки — в следующий раз продукт найдётся по штрихкоду сразу.", code)
+      : T("Не получилось связаться с Open Food Facts (нет интернета?). Впишите данные с упаковки — продукт запомнится по штрихкоду {0}.", code));
+  }
+  if (!$("own-dlg").open) openForm();
+  $((r.status === "found" && $("c-name").value) ? "c-k" : "c-name").focus();
+}
+async function offLookup(code) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = setTimeout(() => ctl && ctl.abort(), 9000);
+  try {
+    const url = "https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=product_name,product_name_" + LANG + ",brands,nutriments,serving_quantity";
+    const res = await fetch(url, { signal: ctl ? ctl.signal : undefined, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (res.status === 404) return { status: "none" };
+    if (!res.ok) return { status: "error" };
+    const p = offParse(await res.json(), LANG);
+    return p ? { status: "found", product: p } : { status: "none" };
+  } catch (e) { return { status: "error" }; }
+  finally { clearTimeout(timer); }
+}
+$("scan-open").addEventListener("click", () => openScanner("add"));
+$("c-scan").addEventListener("click", () => openScanner("own"));
+$("scan-dlg").addEventListener("close", stopScan);
+function scanManual() {
+  const code = $("scan-code").value.replace(/\D/g, "");
+  const full = code.length === 12 ? "0" + code : code;
+  if (!eanValid(full)) { setScanMsg(T("Проверьте цифры: нужно 8 или 13 цифр под штрихкодом (на американских упаковках — 12).")); return; }
+  scanFound(full);
+}
+$("scan-find").addEventListener("click", scanManual);
+$("scan-code").addEventListener("keydown", e => { if (e.key === "Enter") scanManual(); });
 
 // ---- Резервная копия ----
 function backupJson() { return JSON.stringify({ app: "kalkulyator-xe", v: 4, settings, custom, overrides, favs, ownCats, catOrder, catMove, templates, journal }, null, 1); }

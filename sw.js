@@ -1,8 +1,8 @@
-// Офлайн-режим «Считалки углеводов», сборка 85.
+// Офлайн-режим «Считалки углеводов», сборка 86.
 // Страница: сначала сеть (новая сборка приходит сразу), без сети — сохранённая копия.
 // Остальные файлы и шрифты: сначала сохранённая копия.
-const CACHE = "xe-build-85";
-const FILES = ["./", "./index.html", "./data.js?v=85", "./i18n.js?v=85", "./data-us.js?v=85", "./calc.js?v=85", "./lang-de.js?v=85", "./lang-en.js?v=85", "./lang-es.js?v=85", "./lang-pl.js?v=85", "./manifest.webmanifest", "./manifest-en.webmanifest", "./manifest-es.webmanifest", "./manifest-pl.webmanifest", "./manifest-de.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable.png"];
+const CACHE = "xe-build-86";
+const FILES = ["./", "./index.html", "./data.js?v=86", "./i18n.js?v=86", "./data-us.js?v=86", "./calc.js?v=86", "./barcode.js?v=86", "./lang-de.js?v=86", "./lang-en.js?v=86", "./lang-es.js?v=86", "./lang-pl.js?v=86", "./manifest.webmanifest", "./manifest-en.webmanifest", "./manifest-es.webmanifest", "./manifest-pl.webmanifest", "./manifest-de.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
@@ -19,6 +19,8 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
+  // Ответы Open Food Facts (поиск по штрихкоду) не сохраняем: данные о продукте должны быть свежими.
+  if (req.url.includes("openfoodfacts.org")) return;
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
