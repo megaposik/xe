@@ -1,11 +1,12 @@
-// Считалка углеводов — выбор языка и перевод. Сами переводы лежат в lang-en.js, lang-es.js, lang-pl.js.
-// Язык: выбранный в настройках, а по умолчанию («Авто») — язык телефона: русский (и для языков СНГ), испанский, польский, иначе английский.
-const LANGS = ["ru", "en", "es", "pl"];
+// Считалка углеводов — выбор языка и перевод. Сами переводы лежат в lang-en.js, lang-es.js, lang-pl.js, lang-de.js.
+// Язык: выбранный в настройках, а по умолчанию («Авто») — язык телефона: русский (и для языков СНГ), испанский, польский, немецкий, иначе английский.
+const LANGS = ["ru", "en", "es", "pl", "de"];
 function systemLang() {
   const n = String((navigator.languages && navigator.languages[0]) || navigator.language || "ru").toLowerCase();
   if (/^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)\b/.test(n)) return "ru";
   if (n.startsWith("es")) return "es";
   if (n.startsWith("pl")) return "pl";
+  if (n.startsWith("de")) return "de";
   return "en";
 }
 const LANG_PICK = (() => { try { const v = JSON.parse(localStorage.getItem("xe.lang") || "null"); return LANGS.includes(v) ? v : "auto"; } catch (e) { return "auto"; } })();
@@ -22,10 +23,10 @@ if (LANG !== "ru") {
 }
 function L10() { return (LANG !== "ru" && self.L10N) || {}; }
 const DEC = LANG === "en" ? "." : ",";
-const LOCALE = { ru: "ru-RU", en: "en-GB", es: "es-ES", pl: "pl-PL" }[LANG];
+const LOCALE = { ru: "ru-RU", en: "en-GB", es: "es-ES", pl: "pl-PL", de: "de-DE" }[LANG];
 // Неразрывный пробел между числом и единицей («150 г», «5,8 ХЕ», «2 ед.») и после «ГИ»/«ГН»:
 // единица не уезжает одна на новую строку.
-const UNIT_RE = /(\d)[ \u2009](?=(?:г|ХЕ|ед\.|мл|ммоль\/л|см|g|BU|U|rac\.|ml|mmol\/L|cm|WW|j\.|mmol\/l|mg\/dl|mg\/dL|%)(?![\p{L}\d]))/gu;
+const UNIT_RE = /(\d)[ \u2009](?=(?:г|ХЕ|ед\.|мл|ммоль\/л|см|g|BU|U|rac\.|ml|mmol\/L|cm|WW|j\.|KE|IE|mmol\/l|mg\/dl|mg\/dL|%)(?![\p{L}\d]))/gu;
 const GI_RE = /(ГИ|ГН|GI|GL|IG|CG|ŁG) (?=[≈\d])/g;
 function nbsp(s) { return typeof s === "string" ? s.replace(UNIT_RE, "$1\u00a0").replace(GI_RE, "$1\u00a0").replace(/≈ (?=\d)/g, "≈\u00a0") : s; }
 function T(key, ...a) {
