@@ -1496,6 +1496,9 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
           <label>Углеводов на 100 г<input id="c-k" type="text" inputmode="decimal" placeholder="например, 12,5"></label>
           <label>ГИ, если знаете<input id="c-gi" type="text" inputmode="numeric" placeholder="необязательно"></label>
         </div>
+        <label class="check" id="c-keep-wrap" hidden><input id="c-keep" type="checkbox" checked>
+          <span>Сохранить в «Мои продукты» — в следующий раз продукт найдётся по штрихкоду без интернета. Без галочки он попадёт только в тарелку.</span>
+        </label>
         <label id="c-cat-wrap">Раздел<select id="c-cat"></select></label>
       </section>
       <section class="panel">
@@ -1563,11 +1566,11 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=87"></script>
-<script src="data-us.js?v=87"></script>
-<script src="i18n.js?v=87"></script>
-<script src="calc.js?v=87"></script>
-<script src="barcode.js?v=87"></script>
+<script src="data.js?v=88"></script>
+<script src="data-us.js?v=88"></script>
+<script src="i18n.js?v=88"></script>
+<script src="calc.js?v=88"></script>
+<script src="barcode.js?v=88"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1585,7 +1588,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "87", BUILT = "09.12.2026";
+const BUILD = "88", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -2940,6 +2943,7 @@ function resetForm() {
   fillCatSelect();
   editingId = null; editingBc = null; plateAfterSave = false;
   $("c-scan").hidden = false;
+  $("c-keep-wrap").hidden = true; $("c-keep").checked = true; $("c-cat-wrap").hidden = false;
   for (const id of ["c-name", "c-k", "c-gi", "c-pl", "c-pg"]) $(id).value = "";
   $("c-cat").value = "Мои продукты";
   $("c-title").textContent = T("Новый продукт"); $("c-add").textContent = T("Сохранить продукт");
@@ -2991,9 +2995,16 @@ $("c-add").addEventListener("click", () => {
   if (k == null || k < 0 || k > 100) { setCMsg(T("Углеводы на 100 г: число от 0 до 100.")); return; }
   if (giRaw !== "" && (gi == null || gi < 0 || gi > 110)) { setCMsg(T("ГИ: число от 0 до 110 или оставьте пустым.")); return; }
   const n = $("c-name").value.trim();
-  if (!n) { setCMsg(T("Впишите название.")); return; }
   const pgRaw = $("c-pg").value.trim(), pg = parseNum(pgRaw);
   if (pgRaw !== "" && !(pg > 0)) { setCMsg(T("Вес порции: число больше 0 или оставьте пустым.")); return; }
+  // Без галочки «Сохранить в «Мои продукты»»: только в тарелку, как произвольный продукт.
+  if (plateAfterSave && !editingId && !$("c-keep").checked) {
+    const fn = n || T("Продукт без базы {0}", ++freeCount);
+    closeDialog("own-dlg");
+    addToPlate({ n: fn, c: MY, k, gi: gi == null ? null : Math.round(gi), por: pg ? [[$("c-pl").value.trim() || T("порция"), pg]] : [], free: true });
+    return;
+  }
+  if (!n) { setCMsg(T("Впишите название.")); return; }
   if (BASE.some(b => b.n.toLowerCase() === n.toLowerCase()) || custom.some(c => c.id !== editingId && c.n.toLowerCase() === n.toLowerCase())) { setCMsg(T("Продукт с таким названием уже есть. Добавьте уточнение, например марку.")); return; }
   const rec = { id: editingId || ("c" + Date.now().toString(36)), n, k, gi: gi == null ? null : Math.round(gi), cat: $("c-cat").value, pl: $("c-pl").value.trim(), pg: pg || null };
   if (editingBc) rec.bc = editingBc;
@@ -3110,6 +3121,8 @@ async function scanFound(code) {
   // Открыто из «Добавить»: продукт сохранится в «Мои продукты» и сразу ляжет в тарелку — так и подписываем кнопку.
   const saveLabel = plateAfterSave ? T("Добавить в тарелку") : T("Сохранить продукт");
   $("c-add").textContent = saveLabel;
+  // Из «Добавить» можно и сохранить продукт в каталог, и положить его в тарелку только один раз — как произвольный.
+  $("c-keep-wrap").hidden = !plateAfterSave; $("c-keep").checked = true; $("c-cat-wrap").hidden = false;
   if (r.status === "found") {
     const p = r.product;
     if (p.name) $("c-name").value = p.name;
@@ -3145,6 +3158,7 @@ async function offLookup(code) {
 $("scan-open").addEventListener("click", () => openScanner("add"));
 $("c-scan").addEventListener("click", () => openScanner("own"));
 $("scan-dlg").addEventListener("close", stopScan);
+$("c-keep").addEventListener("change", () => { $("c-cat-wrap").hidden = !$("c-keep").checked; });
 function scanManual() {
   const code = $("scan-code").value.replace(/\D/g, "");
   const full = code.length === 12 ? "0" + code : code;

@@ -680,7 +680,8 @@ self.L10N = {
 "Этот штрихкод уже есть в ваших продуктах.": "Este código ya está en tus alimentos.",
 "например, 4601234567893": "p. ej., 8412345678905",
 "Добавить в тарелку": "Añadir al plato",
-"Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».": "Comprueba los hidratos con el envase ({0} g por 100 g) y pulsa «Añadir al plato»."
+"Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».": "Comprueba los hidratos con el envase ({0} g por 100 g) y pulsa «Añadir al plato».",
+"Сохранить в «Мои продукты» — в следующий раз продукт найдётся по штрихкоду без интернета. Без галочки он попадёт только в тарелку.": "Guardar en «Mis alimentos»: la próxima vez el código lo encontrará sin internet. Sin marcar, solo va al plato."
 },
 "food": {
 "Хлеб белый, батон": "Pan blanco de molde alargado",

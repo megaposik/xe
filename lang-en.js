@@ -680,7 +680,8 @@ self.L10N = {
 "Этот штрихкод уже есть в ваших продуктах.": "This barcode is already in your foods.",
 "например, 4601234567893": "e.g. 0012345678905",
 "Добавить в тарелку": "Add to plate",
-"Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».": "Check the carbs against the package ({0} g per 100 g) and tap “Add to plate”."
+"Сверьте углеводы с упаковкой ({0} г на 100 г) и нажмите «Добавить в тарелку».": "Check the carbs against the package ({0} g per 100 g) and tap “Add to plate”.",
+"Сохранить в «Мои продукты» — в следующий раз продукт найдётся по штрихкоду без интернета. Без галочки он попадёт только в тарелку.": "Save to “My foods” — next time the barcode will find it without internet. Unticked, it only goes on the plate."
 },
 "food": {
 "Хлеб белый, батон": "White bread, loaf",
