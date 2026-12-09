@@ -1523,10 +1523,10 @@ body.no-nav #view-foods-own { padding-bottom: calc(100px + env(safe-area-inset-b
   </div>
 </dialog>
 
-<script src="data.js?v=84"></script>
-<script src="data-us.js?v=84"></script>
-<script src="i18n.js?v=84"></script>
-<script src="calc.js?v=84"></script>
+<script src="data.js?v=85"></script>
+<script src="data-us.js?v=85"></script>
+<script src="i18n.js?v=85"></script>
+<script src="calc.js?v=85"></script>
 <script>
 // ================= База продуктов: российская или американская =================
 // По умолчанию: русский интерфейс — российская база, иначе — американская (USDA). Можно сменить в настройках.
@@ -1544,7 +1544,7 @@ function buildUS() {
 const BASE = DB_SRC === "us" ? buildUS() : BASE_RU;
 
 // ================= Язык и сборка =================
-const BUILD = "84", BUILT = "09.12.2026";
+const BUILD = "85", BUILT = "09.12.2026";
 document.documentElement.lang = LANG;
 document.title = T("Считалка углеводов");
 document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute("content", T("Считалка"));
@@ -1580,7 +1580,8 @@ function bgIn(v) { return v == null || v === "" ? "" : BG_MG ? String(bgFromMmol
 function bgNum(t) { return bgToMmol(parseNum(t), BG_MG); }
 if (BG_MG) {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (/ммоль\/л|mmol\/[Ll]/.test(n.nodeValue)) n.nodeValue = bgU(n.nodeValue);
+  // Список выбора единиц не трогаем: в нём должны остаться оба варианта, иначе обратно на ммоль/л не переключиться.
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (/ммоль\/л|mmol\/[Ll]/.test(n.nodeValue) && !n.parentElement.closest("#s-bgu")) n.nodeValue = bgU(n.nodeValue);
   const bgi = document.getElementById("bg"); bgi.placeholder = bgi.placeholder.replace(/\d+[.,]\d+/, "130");
 }
 document.getElementById("about-build").textContent = T("Сборка {0} · {1} · работает без интернета после первого открытия", BUILD, BUILT);
@@ -1615,6 +1616,7 @@ function renderSettingsRoot() {
   $("lang-value").textContent = LANG_PICK === "auto" ? T("Как в системе") : LANG_NAMES[LANG_PICK];
   const th = $("s-theme"); th.value = window.THEME ? THEME() : "auto";
   $("theme-value").textContent = th.options[th.selectedIndex].textContent;
+  $("s-bgu").options[0].textContent = T("ммоль/л"); $("s-bgu").options[1].textContent = T("мг/дл");
   $("s-bgu").value = BG_MG ? "mgdl" : "mmol"; $("bgu-value").textContent = BG_U;
   const step = Number(settings.step) || 1;
   // Значение — второй строкой под названием: справа оно не помещается рядом с длинным названием.
